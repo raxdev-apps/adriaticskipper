@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sl"><head><meta charset="utf-8">
-<title>Adriatic Skipper – Korak 17.1</title>
+<title>Adriatic Skipper – Korak 17.2</title>
 <meta name="claude:search" content="Adriatic Skipper, igra plovbe po pravem Jadranu v 3D. Igralec na predstrani izbere eno od petnajstih plovil, od lesenega čolna na vesla do jadralnega katamarana, in kraj izplutja, nato krmari v resničnem vetru in valovih. Meniji s slikami plovil in krajev, vreme od bonace do orkana, navtična karta, zvok in test hitrosti.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b3b56">
 <link rel="modulepreload" href="js/three.min.js"><link rel="preload" href="pisave/baloo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,7 +39,9 @@
    <div id="rocici"><div id="skotaO"><label for="skota">Škota</label><input id="skota" type="range" min="0" max="100" step="1" value="30"><output id="skotaT" for="skota">Dobro</output></div><div id="motor"><label for="plin">Motor</label><input id="plin" type="range" min="-100" max="100" step="1" value="0"><output id="plinT" for="plin">Prosto</output></div></div>
   </div>
   <div id="prop" hidden><button id="prL" aria-label="Premčni propeler v levo"><svg class="ik" aria-hidden="true"><use href="#i-nazaj"/></svg></button><button id="prD" aria-label="Premčni propeler v desno"><svg class="ik" aria-hidden="true"><use href="#i-naprej"/></svg></button></div>
+  <button id="vodi" hidden><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><use id="voI" href="#i-vesla"/></svg><span><b id="voA"></b><small id="voO"></small></span></button>
 </section>
+<div id="cilj" hidden aria-hidden="true"><div><svg class="bi" viewBox="0 0 24 24"><use id="ciI" href="#b-riba"/></svg><b id="ciT"></b></div></div>
 <footer id="spodaj"><button id="bPluj" class="glavni" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-ladja"/></svg><span>Izpluj tukaj</span></button><div id="kraji" class="trak" role="group" aria-label="Skoči na kraj"></div><p class="viri">© OpenStreetMap, Overture Maps · EMODnet · Mapzen · Vsebuje spremenjene podatke Copernicus Sentinel 2025–2026 · Poly Haven. Ni za navigacijo.</p></footer>
 
 <section id="lov" hidden aria-label="Ribolov"><button id="lvX" aria-label="Končaj ribolov"><svg class="ik" aria-hidden="true"><use href="#i-zapri"/></svg></button><p role="status"><b id="lvT"></b><span id="lvO"></span></p><i id="lvM"><u></u></i><div id="lvK" hidden></div><button id="lvB" class="glavni"></button></section>
@@ -63,7 +65,7 @@
     <button id="uvL" hidden><img alt="" width="96" height="68"><span><b>Nadaljuj plovbo</b><small></small></span><svg class="ik" aria-hidden="true"><use href="#i-naprej"/></svg></button>
     <button id="uvX" hidden><svg class="ik" aria-hidden="true"><use href="#i-igraj"/></svg><span>Nova zgodba v Kopru</span></button>
     <div id="uvG"><button id="uvP"><svg class="ik" aria-hidden="true"><use href="#i-ladja"/></svg><span>Prosto</span></button><button id="uvK"><svg class="ik" aria-hidden="true"><use href="#i-karta"/></svg><span>Karta</span></button><button id="uvT"><svg class="ik" aria-hidden="true"><use href="#i-nast"/></svg><span>Nastavitve</span></button></div>
-    <p id="uvI" aria-live="off"></p><small id="uvVer">Korak 17.1</small>
+    <p id="uvI" aria-live="off"></p><small id="uvVer">Korak 17.2</small>
   </div>
   <div class="valovi" aria-hidden="true"><svg class="gre" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60c100-50 200-50 300 0s200 50 300 0 200-50 300 0 200 50 300 0v60H0Z"/></svg><svg class="gre" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60c100-50 200-50 300 0s200 50 300 0 200-50 300 0 200 50 300 0v60H0Z"/></svg></div>
 </section>
@@ -102,7 +104,7 @@
   <div id="nsT" class="seg" role="group" aria-label="Razdelek"><button data-r="zv" aria-pressed="true"><svg class="ik" aria-hidden="true"><use href="#i-zvok"/></svg>Zvok</button><button data-r="gr" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-paleta"/></svg>Videz</button><button data-r="oi" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-info"/></svg>O igri</button></div>
   <div id="r-zv"><button id="zvB" class="stik" aria-pressed="true">Zvok je vključen</button><label for="zvG">Glasnost morja in motorja</label><input id="zvG" type="range" min="5" max="100" value="70"></div>
   <div id="r-gr" hidden><h3>Barve menijev</h3><div id="tema" class="seg" role="group" aria-label="Barve menijev"><button data-m="svetla"><svg class="ik" aria-hidden="true"><use href="#i-sonce"/></svg>Svetle</button><button data-m="temna"><svg class="ik" aria-hidden="true"><use href="#i-luna"/></svg>Temne</button><button data-m="auto"><svg class="ik" aria-hidden="true"><use href="#i-samo"/></svg>Kot telefon</button></div><h3>Kdo vozi</h3><div id="kdoV" class="seg" role="group" aria-label="Kdo vozi"><button data-k="on">Skiper</button><button data-k="ona">Skiperka</button></div><h3>Med plovbo</h3><button id="cisB" class="stik" aria-pressed="true">Čist zaslon je vključen</button><h3>Grafika</h3><div id="nastL"></div><p id="nastO">Ob menjavi se igra na hitro znova naloži in nadaljuje na istem mestu.</p><p>Zdaj teče s <b id="fps">–</b> sličicami na sekundo.</p><button id="bTest"><svg class="ik" aria-hidden="true"><use href="#i-merilnik"/></svg><span>Test hitrosti</span></button></div>
-  <div id="r-oi" hidden><p><b>Adriatic Skipper</b>, Korak 17.1, by RAXDEV.</p><p>Obala, ceste in stavbe: © OpenStreetMap (ODbL) in Overture Maps. Globine: EMODnet. Relief: Mapzen, Copernicus EU-DEM, SRTM, ETOPO1. Barve tal: vsebuje spremenjene podatke Copernicus Sentinel 2025–2026. Materiali: Poly Haven. Telesa ljudi: MakeHuman.</p><p>Karta je igra in ni za navigacijo.</p></div></section>
+  <div id="r-oi" hidden><p><b>Adriatic Skipper</b>, Korak 17.2, by RAXDEV.</p><p>Obala, ceste in stavbe: © OpenStreetMap (ODbL) in Overture Maps. Globine: EMODnet. Relief: Mapzen, Copernicus EU-DEM, SRTM, ETOPO1. Barve tal: vsebuje spremenjene podatke Copernicus Sentinel 2025–2026. Materiali: Poly Haven. Telesa ljudi: MakeHuman.</p><p>Karta je igra in ni za navigacijo.</p></div></section>
 
 <section id="polS" class="plast nuj" hidden role="dialog" aria-label="Policija"><h2 id="poN"></h2><div id="poO"></div><button id="poB" class="glavni"></button></section>
 <section id="pot" class="plast nuj" hidden role="dialog" aria-label="Potopitev"><h2>Potonil si</h2><p id="ptB"></p><p>Obalna straža te je rešila in pripeljala v najbližji kraj.</p><button id="ptNov" class="glavni">Nadaljuj</button></section>

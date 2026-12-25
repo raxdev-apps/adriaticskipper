@@ -33,6 +33,8 @@ export class Napoved{
  skoci(h){this.ura+=h;this.najdi();this.opo=0;const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
  // po resevanju: lepo vreme
  umiri(){this.V=[{od:this.ura-.5,v:'maestral',m:.8},{od:this.ura+5,v:'bonaca',m:1}];this.i=0;this.najdi();const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
+ // zacetek zgodbe: prva dva dneva je morje mirno, popoldne rahel maestral
+ zacetek(){const o=this.ura-.5;this.V=[[0,'bonaca',.8],[7,'maestral',.45],[12,'bonaca',.8],[27,'maestral',.5],[36,'bonaca',.8],[51,'maestral',.7]].map(([d,v,m])=>({od:o+d,v,m,meg:0}));this.i=0;this.najdi();const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
  tlak(u=this.ura){let i=0;while(this.V[i+1]&&this.V[i+1].od<=u)i++;const a=this.V[i],b=this.V[i+1],k=b?1-gl(0,Math.min(6,b.od-a.od),b.od-u):0;return TLAK[a.v]+(b?(TLAK[b.v]-TLAK[a.v])*k:0)}
  // napoved: blizu tocna, dalec zaokrozena
  seznam(n=5){return this.V.slice(this.i,this.i+n+3).filter((z,i)=>!i||!this.skrit(z)).slice(0,n).map((z,i)=>{const d=z.od-this.ura,q=d>8?1:d>3?.5:.25;return{zdaj:i===0,ura:i?Math.round(z.od/q)*q:this.ura,dan:Math.floor((i?Math.round(z.od/q)*q:z.od)/24)-Math.floor(this.ura/24)*(i?1:0)-(i?0:Math.floor(z.od/24)),v:z.v,meg:z.meg,vz:Math.round(VETROVI[z.v].vozli*z.m),mog:d>8&&['nevera','oluja'].includes(z.v)}})}

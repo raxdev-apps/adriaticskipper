@@ -22,8 +22,8 @@ const SOLA=[['Prvo. Tlak hitro raste, nad Učko in Velebitom pa leži bela kapa 
 export function zgodba(A,H){
  const K=H.K,Z=()=>K().zg||(K().zg={k:0,n:{},s:0});let vrsta=[],poT=0;
  const G=[
-  {n:()=>'Ujemi prvo ribo. Pot do dobrega mesta je že na karti.',ok:k=>Object.keys(k.alb||{}).length>0,
-   p:[['nevija','Dobro jutro! Si že pokonci? Pridi, nekaj ti moram izročiti.'],['nevija','To je ključ nonotove lope. Notri je njegov stari čoln na vesla. Pušča malo, godrnja veliko, a plava.'],['nevija','In še to: njegov ladijski dnevnik. Nekdo je iz njega iztrgal strani. Nono Just o tem ni nikoli govoril.'],['nevija','Začni preprosto. Odveslaj do dobrega mesta, spusti trnek in mi prinesi, kar ujameš. Odkupim vse, kar je sveže.']]},
+  {n:()=>'Ujemi prvo ribo. Pritisni Odpluj na ribe, čoln te pelje do dobrega mesta.',ok:k=>Object.keys(k.alb||{}).length>0,
+   p:[['nevija','Dobro jutro! Si že pokonci? Pridi, nekaj ti moram izročiti.'],['nevija','To je ključ nonotove lope. Notri je njegov stari čoln na vesla. Pušča malo, godrnja veliko, a plava.'],['nevija','In še to: njegov ladijski dnevnik. Nekdo je iz njega iztrgal strani. Nono Just o tem ni nikoli govoril.'],['nevija','Začni preprosto. Oranžni gumb ti vedno pokaže naslednji korak. Odveslaj do rib, spusti trnek in mi prinesi, kar ujameš. Odkupim vse, kar je sveže.']]},
   {n:()=>'Prodaj ulov. Vrni se v Koper k Neviji.',ok:k=>Z().n.prod>0,
    p:[['pepi','Kraa! Lepa riba. Bi jo delil? Ne? Potem bom jaz tisti, ki te bo spremljal.'],['pepi','Kjer krožim jaz, tam je jata. To je zastonj nasvet. Naslednji stane eno sardelo.']]},
   {n:()=>'Streži gostom pri Neviji v Kopru, med 10. in 20. uro.',ok:k=>Z().n.delo>0,

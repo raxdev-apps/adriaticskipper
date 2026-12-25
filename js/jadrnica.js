@@ -237,7 +237,7 @@ export const PLOVILA={
   sid:2.2,fs:.17,iz:1500,od:3.35,HR:[[1.8,.42],[.6,.85],[-.7,.92],[-1.9,.85]],trz:.12,vr:[[.80,.50,2.3],[.10,.70,-2.0],[0,.70,-2.3]],ob:[6.4,1.6,14],
   e:.37,eb:.47,lad:.93,ladM:[.47,.369],pasZ:.55,sen:[3.6,.6],dno:-.03,kam:12,vis:.42,oci:[-.30,1.30,1.45],vir:[.369,.19,.20],modov:70,plitvo:1.3,gor:25,poraba:8.5}};
 // na vesla: sile v N, moc 0-100; polna moc zdrzi dobrih 6 minut, zmerno veslanje pa ves dan
-PLOVILA.veslo={...PLOVILA.coln,ime:'Čoln na vesla',dnoN:.05,odp:.8,rocno:6,H:HV,RZ:rezine(HV,1.85,[-1,-.6,-.2,.2,.6,1]),vesla:true,gor:0,m:250,mb:350,pot:150,vp:5,potN:100,vn:3.4,upor:u=>12*u*u+.55*Math.pow(Math.abs(u),6),lin:7,valU:50,valH:15,bk:[120,60,30],pov:.42,mE:1.6,iE:.95*1.7,gr:.16,dus:1400,Bx:.56,Bz:1,prsi:6,
+PLOVILA.veslo={...PLOVILA.coln,ime:'Čoln na vesla',dnoN:.05,odp:.8,rocno:6,H:HV,RZ:rezine(HV,1.85,[-1,-.6,-.2,.2,.6,1]),vesla:true,gor:0,m:250,mb:350,pot:215,vp:5,potN:100,vn:3.4,upor:u=>12*u*u+.55*Math.pow(Math.abs(u),6),lin:7,valU:50,valH:15,bk:[120,60,30],pov:.42,mE:1.6,iE:.95*1.7,gr:.16,dus:1400,Bx:.56,Bz:1,prsi:6,
  GZ:a=>a<1.25?.33*Math.sin(a*PI/1.25):-.32*Math.sin((a-1.25)/(PI-1.25)*PI),lom:[.24,.46,1.35,2.8],lomA:.50,iF:.42,hF:.25,trim:0,nagib:0,ug:.36,ug2:.20,kl:.5,nad:.48,zal:6,pre:[.85,1.25,130],potop:520,crp:1.3,hsS:1.7,
  sid:1.8,fs:.09,iz:620,od:2.9,HR:[[1.5,.32],[.5,.68],[-.6,.74],[-1.6,.68]],vr:[[.62,.46,1.9],[.05,.60,-1.8],[0,.60,-2.0]],ob:[5.6,1.4,13],e:.308,eb:.37,lad:.725,ladM:[.37,.308],pasZ:.42,sen:[3.3,.6],kam:9.5,vis:.36,oci:[0,1.28,-.30],vir:[.308,.13,.12],plitvo:1.1};
 PLOVILA.veslom={...PLOVILA.veslo,ime:'Leseni čoln z motorjem',vesla:false,tov:1,rame:RAME2,rocaj:ROCAJ2,osM:2.04,rez:.22,rocno:5,m:305,mb:410,pot:330,vp:6,potN:170,vn:3.4,krm:5.5,virK:2.1,modov:66,oci:[-.02,1.36,1.10],plitvo:1.2,gor:12,poraba:2.4,kam:9.8};
@@ -330,12 +330,12 @@ export class Jadrnica{
   this.skoda(dt);if(this.pris?.sid.st)this.odPluj=9;else if(this.odPluj>0)this.odPluj-=dt;
   // sidro, premcni propeler, veter na nadgradnji pri majhni hitrosti
   {const poc=1-om(Math.abs(s.u)/3.2);if(k.prop&&!T.izven){s.r+=k.prop*.13*poc*dt*1.5;s.v+=k.prop*.16*poc*dt}s.r+=ay*Math.abs(ay)*(this.pris?.sid.st?.00005:T.izven?.00020:.00042)*poc*dt;const pr=this.pris;if(pr){if(pr.sid.st){s.hc=s.h;const F=pr.sila(s,dt);if(F){s.u+=F[0]*T.fs/T.m*dt;s.v+=F[1]*T.fs/T.mb*dt;s.r+=F[2]*T.fs/T.iz*dt}}
-   const ud=pr.trkni(s,dt);if(ud>.12&&(pr.trk-=dt)<=0){pr.trk=.8;pr.zad=ud;pr.udarcev=(pr.udarcev||0)+1;if(!pr.sid.st&&(this.odPluj||0)<=0)s.trup-=Math.max(0,ud-.35)*16}else pr.trk-=dt;pr.korak(s,dt,t)}}
+   const ud=pr.trkni(s,dt);if(ud>.12&&(pr.trk-=dt)<=0){pr.trk=.8;pr.zad=ud;pr.udarcev=(pr.udarcev||0)+1;if(!pr.sid.st&&(this.odPluj||0)<=0)s.trup-=Math.max(0,ud-.35)*(this.nezno?3:16)}else pr.trk-=dt;pr.korak(s,dt,t)}}
   // premik; plitvina ustavi kobilico (ugrez 2,4 m)
   const dp=dt*this.posp,nx=s.x+(sh*s.u+ch*s.v)*dp,nz=s.z+(-ch*s.u+sh*s.v)*dp,h0=this.karta.h(s.x,s.z),F=Math.sign(s.u)*T.kl,h1=this.karta.h(nx+sh*F,nz-ch*F);if(h1>-T.ug&&h1>=h0-.02){if(s.tla<.05)s.trup-=gl(.4,4.5,Math.abs(s.u))*30;s.u*=.90;s.v*=.9;s.tla=2;if(h1>-T.ug2){s.u=-s.u*.2;s.v=0;return}s.x+=(nx-s.x)*.3;s.z+=(nz-s.z)*.3}else{s.x=nx;s.z=nz}s.tla=Math.max(0,s.tla-dt)}
  // vesli: vsako vlece zase; e<0 pomeni nazaj. Sunek pride med zaveslajem, moc pa se trosi z naporom
  veslaj(dt,s,k){const P=this.posp,z=s.tone||this.pris?.vez?0:1,kr=om(s.kr+(this.pk||0)*.6*Math.min(1,Math.abs(s.plin)*4),-1,1),a=om(s.plin+kr*.75,-1,1)*z,b=om(s.plin-kr*.75,-1,1)*z,n=Math.max(Math.abs(a),Math.abs(b)),e2=(a*a+b*b)/2;
-  s.moc=om(s.moc+dt*P*(e2<.30?(.30-e2)*.60:-(e2-.30)*.40),0,100);const ut=.45+.55*gl(0,22,s.moc),w=Math.min(1,dt*3.5);s.eL+=(a-s.eL)*w;s.eD+=(b-s.eD)*w;s.nap+=(n-s.nap)*w;
+  s.moc=om(s.moc+dt*P*(e2<.30?(.30-e2)*.60:-(e2-.30)*.24),0,100);const ut=.45+.55*gl(0,22,s.moc),w=Math.min(1,dt*3.5);s.eL+=(a-s.eL)*w;s.eD+=(b-s.eD)*w;s.nap+=(n-s.nap)*w;
   if(n>.03||s.fz%1>.02){const f=(.20+.23*n)*(.7+.3*ut)*dt;s.fz=n>.03?s.fz+f:Math.min(Math.ceil(s.fz),s.fz+f);}
   const f=s.fz%1,su=P>1.5?1:f>.06&&f<.46?Math.sin((f-.06)/.40*PI)*3.93:0,q=.35+.65*su;s.su=su;s.eF=(s.eL+s.eD)/2*ut*su;return(s.eL-s.eD)*.40*ut*(P>1.5?1:q)}
  // lega vesel: [zamah, globina] za eno veslo
