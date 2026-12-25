@@ -145,7 +145,8 @@ export class Karta{
     catch(e){console.warn('kraj',e);this.krP.push(p);await new Promise(r=>setTimeout(r,4000))}b.nalaga=false;this.vTeku--}
   // visina terena / globina (m) za fiziko in kamero
   // pristan in njegov dovoz sta poglobljena: podatki o globini so ob rivah pregrobi in coln bi po nedolznem nasedel
-  h(x,z){const v=this.hh(x,z),g=this.globi;return g&&v<-.15&&v>-1.9&&Math.abs(x-g[0])<260&&Math.abs(z-g[1])<260?-1.9:v}
+  // velG: za velik coln zgodbe je dovolj globoka vsaka voda nad slabo polovico ugreza (globine ob obali so pregrobe)
+  h(x,z){let v=this.hh(x,z);const g=this.globi,w=this.velG;if(w&&v<w[0]&&v>w[1])v=w[1];return g&&v<-.15&&v>-g[3]&&Math.abs(x-g[0])<g[2]&&Math.abs(z-g[1])<g[2]?-g[3]:v}
   hh(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return this.iz(b.V,b.W,(x-b.x)/5+1,(z-b.z)/5+1);
     const bi=Math.floor(x/BLOK),bj=Math.floor(z/BLOK),b=bi>=0&&bi<this.meta.bx?this.stanje.get(bj*this.meta.bx+bi):null;if(b?.V)return this.iz(b.V,b.W,(x-bi*BLOK)/25+1,(z-bj*BLOK)/25+1);return this.h0(x,z)}
   fino(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return true;const i=Math.floor(x/BLOK),j=Math.floor(z/BLOK);return i>=0&&i<this.meta.bx&&!!this.stanje.get(j*this.meta.bx+i)?.V}

@@ -8,4 +8,4 @@ export function sardele(A,H){const mr=new Map(),h=(x,z)=>A.karta.h(x,z),nd=()=>M
  const poK=k=>{const m=/^s(-?\d+)_(-?\d+)_(\d+)$/.exec(k);if(!m||+m[3]!==nd())return null;const q=cel(+m[1],+m[2],+m[3]);return q&&!vzeta(q)?q:null};
  const naj=(x,z,R=30000)=>okoli(x,z,R).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]||null;
  return{okoli,poK,noc,naj,tukaj(){const b=A.jad.s;return naj(b.x,b.z,280)},
-  ulov(q,kv){const K=H.K(),d=nd();if(K.sard?.d!==d)K.sard={d,L:[]};K.sard.L.push(q.k);const kg=Math.round(Math.min(H.prostor(),q.kg*(.3+.75*kv)));return kg>5?[{v:'srdele',kg}]:[]}}}
+  ulov(q,kv){const K=H.K(),d=nd();if(K.sard?.d!==d)K.sard={d,L:[]};K.sard.L.push(q.k);const kg=Math.round(Math.min(H.prostor(),q.kg*(H.K().t==='nevera'?6:1)*(.3+.75*kv)));return kg>5?[{v:'srdele',kg}]:[]}}}
