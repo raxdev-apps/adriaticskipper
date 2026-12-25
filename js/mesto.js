@@ -3,7 +3,7 @@ import * as THREE from './three.min.js';
 import {skatle,poligoni,ceste} from './sencilniki.js';
 const T=3200;
 export class Mesto{
- constructor(karta,svet,G){this.k=karta;this.s=svet;this.doseg=G.dos;this.G=G;this.pl=new Map();this.dat=new Map(karta.meta.vek.map(([i,j])=>[j*8+i,null]));this.vTeku=0;this.gost=1;
+ constructor(karta,svet,G){this.k=karta;this.s=svet;this.doseg=G.dos;this.G=G;this.pl=new Map();this.dat=new Map(karta.meta.vek.map(([i,j])=>[j*8+i,null]));this.vTeku=0;this.gost=1;this.novi=[];this.sveze=null;
   const m=(s,o)=>{const x=svet.mat(s,o);x.uniforms={...svet.U,plos:{value:new THREE.Vector3()}};return x};this.nar=()=>[m(skatle,{side:THREE.DoubleSide}),m(poligoni,{side:THREE.DoubleSide}),m(ceste,{side:THREE.DoubleSide,transparent:true,depthWrite:false})];
   // hisa: stene, zatrep, streha; polozaj (x,nivo,z), vrst (0 vzdolzna stena, 1 celna, 2 streha; predznak normale)
   const P=[],V=[],t=(a,b,c,v)=>{for(const q of[a,b,c]){P.push(...q);V.push(...v)}},q4=(a,b,c,d,v)=>{t(a,b,c,v);t(a,c,d,v)},h=.5;
@@ -14,8 +14,11 @@ export class Mesto{
  osvezi(kx,ky,kz,pik){this.s.U.pik.value=pik;const R=this.doseg,M=new Map();
   if(ky<9000)for(let j=Math.max(0,Math.floor((kz-R)/T));j<=Math.min(39,(kz+R)/T);j++)for(let i=Math.max(0,Math.floor((kx-R)/T));i<=Math.min(63,(kx+R)/T);i++){
     const d=Math.hypot(Math.max(i*T-kx,0,kx-(i+1)*T),Math.max(j*T-kz,0,kz-(j+1)*T),ky);if(d<R&&this.dat.has((j>>3)*8+(i>>3)))M.set(j*64+i,d)}
+  if(this.sveze){const m=this.sveze;this.sveze=null;m.frustumCulled=true}
   for(const[k,p]of this.pl){const d=M.get(k);if(d===undefined){if(!p.nalaga&&(p.d=1e9)&&this.pl.size>this.G.oh)this.zbrisi(k,p);else for(const m of p.m||[])m.visible=false;continue}
    p.d=d;for(const m of p.m||[]){if(m.renderOrder<4)m.renderOrder=2+d/1e5;m.visible=true;const u=m.material.uniforms.plos.value;u.set(p.i*T-kx,0,p.j*T-kz);m.position.set(u.x,-ky,u.z);m.updateMatrixWorld(true);const f=Math.max(.25,Math.min(1,1.35-d/(this.G.lod*this.gost)));if(m.nb)m.geometry.instanceCount=Math.ceil(m.nb*f);else if(m.vr!==undefined){const n=(m.vr?d>6500?p.cN[0]:d>3600?p.cN[1]:p.cN[2]:p.pM[Math.max(p.pS,Math.ceil(p.pM.length*f))-1])-m.nq;m.visible=n>0;if(n>0)m.geometry.setDrawRange(0,Math.min(m.nd,n))}}}
+  // nov kos se enkrat narise zunaj pogleda z enim trikotnikom, da se prenos zgodi zdaj in ne v gruci, ko se kamera obrne
+  {const m=this.novi.shift();if(m&&m.parent){m.frustumCulled=false;m.visible=true;if(m.nb)m.geometry.instanceCount=Math.max(1,m.geometry.instanceCount);else if(!(m.geometry.drawRange.count<Infinity&&m.geometry.drawRange.count>0))m.geometry.setDrawRange(0,3);this.sveze=m;this.k.odmor=Math.max(this.k.odmor||0,1)}}
   // velika mesta (Trst, Reka): dalec stran ostanejo vecje stavbe, da slika ostane ostra in tekoca
   {let s=0;for(const p of this.pl.values())for(const m of p.m||[])if(m.visible&&m.vr!==1)s+=m.nb?m.geometry.instanceCount*9:Math.min(m.nd,m.geometry.drawRange.count)/3;const c=s>this.G.hise?.62:1;if(s>this.G.hise||s<this.G.hise*.72)this.gost+=(c-this.gost)*.03}
   if(this.vTeku<2){let q=-1,dm=1e9;for(const[k,d]of M)if(!this.pl.has(k)&&d<dm){dm=d;q=k}if(q>=0)this.nalozi(q)}
@@ -23,7 +26,7 @@ export class Mesto{
  zbrisi(k,p){for(const m of p.m||[]){this.s.scena.remove(m);m.geometry.dispose();m.material.dispose()}this.pl.delete(k)}
  async nalozi(k){const i=k%64,j=k/64|0,p={i,j,nalaga:true,m:[],d:0};this.pl.set(k,p);this.vTeku++;const bi=i>>3,bj=j>>3,kl=bj*8+bi,n=(j&7)*8+(i&7);
   try{let d=this.dat.get(kl)?await this.k.vek(kl,n):{manjka:true};if(d.manjka){d=await this.k.vek(kl,n,await this.k.beri(`s${bi}_${bj}.webp`));this.dat.set(kl,1)}
-   const[a,b,c]=this.nar(),dod=(g,m,r)=>{g.boundingSphere=new THREE.Sphere(new THREE.Vector3(T/2,150,T/2),T*.85);const x=new THREE.Mesh(g,m);x.renderOrder=r;x.visible=false;x.matrixAutoUpdate=true;this.s.scena.add(x);p.m.push(x);return x};
+   const[a,b,c]=this.nar(),dod=(g,m,r)=>{g.boundingSphere=new THREE.Sphere(new THREE.Vector3(T/2,150,T/2),T*.85);const x=new THREE.Mesh(g,m);x.renderOrder=r;x.visible=false;x.matrixAutoUpdate=true;this.s.scena.add(x);p.m.push(x);this.novi.push(x);this.k.odmor=Math.max(this.k.odmor||0,1);return x};
    if(d.nb){const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.gP);g.setAttribute('vrst',this.gV);const u=d.b,n=d.nb,v=new DataView(u.buffer),A=new Uint16Array(n*2),D=new Uint8Array(n*4),O=new Int16Array(n),W=new Uint8Array(n*2);
      for(let q=0,o=0;q<n;q++,o+=12){A[q*2]=v.getUint16(o,true);A[q*2+1]=v.getUint16(o+2,true);D.set(u.subarray(o+4,o+8),q*4);O[q]=v.getInt16(o+8,true);W[q*2]=u[o+10];W[q*2+1]=u[o+11]}
      for(const[im,q,z]of[['iP',A,2],['iD',D,4],['iO',O,1],['iV',W,2]])g.setAttribute(im,new THREE.InstancedBufferAttribute(q,z));g.instanceCount=n;const x=dod(g,a,2);x.nb=n;await this.k.naslednja()}

@@ -144,7 +144,9 @@ export class Karta{
       await this.naslednja('karta konec');b.V=d.V;b.W=d.W;b.plast=p;this.kraj[p].set(b.x,b.z,p,0)}
     catch(e){console.warn('kraj',e);this.krP.push(p);await new Promise(r=>setTimeout(r,4000))}b.nalaga=false;this.vTeku--}
   // visina terena / globina (m) za fiziko in kamero
-  h(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return this.iz(b.V,b.W,(x-b.x)/5+1,(z-b.z)/5+1);
+  // pristan in njegov dovoz sta poglobljena: podatki o globini so ob rivah pregrobi in coln bi po nedolznem nasedel
+  h(x,z){const v=this.hh(x,z),g=this.globi;return g&&v<-.15&&v>-1.9&&Math.abs(x-g[0])<260&&Math.abs(z-g[1])<260?-1.9:v}
+  hh(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return this.iz(b.V,b.W,(x-b.x)/5+1,(z-b.z)/5+1);
     const bi=Math.floor(x/BLOK),bj=Math.floor(z/BLOK),b=bi>=0&&bi<this.meta.bx?this.stanje.get(bj*this.meta.bx+bi):null;if(b?.V)return this.iz(b.V,b.W,(x-bi*BLOK)/25+1,(z-bj*BLOK)/25+1);return this.h0(x,z)}
   fino(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return true;const i=Math.floor(x/BLOK),j=Math.floor(z/BLOK);return i>=0&&i<this.meta.bx&&!!this.stanje.get(j*this.meta.bx+i)?.V}
   iz(V,W,u,v){const i=u|0,j=v|0,a=u-i,b=v-j,o=j*W+i;return((V[o]*(1-a)+V[o+1]*a)*(1-b)+(V[o+W]*(1-a)+V[o+W+1]*a)*b)/10-400}

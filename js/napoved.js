@@ -29,7 +29,7 @@ export class Napoved{
  korak(dt,posp){if(!this.akt)return null;this.ura+=dt*Math.max(this.hit||URA_S,posp)/3600;let o=null;const st=this.zdaj;this.najdi();this.vpis();if(this.zdaj!==st){const z=this.zdaj;if(z.v!==st.v||Math.abs(z.m-st.m)>.05)this.s.prehod(z.v,z.m,z.v==='nevera'?9:26);this.opo=0;o={vrsta:'menja',v:z.v,meg:z.meg}}
   else{const n=this.nasl,d=n.od-this.ura,H=['nevera','oluja'].includes(n.v)||n.nen&&n.v==='burja';if(H&&!n.nen&&d<2.2&&this.opo<1){this.opo=1;o={vrsta:'opozorilo',v:n.v}}else if(H&&d<.6&&this.opo<2){this.opo=2;o={vrsta:'blizu',v:n.v}}}return o}
  // zgodba doloci vreme naprej: [[cez koliko ur, vreme, moc], ...]
- scenarij(L){const st=this.zdaj;this.V=L.map(([d,v,m=1])=>({od:this.ura+d,v,m,meg:0}));this.i=0;this.opo=0;this.najdi();this.vpis();const z=this.zdaj;if(z.v!==st.v||Math.abs(z.m-st.m)>.05)this.s.prehod(z.v,z.m,26)}
+ scenarij(L){const st=this.zdaj;this.V=L.map(([d,v,m=1,meg=0])=>({od:this.ura+d,v,m,meg}));this.i=0;this.opo=0;this.najdi();this.vpis();const z=this.zdaj;if(z.v!==st.v||Math.abs(z.m-st.m)>.05)this.s.prehod(z.v,z.m,26)}
  skoci(h){this.ura+=h;this.najdi();this.opo=0;const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
  // po resevanju: lepo vreme
  umiri(){this.V=[{od:this.ura-.5,v:'maestral',m:.8},{od:this.ura+5,v:'bonaca',m:1}];this.i=0;this.najdi();const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
