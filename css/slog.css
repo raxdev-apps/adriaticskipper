@@ -245,3 +245,12 @@ h1{margin:0;font-size:clamp(52px,16.4vw,94px);line-height:.84;letter-spacing:-.0
 #nkMis{gap:8px}#msT{position:absolute;left:50%;bottom:calc(100% + 86px);transform:translateX(-50%);display:grid;gap:5px;justify-items:center;padding:8px 16px 10px;border-radius:20px;background:var(--noc);color:#fff;min-width:210px;pointer-events:none}#msT[hidden]{display:none}#msT b{font-size:16px;font-weight:700}#msT i{width:100%;height:9px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}#msT u{display:block;height:100%;border-radius:6px;transition:width .3s,background .3s}
 .misO.mgl{outline:3px solid #ffb52e}.misO.mst{outline:3px solid #2f86ff}
 #luka:is([data-u="0"],[data-u="1"],[data-u="2"]) :is(#luV,#luK){display:none}
+
+/* mini karta v krogu kompasa */
+#mkC{display:none}.mini #nv{width:136px;pointer-events:auto!important;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}.mini #mkC{display:block;position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);border-radius:50%}.mini #nv svg{position:relative;filter:drop-shadow(0 3px 7px rgba(5,28,46,.4))}.mini #nv .oz{fill:none;stroke:rgba(9,26,44,.88);stroke-width:5.6}.mini #nv .tru,.mini #nv #nvW,.mini #nv .sek{display:none}.mini #nv p{inset:auto 0 -9px;padding:0;display:flex;justify-content:center;gap:4px;align-items:baseline;width:max-content;margin:auto;padding:1px 10px;border-radius:12px;background:rgba(9,26,44,.88);font-size:12.5px;color:#fff}.mini #nv p br,.mini #nv #nvS{display:none}.mini #nv b{font-size:15px}.ladja.cist.mini #nv{opacity:.94}
+@media(max-width:620px){.mini #nv{width:130px;margin-bottom:9px}.mini #prop{left:128px;bottom:142px}}
+@media(max-height:480px){.mini #nv{width:112px}}
+.mini #nvP path{transform:translate(0,-21px) scale(.55)}.mini #nv.j #nvS{display:inline}.mini #nv.j .sek{display:block;opacity:.2}
+#nv p i{display:none;font-style:normal}.mini #nv p i{display:inline;opacity:.85}.mini #nv .oz{r:46.900px}
+@media(max-height:480px){.mini #nv{margin-left:12px;margin-right:auto;margin-bottom:9px}.mini #vodi{left:258px;width:min(320px,calc(100% - 480px))}}
+@media(max-height:480px){#msT{left:418px;bottom:88px}#most:has(#vodi[hidden]) #msT{bottom:14px}}
