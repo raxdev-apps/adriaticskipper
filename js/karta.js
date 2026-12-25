@@ -1,4 +1,5 @@
 // Podatki karte: nalaganje, dekodiranje v delavcu (worker), bloki po potrebi, projekcija.
+import {O} from './obmocje.js';
 import * as THREE from './three.min.js';
 export const BLOK=25600, POGLED_CELICA=100, CELICA=25;
 const osnova=new URL('../map/',import.meta.url);
@@ -16,19 +17,19 @@ async function vek({id,buf,kljuc,j}){let D=VEK.get(kljuc);
  if(!D){postMessage({id,manjka:true});return}
  const v=new DataView(D.buffer),gl=k=>[v.getUint32(8+j*36+k*12,true),v.getUint32(12+j*36+k*12,true),v.getUint32(16+j*36+k*12,true)],out={id},tr=[];
  {const[o,l,n]=gl(0);out.nb=n;if(n){const b=out.b=D.slice(o,o+l);tr.push(b.buffer)}}
- {const[o0,l,n]=gl(1);if(n){let o=o0,nv=0;for(let q=0;q<n;q++){const c=D[o],t=D[o+1];nv+=D[o+6]===15?c*3:c*6+t*3;o+=7+c*4+t*3}
-  const P=new Float32Array(nv*3),A=new Uint8Array(nv*4),U=new Float32Array(nv*2);let k=0;o=o0;
-  const dod=(x,y,z,a,b,w,vr,u,h)=>{P[k*3]=x;P[k*3+1]=y;P[k*3+2]=z;A[k*4]=127.5+127.5*a;A[k*4+1]=127.5+127.5*b;A[k*4+2]=w;A[k*4+3]=vr;U[k*2]=u;U[k*2+1]=h;k++};
-  for(let q=0;q<n;q++){const c=D[o],t=D[o+1],os=v.getInt16(o+2,true)/10,h=v.getUint16(o+4,true)/10,vr=D[o+6];o+=7;const X=[],Z=[];
+ {const[o0,l,n]=gl(1);if(n){let o=o0,nv=0,ps=0;const R=[],M=new Uint32Array(n);for(let q=0;q<n;q++){const c=D[o],t=D[o+1],V=D[o+6];let x0=1e9,x1=0,z0=1e9,z1=0;for(let i=0;i<c;i++){const x=v.getUint16(o+7+i*4,true),z=v.getUint16(o+9+i*4,true);if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}if(V>1)ps++;R.push([V>1?1e12:(x1-x0)*(z1-z0),o]);nv+=V===15?c*3:c*6+t*3;o+=7+c*4+t*3}R.sort((a,b)=>b[0]-a[0]);
+  const P=new Uint16Array(nv*4),A=new Uint8Array(nv*4),U=new Uint16Array(nv*2);let k=0;
+  const dod=(x,y,z,a,b,w,vr,u,h)=>{P[k*4]=(x+500)*10+.5;P[k*4+1]=(y+10)*20+.5;P[k*4+2]=(z+500)*10+.5;A[k*4]=127.5+127.5*a;A[k*4+1]=127.5+127.5*b;A[k*4+2]=w;A[k*4+3]=vr;U[k*2]=(u+500)*10+.5;U[k*2+1]=(h+500)*10+.5;k++};
+  for(let q=0;q<n;q++){M[q]=k;o=R[q][1];const c=D[o],t=D[o+1],os=v.getInt16(o+2,true)/10,h=v.getUint16(o+4,true)/10,vr=D[o+6];o+=7;const X=[],Z=[];
    for(let i=0;i<c;i++,o+=4){X.push(v.getUint16(o,true)/10-500);Z.push(v.getUint16(o+2,true)/10-500)}
    const T=os+h,d=vr>15?os-.3:os-3.5;let ar=0;
    if(vr===15){let mx=0,mz=0;for(let i=0;i<c;i++){mx+=X[i]/c;mz+=Z[i]/c}for(let i=0;i<c;i++){const m=(i+1)%c,ex=(X[i]+X[m])/2-mx,ez=(Z[i]+Z[m])/2-mz,L=Math.hypot(ex,ez)||1;dod(X[i],os,Z[i],ex/L,ez/L,0,vr,0,0);dod(X[m],os,Z[m],ex/L,ez/L,0,vr,1,0);dod(mx,T,mz,ex/L,ez/L,0,vr,.5,h)}o+=t*3;continue}
-   for(let i=0;i<c;i++){const m=(i+1)%c;ar+=X[i]*Z[m]-X[m]*Z[i]}const sg=ar>0?1:-1;
+   for(let i=0;i<c;i++){const m=(i+1)%c;ar+=X[i]*Z[m]-X[m]*Z[i]}const sg=ar>0?1:-1,id=Math.round(Math.abs(X[0]*7+Z[0]*13))%120;
    for(let i=0,u=0;i<c;i++){const m=(i+1)%c,dx=X[m]-X[i],dz=Z[m]-Z[i],L=Math.hypot(dx,dz)||1,a=dz/L*sg,b=-dx/L*sg;
-    dod(X[i],d,Z[i],a,b,0,vr,u,-3.5);dod(X[m],d,Z[m],a,b,0,vr,u+L,-3.5);dod(X[m],T,Z[m],a,b,0,vr,u+L,h);dod(X[i],d,Z[i],a,b,0,vr,u,-3.5);dod(X[m],T,Z[m],a,b,0,vr,u+L,h);dod(X[i],T,Z[i],a,b,0,vr,u,h);u+=L}
+    dod(X[i],d,Z[i],a,b,id,vr,u,-3.5);dod(X[m],d,Z[m],a,b,id,vr,u+L,-3.5);dod(X[m],T,Z[m],a,b,id,vr,u+L,h);dod(X[i],d,Z[i],a,b,id,vr,u,-3.5);dod(X[m],T,Z[m],a,b,id,vr,u+L,h);dod(X[i],T,Z[i],a,b,id,vr,u,h);u+=L}
    for(let i=0;i<t*3;i++){const m=D[o++];dod(X[m],T,Z[m],0,0,255,vr,X[m],Z[m])}}
-  out.pP=P;out.pA=A;out.pU=U;tr.push(P.buffer,A.buffer,U.buffer)}}
- {const[o0,l,n]=gl(2);if(n){let o=o0,nt=0,ns=0;for(let q=0;q<n;q++){const c=D[o];nt+=c;ns+=c-1;o+=3+c*4}
+  for(let q=0;q<n;q++)M[q]=q<n-1?M[q+1]:k;out.pM=M;out.pS=ps;out.pP=P;out.pA=A;out.pU=U;tr.push(P.buffer,A.buffer,U.buffer)}}
+ {const[o0,l,n]=gl(2);if(n){let o=o0,nt=0,ns=0;const cR=out.cR=[0,0,0];for(let q=0;q<n;q++){const c=D[o],r=D[o+2];nt+=c;ns+=c-1;if(r>3)cR[0]=ns*6;if(r>1)cR[1]=ns*6;cR[2]=ns*6;o+=3+c*4}
   const P=new Float32Array(nt*4),N=new Float32Array(nt*6),I=new Uint32Array(ns*6);let k=0,e=0;o=o0;
   for(let q=0;q<n;q++){const c=D[o],w=D[o+1]/20,r=D[o+2];o+=3;const X=[],Z=[];for(let i=0;i<c;i++,o+=4){X.push(v.getUint16(o,true)/10-500);Z.push(v.getUint16(o+2,true)/10-500)}
    for(let i=0;i<c;i++){let dx=0,dz=0;const a=Math.max(0,i-1),b=Math.min(c-1,i+1);dx=X[b]-X[a];dz=Z[b]-Z[a];const L=Math.hypot(dx,dz)||1;
@@ -36,7 +37,7 @@ async function vek({id,buf,kljuc,j}){let D=VEK.get(kljuc);
     if(i<c-1){const z=k-2;I[e++]=z;I[e++]=z+1;I[e++]=z+2;I[e++]=z+1;I[e++]=z+3;I[e++]=z+2}}}
   out.cP=P;out.cN=N;out.cI=I;tr.push(P.buffer,N.buffer,I.buffer)}}
  postMessage(out,tr)}
-onmessage=async({data})=>{const{id,buf,rob,cel,pregled}=data;try{if(data.vek)return await vek(data);if(data.mat)return await mat(data);
+onmessage=async({data})=>{const{id,buf,rob,cel,pregled}=data;try{if(data.vek)return await vek(data);if(data.jeSat){const S=data.sat,b=await createImageBitmap(new Blob([buf],{type:'image/webp'}),{colorSpaceConversion:'none'}),w=S||b.width,h=S||b.height,c=new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.drawImage(b,0,0,w,h);b.close();const o=new Uint8Array(c.getImageData(0,0,w,h).data.buffer);return postMessage({id,o,w,h},[o.buffer])}if(data.mat)return await mat(data);
  const b=await createImageBitmap(new Blob([buf],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  const W=b.width,H=b.height,c=new OffscreenCanvas(W,H).getContext('2d',{willReadFrequently:true});c.drawImage(b,0,0);b.close();
  const p=c.getImageData(0,0,W,H).data,V=new Uint16Array(W*H),Bp=new Uint8Array(W*H);
@@ -51,10 +52,12 @@ onmessage=async({data})=>{const{id,buf,rob,cel,pregled}=data;try{if(data.vek)ret
  postMessage({id,w,h,hf,n,pk,V,W},[hf.buffer,n.buffer,pk.buffer,V.buffer])}catch(e){postMessage({id,napaka:String(e)})}}`;
 
 export class Karta{
-  constructor(steviloPlasti=6,rend){this.rend=rend;rend.getContext().getExtension('EXT_color_buffer_half_float');rend.getContext().getExtension('EXT_color_buffer_float');this.plasti=steviloPlasti;this.caka=new Map();this.st=0;this.bajti=0;this.opr=[];
+  constructor(steviloPlasti=6,rend,G={}){this.satV=G.sat||1024;this.satN=G.satN||3;this.rend=rend;rend.getContext().getExtension('EXT_color_buffer_half_float');rend.getContext().getExtension('EXT_color_buffer_float');this.plasti=steviloPlasti;this.caka=new Map();this.st=0;this.bajti=0;this.opr=[];
     this.del=new Worker(URL.createObjectURL(new Blob([delavecKoda],{type:'text/javascript'})));
     this.del.onmessage=({data})=>{const c=this.caka.get(data.id);this.caka.delete(data.id);data.napaka?c[1](new Error(data.napaka)):c[0](data)}}
-  async beri(ime,napredek){const r=await fetch(new URL(ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
+  // vec sosednjih datotek karte je v enem paketu zN.webp (tools/zdruzi.py); zadnjih nekaj paketov ostane v pomnilniku
+  async izPaketa([n,o,d]){const Q=this.pak||=new Map();let p=Q.get(n);if(p)Q.delete(n);else{p=this.beri('z'+n+'.webp');p.catch(()=>Q.delete(n))}Q.set(n,p);while(Q.size>8)Q.delete(Q.keys().next().value);return(await p).slice(o,o+d)}
+  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat\.|satsvet\.|zk)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
     if(!napredek||!r.body){const b=await r.arrayBuffer();this.bajti+=b.byteLength;return b}
     const k=[],br=r.body.getReader();let n=0;for(;;){const{done,value}=await br.read();if(done)break;k.push(value);n+=value.length;napredek(n)}
     this.bajti+=n;const o=new Uint8Array(n);let q=0;for(const x of k){o.set(x,q);q+=x.length}return o.buffer}
@@ -73,6 +76,8 @@ export class Karta{
     const S=m.nb+1,P=this.plasti;this.S=S;
     const sk=(P)=>{const q=[new THREE.DataArrayTexture(null,S,S,P),new THREE.DataArrayTexture(null,S,S,P),new THREE.DataArrayTexture(null,S,S,P)];q[0].format=THREE.RedFormat;q[0].type=THREE.HalfFloatType;
       q.forEach((x,i)=>{x.magFilter=x.minFilter=THREE.LinearFilter;x.unpackAlignment=1;if(i){x.format=THREE.RGBAFormat;x.minFilter=THREE.LinearMipmapLinearFilter;x.generateMipmaps=true}x.source.dataReady=false;x.needsUpdate=true;this.rend.initTexture(x)});return q};
+    {const q=new THREE.DataArrayTexture(null,this.satV,this.satV,this.satN);q.format=THREE.RGBAFormat;q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=4;q.unpackAlignment=1;q.source.dataReady=false;q.needsUpdate=true;this.rend.initTexture(q);this.satD=q;const e=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat,THREE.UnsignedByteType);e.needsUpdate=true;this.satPr=e;
+     this.blokA=Array.from({length:m.bx*m.by},()=>new THREE.Vector2(-1,0));this.satL=new Map((m.sat||[]).map(([i,j])=>[j*m.bx+i,{i,j,plast:-1,nalaga:false,d:1e9}]));this.satPr0=[...Array(this.satN).keys()]}
     [this.hD,this.nD,this.cD]=sk(P);[this.hK,this.nK,this.cK]=sk(3);this.hP.unpackAlignment=1;
     this.kraj=[0,1,2].map(()=>new THREE.Vector4(-1e6,-1e6,0,0));this.krS=m.kraji.map(([ime,x,z],n)=>({n,x,z,plast:-1,nalaga:false}));this.krP=[0,1,2];
     this.blok=Array.from({length:m.bx*m.by},()=>new THREE.Vector2(-1,0));
@@ -84,18 +89,27 @@ export class Karta{
     const t=new THREE.DataArrayTexture(d.o,S,S,16);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<16;n++){await this.naslednja();t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
     const f=()=>{U.mF.value=Math.min(1,U.mF.value+.03);if(U.mF.value<1)this.naslednja().then(f)};f()}
   // stiri na menjavo: vpis v teksturo, iz katere graficna se prepisuje, ustavi celo sliko
-  pomozna(visine){this.pomI=((this.pomI||0)+1)%4;const k=(visine?'pR':'pA')+this.pomI;if(!this[k]){const gl=this.rend.getContext(),T=this[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texStorage2D(gl.TEXTURE_2D,1,visine?gl.R16F:gl.RGBA8,this.S,this.S)}return this[k]}
+  pomozna(visine,S=this.S){this.pomI=((this.pomI||0)+1)%4;const k=(visine?'pR':S!==this.S?'pS':'pA')+(S!==this.S?this.pomI&1:this.pomI);if(!this[k]){const gl=this.rend.getContext(),T=this[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texStorage2D(gl.TEXTURE_2D,1,visine?gl.R16F:gl.RGBA8,S,S)}return this[k]}
+  // pravi satelitski posnetki (Sentinel-2): pregled obmocja in svet po prvi sliki, bloki 25,6 km po potrebi
+  satDek(buf,sat){const id=++this.st;return new Promise((a,b)=>{this.caka.set(id,[a,b]);this.del.postMessage({id,buf,sat:sat||0,jeSat:1},[buf])})}
+  async nalozSatelit(U,rend){const n=async(ime,k)=>{const d=await this.satDek(await this.beri(ime)),t=new THREE.DataTexture(d.o,d.w,d.h,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;await this.naslednja('satelit');rend.initTexture(t);U[k].value=t};
+    await n('satp.webp','satP');await n('satsvet.webp','satS');const f=()=>{U.satF.value=Math.min(1,U.satF.value+.04);if(U.satF.value<1)this.naslednja().then(f)};f();this.satOn=true}
+  async nalozSat(k,b,p){b.nalaga=true;this.satT=(this.satT||0)+1;try{const d=await this.satDek(await this.beri(`a${b.i}_${b.j}.webp`),this.satV);await this.plastNa(this.satD,p,d.o,'satelit',this.satV);b.plast=p;this.blokA[k].set(p,0)}catch(e){console.warn('satelit',k,e);this.satPr0.push(p);await new Promise(r=>setTimeout(r,4000))}b.nalaga=false;this.satT--}
+  satKorak(x,z,y,dt){const L=[];for(const[k,b]of this.satL){const dx=Math.max(b.i*BLOK-x,0,x-(b.i+1)*BLOK),dz=Math.max(b.j*BLOK-z,0,z-(b.j+1)*BLOK);b.d=Math.hypot(dx,dz,y*.5);if(b.d<26000&&y<34000)L.push(k);if(b.plast>=0&&this.blokA[k].y<1)this.blokA[k].y=Math.min(1,this.blokA[k].y+dt*1.2)}
+    L.sort((a,b)=>this.satL.get(a).d-this.satL.get(b).d);L.length=Math.min(L.length,this.satN);const M=new Set(L);
+    for(const k of L){const b=this.satL.get(k);if(b.plast>=0||b.nalaga||this.satT>0||this.vTeku>0)continue;if(!this.satPr0.length){let q=-1,dm=-1;for(const[n,c]of this.satL)if(c.plast>=0&&!M.has(n)&&c.d>dm){dm=c.d;q=n}if(q<0)break;const c=this.satL.get(q);this.satPr0.push(c.plast);c.plast=-1;this.blokA[q].set(-1,0)}this.nalozSat(k,b,this.satPr0.pop())}
+    this.satC=L.some(k=>this.satL.get(k).plast<0)}
   // en prazen prenos v vsako polje med nalaganjem, da se pomnilnik ne pripravlja med plovbo
   async ogrej(){const n=this.S*this.S,v=new Uint16Array(n),b=new Uint8Array(n*4),L=[[this.hD,v],[this.nD,b],[this.cD,b],[this.hK,v],[this.nK,b],[this.cK,b]].map(([t,q])=>()=>this.plastNa(t,0,q,'ogrevanje'));for(const f of L){let k=false;const o=f().then(()=>k=true);while(!k){this.opr.length&&this.opr.shift()();await new Promise(r=>setTimeout(r,0))}await o}this.rend.getContext().finish()}
   // Prenos plasti brez cakanja: najprej v majhno pomozno teksturo, nato jo graficna sama prepise v polje.
   // (Neposreden vpis v polje, ki se ravno rise, na telefonih prisili gonilnik v kopijo celega polja.)
   plastNa(...a){const p=(this.vrsta||Promise.resolve()).then(()=>this.plastNa1(...a));this.vrsta=p.catch(()=>{});return p} // en prenos naenkrat: pomozna tekstura je skupna
-  async plastNa1(t,plast,data,ime){const gl=this.rend.getContext(),S=this.S,visine=data instanceof Uint16Array,cilj=this.rend.properties.get(t).__webglTexture;await this.naslednja(ime+' prenos');
-    const T=this.pomozna(visine);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);for(const q of['UNPACK_ROW_LENGTH','UNPACK_SKIP_ROWS','UNPACK_SKIP_PIXELS'])gl.pixelStorei(gl[q],0);
-    const DE=12,vr=S/DE|0;for(let d=0;d<DE;d++){if(d){await this.naslednja(ime+' prenos');gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
+  async plastNa1(t,plast,data,ime,S=this.S){const gl=this.rend.getContext(),visine=data instanceof Uint16Array,cilj=this.rend.properties.get(t).__webglTexture;await this.naslednja(ime+' prenos');
+    const T=this.pomozna(visine,S);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);for(const q of['UNPACK_ROW_LENGTH','UNPACK_SKIP_ROWS','UNPACK_SKIP_PIXELS'])gl.pixelStorei(gl[q],0);
+    const DE=S>1100?48:12,vr=S/DE|0;for(let d=0;d<DE;d++){if(d){await this.naslednja(ime+' prenos');gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,d*vr,S,d===DE-1?S-d*vr:vr,visine?gl.RED:gl.RGBA,visine?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,data,d*vr*S*(visine?1:4));this.rend.resetState();this.odmor=1}
     await this.naslednja(ime+' prepis');const F=gl.createFramebuffer();gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F);gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cilj);
-    if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){const CE=6,cv=S/CE|0;for(let d=0;d<CE;d++){if(d){this.rend.resetState();this.odmor=1;await this.naslednja(ime+' prepis');gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cilj)}gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,d*cv,plast,0,d*cv,S,d===CE-1?S-d*cv:cv)}}
+    if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){const CE=S>1100?20:6,cv=S/CE|0;for(let d=0;d<CE;d++){if(d){this.rend.resetState();this.odmor=1;await this.naslednja(ime+' prepis');gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cilj)}gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,d*cv,plast,0,d*cv,S,d===CE-1?S-d*cv:cv)}}
     else{gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,plast,S,S,1,visine?gl.RED:gl.RGBA,visine?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,data)}
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.deleteFramebuffer(F);this.rend.resetState();this.odmor=1;
     if(!visine){ // pomanjsave samo za to plast (generateMipmap bi jih delal za celo polje in ustavil sliko)
@@ -105,7 +119,7 @@ export class Karta{
         gl.blitFramebuffer(0,0,a,a,0,0,b,b,gl.COLOR_BUFFER_BIT,gl.LINEAR);if(n<3||n===N){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);this.rend.resetState()}}
       gl.deleteFramebuffer(A);gl.deleteFramebuffer(B);this.odmor=1}}
   naslednja(ime='mesto'){return new Promise(r=>this.opr.push(()=>{this.zadnjeOpr=ime;r()}))}
-  posodobi(x,z,y,dt){this.zadnjeOpr='';if(this.odmor>0){this.odmor--;if(dt>.021&&dt<.030&&!this.podalj){this.podalj=1;this.odmor=2}}else if(this.opr.length){this.podalj=0;this.opr.shift()()}const zel=[];const doseg=y<20000?34000:0;
+  posodobi(x,z,y,dt){if(this.satOn)this.satKorak(x,z,y,dt);this.zadnjeOpr='';if(this.odmor>0){this.odmor--;if(dt>.021&&dt<.030&&!this.podalj){this.podalj=1;this.odmor=2}}else if(this.opr.length){this.podalj=0;this.opr.shift()()}const zel=[];const doseg=y<20000?34000:0;
     for(const[k,b]of this.stanje){const dx=Math.max(b.i*BLOK-x,0,x-(b.i+1)*BLOK),dz=Math.max(b.j*BLOK-z,0,z-(b.j+1)*BLOK);b.d=Math.hypot(dx,dz,y*.5);if(b.d<doseg)zel.push(k);
       if(b.plast>=0&&this.blok[k].y<1)this.blok[k].y=Math.min(1,this.blok[k].y+dt*1.6)}
     zel.sort((a,b)=>this.stanje.get(a).d-this.stanje.get(b).d);zel.length=Math.min(zel.length,this.plasti);const M=new Set(zel);
@@ -132,6 +146,7 @@ export class Karta{
   // visina terena / globina (m) za fiziko in kamero
   h(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return this.iz(b.V,b.W,(x-b.x)/5+1,(z-b.z)/5+1);
     const bi=Math.floor(x/BLOK),bj=Math.floor(z/BLOK),b=bi>=0&&bi<this.meta.bx?this.stanje.get(bj*this.meta.bx+bi):null;if(b?.V)return this.iz(b.V,b.W,(x-bi*BLOK)/25+1,(z-bj*BLOK)/25+1);return this.h0(x,z)}
+  fino(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return true;const i=Math.floor(x/BLOK),j=Math.floor(z/BLOK);return i>=0&&i<this.meta.bx&&!!this.stanje.get(j*this.meta.bx+i)?.V}
   iz(V,W,u,v){const i=u|0,j=v|0,a=u-i,b=v-j,o=j*W+i;return((V[o]*(1-a)+V[o+1]*a)*(1-b)+(V[o+W]*(1-a)+V[o+W+1]*a)*b)/10-400}
   h0(x,z){if(x<0||z<0||x>this.sirina||z>this.visina){const m=this.meta.svet,u=Math.max(0,Math.min(m.n-1.01,(x-m.x)/m.c)),v=Math.max(0,Math.min(m.n-1.01,(z-m.z)/m.c));return this.iz(this.Vs,m.n,u,v)}
     const u=Math.max(0,Math.min(this.vw-1.001,x/100)),v=Math.max(0,Math.min(this.vh-1.001,z/100)),i=u|0,j=v|0,a=u-i,b=v-j,o=j*this.vw+i,V=this.V;

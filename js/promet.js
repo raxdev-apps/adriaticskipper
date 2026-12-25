@@ -5,7 +5,7 @@ import {SKUPNO} from './sencilniki.js';
 import {gradnik} from './jadrnica.js';
 import {VRSTE,MODELI,redko} from './ladje.js';
 const om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),gl=(a,b,x)=>{const t=om((x-a)/(b-a));return t*t*(3-2*t)},kot=a=>Math.atan2(Math.sin(a),Math.cos(a)),hs=(i,k=0)=>{let x=Math.imul(i*7919+k*104729+13,0x9E3779B1);x^=x>>>15;x=Math.imul(x,0x85EBCA6B);x^=x>>>13;return(x>>>0)/4294967296},CE=500;
-const HIT=[3,10.5,4,3.1,9,3.8,6.5,7.2,8.7,15.5];
+const HIT=[3,10.5,4,3.1,9,3.8,6.5,7.2,8.7,15.5,6];
 const ladS={v:SKUPNO+`in vec3 position,normal;in vec4 sn,iP,iR;in vec2 iS;uniform mat4 projectionMatrix,viewMatrix;uniform float zrk,pik1;out vec3 vR,vN,vL;out float vM,vY,vH;flat out vec4 vI;
 void main(){vec3 p=position,n=normal;vM=sn.x;float st=iS.y;if(sn.x>16.5&&sn.x<17.5&&iS.x<.5)p=vec3(0.,1.2,0.);
  float a=cos(iR.y),b=sin(iR.y),c=cos(iR.z),d=sin(iR.z);p=vec3(p.x*c+p.y*d,p.y*c-p.x*d,p.z);n=vec3(n.x*c+n.y*d,n.y*c-n.x*d,n.z);p=vec3(p.x,p.y*a-p.z*b,p.z*a+p.y*b);n=vec3(n.x,n.y*a-n.z*b,n.z*a+n.y*b);
@@ -16,7 +16,14 @@ f:SKUPNO+`in vec3 vR,vN,vL;in float vM,vY,vH;flat in vec4 vI;out vec4 o;uniform 
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.547);}
 void main(){float r=length(vR),m=floor(vM+.5);if(m>16.5&&m<17.5&&vI.y<.5)discard;if(vY<.0&&(brezM>.5||r>385.||zrk>.5))discard;vec3 V=-vR/r,n=normalize(vN);if(dot(n,V)<0.)n=-n;float k=floor(vI.x+.01),vr=vH;vec3 a=vec3(.76,.77,.77),si=vec3(0);float ro=.35,F0=.04;
  vec3 pr=k<.5?vec3(.015,.05,.13):k<1.5?vec3(.33,.025,.02):k<2.5?vec3(.015,.20,.24):k<3.5?vec3(.10,.11,.12):k<4.5?vec3(.02,.15,.06):k<5.5?vec3(.02,.13,.34):k<6.5?vec3(.42,.20,.03):vec3(.16,.02,.05);
- if(m<.5){if(vr<5.5&&k>5.5&&k<6.5)a=vec3(.018,.028,.055);else if(vr<2.5&&k>2.5&&k<4.5)a=mix(pr,vec3(.5),.35);if(vL.y<.06*max(1.,vr-4.))a=k<3.5?vec3(.02,.035,.07):vec3(.20,.025,.018);ro=.2;}
+ if(vr>9.5&&(m<.5||m>18.5)){float y=vL.y,z=vL.z,e=max(fwidth(y),.004)*1.2;a=vec3(.80,.81,.82);ro=.16;
+  if(m<.5){float t=clamp((z+7.)/14.,0.,1.),F=mix(2.30,1.42,1.-pow(1.-t,1.6)),q=F-y,d=z+q*1.1,ez=max(fwidth(d),.004)*1.2;float bl=smoothstep(.20-e,.20+e,q)*(1.-smoothstep(.46-e,.46+e,q));a=mix(a,vec3(.012,.055,.30),bl);float po=smoothstep(-4.6-ez,-4.6+ez,d)*(1.-smoothstep(-3.7-ez,-3.7+ez,d));a=mix(a,vec3(.012,.055,.30),po*smoothstep(.20,.24,q));float p2=smoothstep(-3.5-ez,-3.5+ez,d)*(1.-smoothstep(-3.15-ez,-3.15+ez,d));a=mix(a,vec3(.55,.03,.025),p2*smoothstep(.20,.24,q));a=mix(vec3(.012,.022,.05),a,smoothstep(.17-e,.17+e,y));}
+  else if(m<19.5){float w=1.;vec2 q;if(abs(vN.y)<2.){float zc=vL.z,x=vL.x;float s=step(1.02,abs(x));float dF=max(abs(abs(x)-.56)-.46,abs(y-2.70)-.40);float R=.10;vec2 g=vec2(abs(abs(x)-.56)-.46+R,abs(y-2.70)-.40+R);dF=length(max(g,0.))+min(max(g.x,g.y),0.)-R;
+    float k=zc-(y-2.7)*.42*(1.-smoothstep(-1.6,.2,zc));vec2 g1=vec2(abs(k+1.45)-.62+R,abs(y-2.72)-.36+R),g2=vec2(abs(k-.05)-.70+R,abs(y-2.72)-.36+R),g3=vec2(abs(k-1.42)-.50+R,abs(y-2.72)-.36+R);float dS=min(min(length(max(g1,0.))+min(max(g1.x,g1.y),0.),length(max(g2,0.))+min(max(g2.x,g2.y),0.)),length(max(g3,0.))+min(max(g3.x,g3.y),0.))-R;
+    float dd=mix(dF,dS,s),ed=max(fwidth(dd),.004);w=smoothstep(-ed,ed,dd);float ok=1.-smoothstep(.03-ed,.03+ed,dd);a=mix(a,vec3(.02),ok);}
+    a=mix(vec3(.010,.016,.022),a,w);ro=mix(.05,.18,w);F0=mix(.09,.04,w);si=vec3(1.,.62,.28)*noc*.16*(1.-w);}
+  else{a=vec3(.01,.06,.42);ro=.07;F0=.08;si=vec3(.01,.05,.30)*(.25+noc);}}
+ else if(m<.5){if(vr<5.5&&k>5.5&&k<6.5)a=vec3(.018,.028,.055);else if(vr<2.5&&k>2.5&&k<4.5)a=mix(pr,vec3(.5),.35);if(vL.y<.06*max(1.,vr-4.))a=k<3.5?vec3(.02,.035,.07):vec3(.20,.025,.018);ro=.2;}
  else if(m<1.5)ro=.28;else if(m>17.5){float z=vL.z,y=vL.y,l1=1.42+.22*sin(z*.17+.5),c2=1.9+3.9*pow(smoothstep(3.,21.,z),1.7),e=max(fwidth(y),.02);vec3 mo=vec3(.010,.030,.155),tk=vec3(.015,.34,.44);ro=.2;a=vec3(.78,.79,.80);float s1=l1+.16,s2=s1+.10+.50*smoothstep(-19.,10.,z);a=mix(a,tk,smoothstep(s1-e,s1,y)*(1.-smoothstep(s2-e,s2,y)));a=mix(a,mix(tk,vec3(.02,.12,.40),smoothstep(.35,.9,(y-1.6)/(c2-1.55))),(1.-smoothstep(c2-e,c2,y))*step(3.,z)*step(s2,y));a=mix(a,mo,1.-smoothstep(l1-e,l1,y));if(y<.16)a=vec3(.018,.02,.025);}else if(m<2.5){a=vec3(.010,.014,.020);ro=.05;if(vI.z>.5||vr>3.5)si=vec3(1.,.62,.28)*noc*.17*step(hh(floor(vL.xz*vec2(.7,.45))+vI.x),.55);}
  else if(m<3.5){a=vec3(.36,.225,.12);float s=vL.x/.06,w=fwidth(s);a*=1.-.35*smoothstep(.8,1.,abs(fract(s)-.5)*2.)*(1.-smoothstep(.15,.5,w));ro=.7;}
  else if(m<4.5){a=vec3(.42,.44,.46);ro=.3;F0=.3;}else if(m<6.5){a=pr;ro=.4;}else if(m<7.5){a=vec3(.20,.26,.27);ro=.8;}
@@ -41,11 +48,11 @@ export class Promet{
   {const P=[],I=[],X=6,Z=26;for(let j=0;j<=Z;j++)for(let i=0;i<=X;i++)P.push(i/X*2-1,0,(j/Z)**1.4);for(let j=0;j<Z;j++)for(let i=0;i<X;i++){const a=j*(X+1)+i,b=a+X+1;I.push(a,a+1,b,a+1,b+1,b)}const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setIndex(I);this.sP=new THREE.InstancedBufferAttribute(new Float32Array(28*4),4).setUsage(THREE.DynamicDrawUsage);this.sR=new THREE.InstancedBufferAttribute(new Float32Array(28*4),4).setUsage(THREE.DynamicDrawUsage);g.setAttribute('iP',this.sP);g.setAttribute('iR',this.sR);g.instanceCount=0;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);const x=this.sl=new THREE.Mesh(g,svet.mat(sledS,{side:THREE.DoubleSide,transparent:true,depthWrite:false}));x.frustumCulled=false;x.renderOrder=1.95;x.visible=false;svet.scena.add(x)}}
  nalozi(buf){const d=JSON.parse(new TextDecoder().decode(buf));for(let i=0,n=0;i<d.m.length;i+=4,n++){const v={i:n,x:d.m[i]/10,z:d.m[i+1]/10,h:d.m[i+2]*Math.PI/1800,t:d.m[i+3],st:0,b:hs(n)*8|0},k=(v.x/CE|0)*4096+(v.z/CE|0),q=this.mr.get(k);q?q.push(v):this.mr.set(k,[v])}
   for(let i=0,n=0;i<d.s.length;i+=4,n++){const r=hs(n,this.dan),q=hs(n,this.dan+7),[x,z,g,R]=d.s.slice(i,i+4);if(r>(R>190?.60:.40))continue;const vel=R>190&&g>8;this.sid.push({i:1e5+n,x,z,h:0,t:vel?(q<.40?6:q<.62?4:q<.86?3:5):(q<.46?3:q<.70?4:q<.85?5:1),st:1,b:hs(n,3)*8|0,R})}
-  {const v=d.k[this.dan%d.k.length];this.sid.push({i:2e5,x:v[0],z:v[1],h:0,t:8,st:1,b:hs(this.dan)*8|0,R:200})}
+  if(d.k.length){const v=d.k[this.dan%d.k.length];this.sid.push({i:2e5,x:v[0],z:v[1],h:0,t:8,st:1,b:hs(this.dan)*8|0,R:200})}
   let n=3e5;for(const p of d.p){const T=p.t,L=[0];for(let i=2;i<T.length;i+=2)L.push(L.at(-1)+Math.hypot(T[i]-T[i-2],T[i+1]-T[i-1]));const l=L.at(-1),k=p.v==='t'?Math.max(1,Math.round(l/14000)):p.v==='k'?1:p.v==='h'?Math.max(1,Math.round(l/24000)):Math.max(2,Math.round(l/2900));
    for(let i=0;i<k;i++){const q=hs(n,this.dan),t=p.v==='t'?7:p.v==='k'?8:p.v==='h'?9:q<.34?3:q<.58?1:q<.76?4:q<.84?5:q<.95?6:2,u=HIT[t]*(.85+.3*hs(n,2));this.poti.push({i:n++,T,L,l,t,st:2,u,cak:p.v==='h'?110:p.v==='t'?200:p.v==='k'?300:50,f:(i+hs(n,5)*.6)/k,b:p.v==='t'?(hs(n,3)*3|0)*2+1:hs(n,3)*8|0,o:p.v==='k'?0:p.v==='t'||p.v==='h'?28:22+30*hs(n,6),zam:0,ime:p.i,x:0,z:0,h:0,s:0})}}this.nal=true;this.sel=0;return d.z}
  // lega na poti: tja, obrat, nazaj, obrat
- pot(v){const c=v.l/v.u,P=2*(c+v.cak);let t=((this.T-v.zam)/P+v.f)%1;if(t<0)t++;t*=P;let s,d,ob=-1;if(t<c){s=t*v.u;d=1}else if(t<c+v.cak){s=v.l;d=1;ob=(t-c)/v.cak}else if(t<2*c+v.cak){s=v.l-(t-c-v.cak)*v.u;d=-1}else{s=0;d=-1;ob=(t-2*c-v.cak)/v.cak}
+ pot(v){if(v.pol)return v;const c=v.l/v.u,P=2*(c+v.cak);let t=((this.T-v.zam)/P+v.f)%1;if(t<0)t++;t*=P;let s,d,ob=-1;if(t<c){s=t*v.u;d=1}else if(t<c+v.cak){s=v.l;d=1;ob=(t-c)/v.cak}else if(t<2*c+v.cak){s=v.l-(t-c-v.cak)*v.u;d=-1}else{s=0;d=-1;ob=(t-2*c-v.cak)/v.cak}
   const rob=Math.min(s,v.l-s),za=v.t>6?500:120;const L=v.L;let a=0,b=L.length-1;while(b-a>1){const m=a+b>>1;L[m]<=s?a=m:b=m}const f=(s-L[a])/(L[b]-L[a]||1),T=v.T,x0=T[a*2],z0=T[a*2+1],dx=T[b*2]-x0,dz=T[b*2+1]-z0;let h=Math.atan2(dx,-dz);
   // zaobli lomne tocke
   const w=Math.min(1,Math.max(80,VRSTE[v.t][1]*1.4)/(L[b]-L[a])),H=(i)=>Math.atan2(T[i*2+2]-T[i*2],-(T[i*2+3]-T[i*2+1]));if(f<w&&a>0){const g=H(a-1);h+=kot(g-h)*.5*(1-f/w)}else if(f>1-w&&b<L.length-1){const g=H(b);h+=kot(g-h)*.5*(1-(1-f)/w)}
@@ -53,7 +60,7 @@ export class Promet{
  izberi(kx,ky,kz){const D=Math.max(0,ky),A=[],do_=(v)=>{const d=Math.hypot(v.x-kx,v.z-kz,D);if(d<VRSTE[v.t][3]&&!this.umaknjeni.has(v.i)){v.d=d;A.push(v)}};if(D<14000){const R=4300,x0=Math.max(0,(kx-R)/CE|0),x1=(kx+R)/CE|0,z0=Math.max(0,(kz-R)/CE|0),z1=(kz+R)/CE|0;if(D<4300)for(let a=x0;a<=x1;a++)for(let b=z0;b<=z1;b++)for(const v of this.mr.get(a*4096+b)||[])do_(v);for(const v of this.sid)do_(v)}
   if(D<34000)for(const v of this.poti)do_(this.pot(v));
   // velike vedno, majhne po blizini
-  const w=v=>v.d/VRSTE[v.t][3];A.sort((a,b)=>w(a)-w(b));A.length=Math.min(A.length,this.N);const n=VRSTE.map(()=>0);this.A=A.filter(v=>n[v.t]++<this.cap[v.t]);for(const v of this.A)v.g=om(-this.k.h(v.x,v.z)/4)}
+  const w=v=>v.d/VRSTE[v.t][3];A.sort((a,b)=>w(a)-w(b));A.length=Math.min(A.length,this.N);const n=VRSTE.map(()=>0);this.A=A.filter(v=>n[v.t]++<this.cap[v.t]);if(this.pol&&Math.hypot(this.pol.x-kx,this.pol.z-kz)<6000){this.pol.d=0;this.A.push(this.pol)}for(const v of this.A)v.g=om(-this.k.h(v.x,v.z)/4)}
  // privezana plovila v okolici: za izbiro dovolj sirokega priveza
  okoli(x,z,r=60){const R=[];for(let a=(x-r)/CE|0;a<=((x+r)/CE|0);a++)for(let b=(z-r)/CE|0;b<=((z+r)/CE|0);b++)for(const v of this.mr.get(a*4096+b)||[])if(Math.hypot(v.x-x,v.z-z)<r)R.push({x:v.x,z:v.z,h:v.h,L:VRSTE[v.t][1],B:VRSTE[v.t][2]});return R}
  umik(x,z){this.umaknjeni.clear();for(const v of this.sid)if(Math.hypot(v.x-x,v.z-z)<90+VRSTE[v.t][1])this.umaknjeni.add(v.i);for(const v of this.poti){this.pot(v);if(Math.hypot(v.x-x,v.z-z)<160+VRSTE[v.t][1])v.zam+=(260+VRSTE[v.t][1])/v.u}this.sel=0}
@@ -65,10 +72,10 @@ export class Promet{
    else if(v.st===1){const c=hv+.35*Math.sin(t*.021+v.i)+.1*Math.sin(t*.057+v.i*2);v.h=v.h0===undefined?(v.h0=c):(v.h0+=kot(c-v.h0)*Math.min(1,dt*.15))}
    const x=v.x-kx,z=v.z-kz,d=Math.hypot(x,z,ky),q=V[v.t],e0=d<q.bl&&q.a.n<q.a.cap?q.a:q.f,i=e0.n++;let y=0,th=0,fi=0;vsi++;const w=v.t>6?1-gl(3000,5000,d):1-gl(650,950,d);if(w>0&&hsv>.02){if(((kor+v.i)&1)&&d>60&&v.wk===kor-1){y=v.wy;th=v.wt;fi=v.wf}else{const a=Math.sin(v.h),b=-Math.cos(v.h),l=L*.36,o=v.t>6?B*.45:Math.max(.9,B*.42),y1=this.val(v.x+a*l,v.z+b*l,t,v.g),y2=this.val(v.x-a*l,v.z-b*l,t,v.g),y0=this.val(v.x,v.z,t,v.g),y3=this.val(v.x-b*o,v.z+a*o,t,v.g),y4=this.val(v.x+b*o,v.z-a*o,t,v.g),e=v.t>5?om(55/L,.12,1):1;y=(y0+y1+y2)/3*w*e;th=Math.atan2(y1-y2,2*l)*.85*w*e;fi=-Math.atan2(y3-y4,2*o)*.62*w*e+.018*Math.sin(t*1.1+v.i)*Math.min(1,hsv)*w;v.wy=y;v.wt=th;v.wf=fi;v.wk=kor}}
    if(v.st===2&&(v.t===1||v.t===4))th+=.045*gl(3,9,v.hit);if(v.t===9)th+=.012*gl(6,15,v.hit||0);const ja=v.st===2&&(v.t===3||v.t===5)&&this.s.vozliZdaj>5&&this.s.vozliZdaj<33;if(ja){const r=kot(hv-v.h);fi-=Math.sign(r)*.17*gl(5,17,this.s.vozliZdaj)}
-   {const k=e0.z+i*10;D[k]=x;D[k+1]=y-ky;D[k+2]=z;D[k+3]=v.t;D[k+4]=v.h;D[k+5]=th;D[k+6]=fi;D[k+7]=v.b;D[k+8]=ja?1:0;D[k+9]=v.st;if(d<330&&ky<120&&q.z.n<q.z.cap){const j=q.z.z+q.z.n++*10;for(let e=0;e<10;e++)D[j+e]=D[k+e]}}
+   {const k=e0.z+i*10;D[k]=x;D[k+1]=y-ky-(v.pol?.22:0);D[k+2]=z;D[k+3]=v.t;D[k+4]=v.h;D[k+5]=th;D[k+6]=fi;D[k+7]=v.b;D[k+8]=ja?1:0;D[k+9]=v.st;if(d<330&&ky<120&&q.z.n<q.z.cap){const j=q.z.z+q.z.n++*10;for(let e=0;e<10;e++)D[j+e]=D[k+e]}}
    if(v.st===2&&v.hit>1.2&&d<6500&&ns<28){SP.set([x,0,z,v.h],ns*4);SR.set([Math.min(560,L*1.6+v.hit*(v.t===9?30:24)),B,om(v.hit/7,.25,1)*(v.t===3||v.t===5?.55:1),L*.40],ns*4);ns++}
    if(ig&&Math.hypot(ig.x-v.x,ig.z-v.z)<L/2+45)bl.push({x:v.x,z:v.z,h:v.h,L,B,vx:v.st===2?Math.sin(v.h)*v.hit:0,vz:v.st===2?-Math.cos(v.h)*v.hit:0})}
   this.blizu=bl;for(const v of V)for(let k=0;k<3;k++){const e=k?k>1?v.z:v.f:v.a;e.x.geometry.instanceCount=e.n;e.x.visible=e.n>0}if(vsi)this.ib.needsUpdate=true;this.sl.geometry.instanceCount=ns;this.sl.visible=ns>0;if(ns)this.sP.needsUpdate=this.sR.needsUpdate=true}
  // za navticno karto: plovila z oddajnikom (nad 10 m) v blizini
- ais(){return this.A.filter(v=>v.st&&v.t>2)}
+ ais(){return this.A.filter(v=>v.st&&v.t>2&&!v.pol)}
 }

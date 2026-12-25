@@ -1,7 +1,10 @@
 // Leseni ribiski coln na vesla, 4 m. Veslac sedi s hrbtom naprej. Deli: d=11/12 vesli, 13 trup veslaca, 14/15 roki (lega v sencilniku).
 const PI=Math.PI,mx=(a,b,t)=>a+(b-a)*t;
 export const PIN=[.70,.60,.08];// ležišče vesla: x, y, z
-export function modelVesla({mreza,cev,kv,sk,vrt,konec},H){const{bok,rob,zz,tz,pre}=H,ZK=2.0,TL=.05,HL=25,NO=26,KL=27;
+import {clovek} from './ribici.js';
+// mot: isti trup z majhnim izvenkrmnim motorjem, krmar sedi na krmi in drzi rocaj, vesli lezita ob boku
+export const RAME2=[.175,.88,1.28],ROCAJ2=[-.05,.655,1.60];
+export function modelVesla(GR,H,mot=0){const{mreza,cev,kv,sk,vrt,konec}=GR;const{bok,rob,zz,tz,pre}=H,ZK=2.0,TL=.05,HL=25,NO=26,KL=27;
  // trup: zunaj rjav, znotraj bel
  for(const s of[-1,1]){mreza((u,v)=>{const t=Math.pow(v,1.2),q=pre(t,u);return[s*q[0],q[1],zz(t)]},16,34,HL);
   mreza((u,v)=>{const t=mx(.05,.992,v),q=pre(t,mx(.28,1,u));return[s*Math.max(.004,q[0]-.032),Math.max(TL-.02,q[1]+.008),zz(t)]},10,26,NO)}
@@ -27,6 +30,10 @@ export function modelVesla({mreza,cev,kv,sk,vrt,konec},H){const{bok,rob,zz,tz,pr
  cev([[-.52,.36,1.75],[-.60,.56,.1],[-.42,.74,-1.75]],v=>mx(.014,.004,v),21,0,6);
  // ležišči vesel
  for(const s of[-1,1]){const[x,y,z]=PIN;sk(Math.min(s*(x-.05),s*(x+.035)),Math.max(s*(x-.05),s*(x+.035)),rob(tz(z))+.012,rob(tz(z))+.045,z-.13,z+.13,KL,0,.006);cev([[s*x,rob(tz(z))+.03,z],[s*x,y-.035,z]],.010,4,0,6);cev(Array.from({length:9},(_,i)=>{const a=PI+i/8*PI;return[s*x,y+.034*Math.sin(a)+.006,z+.034*Math.cos(a)]}),.007,4,0,5)}
+ // tovor: do stirje zaboji (d 20 do 23) in ulov v zaboju na krmi (d 24, 25); vidni po potrebi, glej vsT.w
+ [mot?[-.22,TL+.035,.02,.13]:[-.20,.355,1.70,.13],mot?[.18,TL+.035,.06,.13]:[.20,.355,1.70,.13],[-.17,TL+.04,-.72,.13],[.15,TL+.04,-.76,.12]].forEach(([x,y,z,g],i)=>{const d=20+i,v=[.21,.19,.22,.19][i],R=[28,29,28,29][i];sk(x-g,x+g,y,y+v,z-g,z+g,R,d,.012);for(const q of[-.55,.55])sk(x+q*g-.014,x+q*g+.014,y-.002,y+v+.006,z-g-.006,z+g+.006,i%2?28:23,d,.003);sk(x-g-.005,x+g+.005,y+v*.42,y+v*.55,z-g-.005,z+g+.005,i%2?28:23,d,.003)});
+ for(let i=0;i<16;i++){const d=i<8?24:25,s=Math.sin(i*7.3),c=Math.cos(i*4.1),a=i*1.9,x=s*.13,z=1.045+c*.075,y=TL+.155+(i<8?.012:.042)+.008*Math.sin(i*3),l=.105,ex=Math.cos(a),ez=Math.sin(a)*.6;cev([0,.2,.45,.75,.9,1].map(t=>[x+ex*l*(t*2-1),y+.012*Math.sin(t*3.1),z+ez*l*(t*2-1)]),t=>[.004,.019,.024,.012,.006,.020][Math.min(5,Math.round(t*5))],i%3?31:4,d,6)}
+ if(!mot){
  // vesli: x navzven od lezisca
  for(const d of[11,12]){cev([[-.60,0,0],[-.46,0,0]],.019,29,d,7);cev([[-.46,0,0],[-.05,0,0],[1.25,0,0]],v=>mx(.026,.021,v),28,d,8);cev([[-.09,0,0],[.07,0,0]],.030,23,d,8);
   mreza((u,v)=>{const w=.030+.045*Math.sin(Math.min(1,v*1.5)*PI*.5);return[1.22+.56*v,(u*2-1)*w,.010*(1-v*.6)*Math.cos((u*2-1)*1.4)]},6,8,28,d);mreza((u,v)=>{const w=.030+.045*Math.sin(Math.min(1,v*1.5)*PI*.5);return[1.22+.56*v,(u*2-1)*w,-.010*(1-v*.6)*Math.cos((u*2-1)*1.4)]},6,8,28,d);
@@ -40,4 +47,14 @@ export function modelVesla({mreza,cev,kv,sk,vrt,konec},H){const{bok,rob,zz,tz,pr
  sk(-.014,.014,hy+.70,hy+.745,hz+.115,hz+.148,34,13,.01);
  mreza((u,v)=>{const a=u*2*PI,r=mx(.09,.205,v);return[r*Math.cos(a),hy+.785-.022*v*v,hz+.025+r*1.04*Math.sin(a)]},22,3,36,13);mreza((u,v)=>{const a=u*2*PI,b=v*PI*.5,r=.098*Math.pow(Math.cos(b),.5);return[r*Math.cos(a),hy+.785+.095*Math.sin(b),hz+.025+r*1.1*Math.sin(a)]},18,7,36,13);mreza((u,v)=>{const a=u*2*PI;return[.101*Math.cos(a),hy+.79+.026*v,hz+.025+.111*Math.sin(a)]},18,1,30,13);
  for(const d of[14,15]){mreza((u,v)=>{const a=u*2*PI,r=mx(.058,.047,v);return[r*Math.cos(a),mx(-.02,.44,v),r*Math.sin(a)]},9,8,35,d);mreza((u,v)=>{const a=u*2*PI,t=mx(.42,1.03,v),r=v>.86?.038*Math.sqrt(Math.max(0,1-((v-.93)/.075)**2)):mx(.040,.028,v/.86);return[r*Math.cos(a),t,r*Math.sin(a)]},9,14,34,d)}
+ }else{
+ for(const q of[-1,1]){cev([[q*.44,.385,1.30],[q*.40,.40,-1.05]],.020,28,0,7);cev([[q*.44,.385,1.48],[q*.44,.385,1.30]],.017,29,0,7);mreza((u,v)=>[q*(.40-.05*v)+(u-.5)*.13*(.55+.45*Math.sin(v*PI*.5)),.405+.006*Math.cos(u*PI),-1.02-.46*v],2,5,28)}
+ sk(.06,.40,TL+.02,TL+.24,.98,1.22,22,0,.045);cev([[.23,.28,1.14],[.30,.33,1.5],[.12,.50,1.86],[.03,.60,1.98]],.009,23,0,5);
+ {const o=GR.P.length,M=10,p=GR.P;sk(-.10,.10,.20,.50,2.36,2.46,21,0,.02);sk(-.045,.045,-.34,.66,2.50,2.62,21,M,.02);sk(-.12,.12,.56,.66,2.41,2.74,21,M,.03);
+  mreza((u,v)=>{const a=u*2*PI,q=v*PI*.5,r=Math.pow(Math.cos(q),.45),c=Math.cos(a),e=(x,k)=>Math.sign(x)*Math.pow(Math.abs(x),k);return[.140*r*e(c,.55),.66+.30*Math.sin(q),2.575+.190*r*e(Math.sin(a),.55)]},22,9,24,M);
+  mreza((u,v)=>{const a=u*2*PI,q=v*PI,r=.050*Math.pow(Math.sin(q),.6);return[r*Math.cos(a),-.38+r*Math.sin(a),2.60-.18*Math.cos(q)]},10,10,21,M);sk(-.008,.008,-.55,-.40,2.50,2.66,21,M,.003);sk(-.11,.11,-.245,-.23,2.46,2.78,21,M,.004);
+  for(let i=0;i<3;i++){const a=i/3*2*PI;mreza((u,v)=>{const r=.03+.080*v,w=(u-.5)*(.9-.3*v);return[r*Math.cos(a+w),-.38+r*Math.sin(a+w),2.78+(u-.5)*.05]},3,2,4,M)}
+  cev([[0,.66,2.44],[-.02,.70,2.20],[-.06,.71,1.86]],.016,21,M,6);cev([[-.045,.708,2.02],[-.065,.712,1.82]],.024,24,M,7);
+  for(let i=o;i<p.length;i+=3){p[i]*=.86;p[i+1]=(p[i+1]-.5)*.86+.49;p[i+2]=(p[i+2]-2.44)*.86+2.04}}
+ clovek(GR,.36,.42,1.28,{m:35,kapa:36});{const X=.36,Y=1.205,Z=1.258;mreza((u,v)=>{const a=u*2*PI,r=mx(.09,.205,v);return[X+r*Math.cos(a),Y-.022*v*v,Z+r*1.04*Math.sin(a)]},22,3,36,17);mreza((u,v)=>{const a=u*2*PI;return[X+.103*Math.cos(a),Y+.005+.028*v,Z+.115*Math.sin(a)]},18,1,30,17)}mreza((u,v)=>{const a=u*2*PI,r=mx(.056,.046,v);return[r*Math.cos(a),mx(-.02,.55,v),r*Math.sin(a)]},9,9,35,16);mreza((u,v)=>{const a=u*2*PI,t=mx(.53,1.03,v),r=v>.82?.040*Math.sqrt(Math.max(0,1-((v-.91)/.095)**2)):mx(.038,.028,v/.82);return[r*Math.cos(a),t,r*Math.sin(a)]},9,12,34,16); }
  return konec()}

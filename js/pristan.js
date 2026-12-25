@@ -1,7 +1,7 @@
 // Pristan: pravi privezi in robovi pomolov, trk s pomolom, sidro z verigo, vrvi. Privez: krma k pomolu, premec ven.
 import * as THREE from './three.min.js';
 import {SKUPNO} from './sencilniki.js';
-const C=160,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),kot=a=>Math.atan2(Math.sin(a),Math.cos(a)),VR=7,SE=14;
+const C=160,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),kot=a=>Math.atan2(Math.sin(a),Math.cos(a)),VR=40,SE=14;
 const vrvS={v:SKUPNO+`in vec3 position;in vec4 aS;in vec3 aB;uniform mat4 projectionMatrix,viewMatrix;out vec3 vB,vR;out float vX;void main(){vec3 d=normalize(position);vec3 s=normalize(cross(d,aS.xyz)+1e-6);float w=max(abs(aS.w),length(position)*.0009);vR=position+s*w*sign(aS.w);vB=aB;vX=sign(aS.w);gl_Position=projectionMatrix*viewMatrix*vec4(vR,1.);}`,
 f:SKUPNO+`in vec3 vB,vR;in float vX;out vec4 o;void main(){float n=sqrt(max(0.,1.-vX*vX));vec3 c=vB*(sSonce*max(sonce.y,.1)*.42+sAmb*1.1)*(.55+.45*n);if(vB.r+vB.g>1.6||vB.g>1.2)c=vB*.55;o=vec4(film(zrak(c,normalize(vR),length(vR))),1.);}`};
 export class Pristan{
@@ -25,12 +25,21 @@ export class Pristan{
  lega(p,o=this.T.od){return[p.x+Math.sin(p.s)*o,p.z-Math.cos(p.s)*o]}
  // odmiki od popolne lege: vzdolz, precno, kot
  odmik(s,p=this.cilj){const[x,z]=this.lega(p),dx=s.x-x,dz=s.z-z,a=Math.sin(p.s),b=-Math.cos(p.s);return{f:dx*a+dz*b,p:-dx*b+dz*a,k:kot(s.h-p.s),d:Math.hypot(dx,dz)}}
- korak(s,dt,t){if(this.vez){const p=this.vez,o=this.odmik(s,p),e=this.s.gladina(s.x+7,s.z,t);s.u=-o.f*.7*Math.cos(o.k)+e[1]*.25;s.v=-o.p*.7+e[2]*.25;s.r=-o.k*.9;if(!s.tone){s.trup=Math.min(100,s.trup+dt*4);s.jadZ=Math.min(100,s.jadZ+dt*4);s.vdor=Math.max(0,s.vdor-dt*Math.max(this.T.izven?40:220,this.T.crp*6));if(this.T.vesla)s.moc=Math.min(100,s.moc+dt*1.5);if(this.T.gor)s.gor=Math.min(this.T.gor,s.gor+dt*Math.max(1.2,this.T.gor*.02))}}}
+ korak(s,dt,t){if(this.vez){const p=this.vez,o=this.odmik(s,p),e=this.s.gladina(s.x+7,s.z,t);s.u=-o.f*.7*Math.cos(o.k)+e[1]*.25;s.v=-o.p*.7+e[2]*.25;s.r=-o.k*.9;if(p.kar){s.vdor=Math.max(0,s.vdor-dt*20);s.moc=Math.min(100,s.moc+dt*1.5)}else if(!s.tone){s.trup=Math.min(100,s.trup+dt*4);s.jadZ=Math.min(100,s.jadZ+dt*4);s.vdor=Math.max(0,s.vdor-dt*Math.max(this.T.izven?40:220,this.T.crp*6));if(this.T.vesla)s.moc=Math.min(100,s.moc+dt*1.5);if(this.T.gor)s.gor=Math.min(this.T.gor,s.gor+dt*Math.max(1.2,this.T.gor*.02))}}}
  // vrvi, veriga in obris priveza; polozaji glede na kamero
  risi(M,s,kx,ky,kz,H){const A=this.g.attributes,P=A.position.array,S=A.aS.array,B=A.aB.array;let v=0;const L=(a,b,po,w,c)=>{for(let i=0;i<SE;i++){const f=i/(SE-1),q=i*2+v*SE*2,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f-po*4*f*(1-f),z=a[2]+(b[2]-a[2])*f,dy=b[1]-a[1]-po*4*(1-2*f),l=Math.hypot(b[0]-a[0],dy,b[2]-a[2])||1;for(let e=0;e<2;e++){const k=q+e;P[k*3]=x;P[k*3+1]=y;P[k*3+2]=z;S[k*4]=(b[0]-a[0])/l;S[k*4+1]=dy/l;S[k*4+2]=(b[2]-a[2])/l;S[k*4+3]=e?w:-w;B.set(c,k*3)}}v++};
   const W=(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(M).toArray(),a=this.sid;
   if(a.st&&a.Lc>1.5){const V=this.T.vr,q=W(...V[2]),r=[a.x-kx,-Math.min(a.D,4)-ky,a.z-kz],d=Math.hypot(r[0]-q[0],r[2]-q[2]),n=om(a.F/6000),k=Math.min(1,(6+n*26)/Math.max(d,1)),e=[q[0]+(r[0]-q[0])*k*(a.st===1&&a.t<a.D/2.2?.02:1),r[1],q[2]+(r[2]-q[2])*k*(a.st===1&&a.t<a.D/2.2?.02:1)];L(q,e,(1-n)*1.1,.022,[.30,.31,.33])}
-  const p=this.vez||this.cilj;if(p){const V=this.T.vr,[od,os,ok]=this.T.ob,n=[Math.sin(p.s),-Math.cos(p.s)],t=[-n[1],n[0]];const T=(f,o,y)=>[p.x+n[0]*f+t[0]*o-kx,y-ky,p.z+n[1]*f+t[1]*o-kz];if(this.vez){const c=[.72,.70,.62],e=Math.min(1,(this.vt+=.016)*.6);for(const q of[-1,1]){L(W(q*V[0][0],V[0][1],V[0][2]),T(-.5,q*(os-.1),1.35),.12*(2-e),.016,c);L(W(q*V[1][0],V[1][1],V[1][2]),T(ok,q*1.2,-3.5),.25,.016,c)}}
+  const p=this.vez?.kar?null:this.vez||this.cilj;if(p){const V=this.T.vr,[od,os,ok]=this.T.ob,n=[Math.sin(p.s),-Math.cos(p.s)],t=[-n[1],n[0]];const T=(f,o,y)=>[p.x+n[0]*f+t[0]*o-kx,y-ky,p.z+n[1]*f+t[1]*o-kz];if(this.vez){const c=[.72,.70,.62],e=Math.min(1,(this.vt+=.016)*.6);for(const q of[-1,1]){L(W(q*V[0][0],V[0][1],V[0][2]),T(-.5,q*(os-.1),1.35),.12*(2-e),.016,c);L(W(q*V[1][0],V[1][1],V[1][2]),T(ok,q*1.2,-3.5),.25,.016,c)}}
    else{const y=(this.s.gladina(p.x+n[0]*7,p.z+n[1]*7,this.t||0)[0])+.32,o=this.odmik(s),dobro=o.d<2.4&&Math.abs(o.k)<.3,c=dobro?[.25,2.2,.55]:[.25,1.7,2.3],u=[T(.6,-os,y),T(.6,os,y),T(od,os,y),T(od,-os,y)];for(let i=0;i<4;i++)L(u[i],u[(i+1)%4],0,.10,c);L(T(od+1.1,0,y),T(od+9.6,0,y),0,.10,c);L(T(od+9.6,0,y),T(od+7.1,-1.8,y),0,.10,c);L(T(od+9.6,0,y),T(od+7.1,1.8,y),0,.10,c)}}
+  if(this.vrvica){const q=this.vrvica,a=W(.50,.78,-.20),y=this.s.gladina(q.x,q.z,this.t||0)[0]-ky;L(a,[q.x-kx,y-.3,q.z-kz],(1-q.n)*.16,.004,[.85,.88,.9])}
+  // lucka za lignje: visi ob boku, osvetli morje in coln
+  {const S=this.s.U.svl.value;this.luM=(this.luM||0)+((this.lucka?1:0)-(this.luM||0))*.06;if(this.luM>.02){const w=(this.t||0)*1.7,o=Math.max(0,(this.T.ob?.[1]||1)-1.05),q=W(1.02+o,1.28+o*.8,-.15),x=W(.55+o,1.42+o*.8,-.15),b=[q[0]+Math.sin(w)*.03,q[1]-.24,q[2]+Math.cos(w*.8)*.03];L(W(.50+o,.55+o*.6,-.15),x,0,.014,[.3,.3,.3]);L(x,q,0,.012,[.3,.3,.3]);L(q,b,0,.006,[.3,.3,.3]);L(b,[b[0],b[1]-.15,b[2]],0,.055,[3*this.luM,2.1*this.luM,.9*this.luM]);S.set(b[0],b[1]-.08,b[2],this.luM)}else S.w=0}
+  // modra luc na policijskem colnu
+  if(this.modra?.on){const o=this.modra,c=Math.cos(o.h),e=Math.sin(o.h),X=o.x-kx,Y=o.y-ky,Z=o.z-kz,D=Math.hypot(X,Z),w=Math.max(.115,D*.0022),q=o.on;for(const k of[-1,1])L([X+c*k*1.02+e*.95,Y,Z+e*k*1.02-c*.95],[X+c*k*.15+e*.95,Y,Z+e*k*.15-c*.95],0,w,[.3*q,1.35*q,6*q])}
+  // boje nad vrsami: plovec, palica, zastavica
+  if(this.boje&&!this.vez)for(const o of this.boje){const g=this.s.gladina(o.x,o.z,this.t||0),y=g[0]-ky,X=o.x-kx,Z=o.z-kz,e=1.15,a=[X,y-.12,Z],b=[X-g[1]*.35,y+.3,Z-g[2]*.35],c=[X-g[1]*e,y+e,Z-g[2]*e];{const q=f=>a.map((v,i)=>v+(b[i]-v)*f),B=[.95,.17,.02];L(q(0),q(1),0,.10,B);L(q(.1),q(.9),0,.145,B);L(q(.24),q(.76),0,.17,B)}L(b,c,0,.018,[.75,.72,.66]);L([c[0],c[1]-.12,c[2]],[c[0]+.34,c[1]-.12,c[2]+.10],0,.10,[1.05,.12,.05])}
+  // cilj zgodbe: svetel obroc na vodi
+  if(this.obroc&&!this.vez&&!this.cilj){const o=this.obroc,R=8+Math.sin((this.t||0)*2)*.4,q=i=>{const a=i/6*Math.PI*2,x=o.x+Math.cos(a)*R,z=o.z+Math.sin(a)*R;return[x-kx,this.s.gladina(x,z,this.t||0)[0]+.3-ky,z-kz]};let a=q(0);for(let i=1;i<7;i++){const b=q(i);L(a,b,0,.13,[2.3,1.25,.25]);a=b}}
   this.m.visible=v>0;this.g.setDrawRange(0,v*(SE-1)*6);if(v)for(const i of['position','aS','aB'])A[i].needsUpdate=true}
 }

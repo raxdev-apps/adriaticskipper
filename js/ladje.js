@@ -2,7 +2,7 @@
 // sn.x snov: 0 trup, 1 nadgradnja, 2 steklo, 3 tik, 4 kovina, 5 dno, 6 barva ladje, 7 siva paluba, 8 kabine krizarke, 9 crna, 10 platno, 11 luc, 12 oranzna, 13 les
 const PI=Math.PI,mx=(a,b,t)=>a+(b-a)*t,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),gl=(a,b,x)=>{const t=om((x-a)/(b-a));return t*t*(3-2*t)};
 // [dolzina, sirina, doseg izrisa (m)]
-export const VRSTE=[['pasara',4.6,1.9,1300],['motorni',7.4,2.6,1900],['ribiska',9,3.1,2300],['jadrnica',12.4,3.9,4200],['jahta',18.5,4.8,5200],['katamaran',13,7.2,4600],['superjahta',48,8.8,13000],['trajekt',96,17,19000],['krizarka',290,36,34000],['hitri',42,10.8,14000]];
+export const VRSTE=[['pasara',4.6,1.9,1300],['motorni',7.4,2.6,1900],['ribiska',9,3.1,2300],['jadrnica',12.4,3.9,4200],['jahta',18.5,4.8,5200],['katamaran',13,7.2,4600],['superjahta',48,8.8,13000],['trajekt',96,17,19000],['krizarka',290,36,34000],['hitri',42,10.8,14000],['policija',14,4.2,6000]];
 // trup: L dolzina, B sirina, f0/f1 nadvodje na premcu in krmi, g ugrez, q polnost premca, nr nagib premca naprej, kr sirina krme
 function trup(G,{L,B,f0,f1,g,q=2.1,p=.6,nr=.5,kr=.9,nv=24,nu=8,pas=0,m=0,x0=0,vz=.3}){
  const b=t=>B/2*(1-Math.pow(1-Math.min(t/p,1),q))*mx(1,kr,gl(.65,1,t))+.012*B,f=t=>mx(f0,f1,1-Math.pow(1-t,1.6)),w=t=>mx(vz,.93,gl(0,.55,t)),r=(t,u)=>{const F=f(t);if(u<.36){const a=u/.36;return[b(t)*w(t)*Math.sin(a*PI/2),-g*Math.cos(a*PI/2)]}const a=(u-.36)/.64;return[b(t)*mx(w(t),1,Math.pow(a,.8)),F*a]},z=(t,y)=>-L/2+L*t-nr*Math.max(0,y)/f0*Math.pow(1-t,3);
@@ -10,7 +10,7 @@ function trup(G,{L,B,f0,f1,g,q=2.1,p=.6,nr=.5,kr=.9,nv=24,nu=8,pas=0,m=0,x0=0,vz
  const n=6;for(let i=0;i<n;i++){const a=r(1,i/n),c=r(1,(i+1)/n);G.kv([x0-a[0],a[1],L/2],[x0+a[0],a[1],L/2],[x0+c[0],c[1],L/2],[x0-c[0],c[1],L/2],m)}
  const pal=(m,t0=0,t1=1,dy=0,k=1)=>G.mreza((u,v)=>{const t=mx(t0,t1,v);return[x0+(u*2-1)*b(t)*k,f(t)+dy,z(t,f(t))]},2,14,m);
  if(pas)for(const s of[-1,1])G.mreza((u,v)=>{const t=Math.pow(v,1.35),y=f(t)-mx(pas,pas*2,u),a=.36+.64*om(y/f(t)),c=r(t,a);return[x0+s*(c[0]+.02),y,z(t,y)]},1,nv,6);
- return{b,f,z:t=>-L/2+L*t,t:z=>(z+L/2)/L,pal}}
+ return{b,f,r,zr:z,z:t=>-L/2+L*t,t:z=>(z+L/2)/L,pal}}
 // zaobljena nadgradnja: sirina iz funkcije, nagnjeno celo
 function kabina(G,x,z0,z1,y0,y1,m,{n0=.5,n1=.15,b=.08,st=0}={}){const h=y1-y0,w=a=>x-b*a*h;const A=(z,y,s)=>{const a=(y-y0)/h;return[s*w(a),y,z<0?z0+n0*a*h:z1-n1*a*h]};
  for(const s of[-1,1])G.kv(A(-1,y0,s),A(1,y0,s),A(1,y1,s),A(-1,y1,s),m);G.kv(A(-1,y0,-1),A(-1,y0,1),A(-1,y1,1),A(-1,y1,-1),m);G.kv(A(1,y0,-1),A(1,y0,1),A(1,y1,1),A(1,y1,-1),m);G.kv(A(-1,y1,-1),A(-1,y1,1),A(1,y1,1),A(1,y1,-1),m);
@@ -53,8 +53,34 @@ export const MODELI=[
   // resilni splavi, boki, ograje, sedezi na premcu
   for(const q of[-1,1]){for(const z of[8.2,10.8,13.4])G.cev([[q*3.7,6.05,z],[q*3.7,6.05,z+1.7]],.46,1,0,10);for(const z of[-13.5,-5,5,13])kr(q*5.75,2.05,z,.42);for(const h of[.55,1.05])G.cev([[q*4.6,5.5+h,4.2],[q*4.55,5.4+h,17.6]],.022,4,0,4);for(let z=5;z<18;z+=2.1)G.cev([[q*4.58,5.45,z],[q*4.58,6.5,z]],.02,4,0,4)}
   for(const h of[.5,1.0])G.cev([[-4.55,3.12+h,-20.3],[4.55,3.12+h,-20.3]],.024,4,0,4);for(let x=-4.5;x<=4.6;x+=1.5)G.cev([[x,3.12,-20.3],[x,4.15,-20.3]],.022,4,0,4);for(const z of[-18.4,-16.4,-14.4,-12.4])for(const x of[-2.6,0,2.6])G.sk(x-1.05,x+1.05,3.12,3.6,z,z+.55,x?10:1,0,.06);
-  luci(G,5.1,4.1,-14,13.4,4.25)}
-
+  luci(G,5.1,4.1,-14,13.4,4.25)},
+ // policijski patruljni coln, 14 m: vse ploskve so gladke mreze, okna in crte so v sencilniku (material 0 pri vrsti 10, 19 kabina, 20 modra luc)
+ G=>{const L=14,h=trup(G,{L,B:4.3,f0:2.30,f1:1.42,g:.65,nv:56,nu:18,nr:1.35,q:2.0,p:.62,vz:.38}),SG=(x,p)=>Math.sign(x)*Math.pow(Math.abs(x),p),N=36;
+  G.mreza((u,v)=>{const t=mx(.004,.992,v),x=u*2-1;return[x*h.b(t)*.985,h.f(t)-.07+.07*(1-x*x),h.zr(t,h.f(t))]},12,34,7);
+  // odbojni rob okoli krova
+  for(const s of[-1,1]){const A=[];for(let i=0;i<=N;i++){const t=.002+.996*i/N;A.push([s*(h.b(t)+.015),h.f(t)-.015,h.zr(t,h.f(t))]);}G.cev(A,.085,9,0,12);}
+  G.cev([-1,-.6,0,.6,1].map(q=>[q*h.b(1),h.f(1)-.015,L/2]),.085,9,0,12);
+  G.cev(Array.from({length:25},(_,i)=>{const q=h.r(0,i/24);return[0,q[1],h.zr(0,q[1])+.03]}),.085,0,0,14);for(const[x,z]of[[0,h.zr(0,2.3)+.05],[-h.b(1)-.01,L/2],[h.b(1)+.01,L/2]])G.mreza((u,v)=>{const a=u*2*PI,b=v*PI,y=x?h.f(1):h.f(0);return[x+.13*Math.sin(b)*Math.cos(a),y-.015+.11*Math.cos(b),z+.13*Math.sin(b)*Math.sin(a)]},18,12,9);
+  // zaobljena oblika: tloris superelipsa, stene nagnjene navznoter
+  const obla=(x0,x1,za0,za1,zb0,zb1,y0,y1,m,e=.42,nu=72,nv=10,rob=0)=>G.mreza((u,v)=>{const a=u*2*PI,k=rob?Math.sin(Math.min(1,v/.82)*PI/2):v,sr=v>.82&&rob?Math.sqrt(1-((v-.82)/.18)**2):1,w=mx(x0,x1,v),A=mx(za0,za1,v),B=mx(zb0,zb1,v),c=(A+B)/2,l=(B-A)/2;return[SG(Math.cos(a),e)*(w-rob*(1-sr)),y0+(y1-y0)*(rob?(v<.82?v*.95/.82:.95+.05*(1-sr)):v),c+SG(Math.sin(a),e)*(l-rob*(1-sr))]},nu,nv,m);
+  const pok=(w,A,B,y,k,m,e=.42)=>G.mreza((u,v)=>{const a=u*2*PI,c=(A+B)/2,l=(B-A)/2;return[SG(Math.cos(a),e)*w*v,y+k*(1-v*v),c+SG(Math.sin(a),e)*l*v]},72,8,m);
+  obla(1.62,1.52,-3.55,-3.05,2.55,2.5,1.5,2.08,1);obla(1.52,1.34,-3.05,-1.95,2.5,2.35,2.08,3.32,19,.42,96,14);
+  // streha z mehkim robom
+  G.mreza((u,v)=>{const a=u*2*PI,b=v*PI,k=.09*Math.sin(b);return[SG(Math.cos(a),.42)*(1.47+k),3.36-.09*Math.cos(b),.22+SG(Math.sin(a),.42)*(2.38+k)]},72,10,1);pok(1.47,-2.16,2.6,3.45,.07,1);
+  // drog z modrimi lucmi in lok z radarjem
+  const kap=(x0,x1,y,z,r,m)=>G.cev(Array.from({length:17},(_,i)=>[mx(x0,x1,i/16),y,z]),v=>r*Math.max(.02,Math.pow(1-Math.pow(Math.abs(v*2-1),7),.5)),m,0,16);
+  kap(-1.05,-.12,3.68,-.95,.105,20);kap(.12,1.05,3.68,-.95,.105,20);kap(-.22,.22,3.67,-.95,.085,4);for(const s of[-1,1])G.cev([[s*.62,3.45,-.95],[s*.62,3.6,-.95]],.045,9,0,10);
+  G.cev(Array.from({length:21},(_,i)=>{const a=i/20*PI;return[-1.12*SG(Math.cos(a),.55),3.42+.95*SG(Math.sin(a),.55),1.65+.25*Math.sin(a)]}),.06,1,0,12);G.mreza((u,v)=>{const a=u*2*PI,b=v*PI;return[.34*Math.sin(b)*Math.cos(a),4.56+.15*Math.cos(b),1.85+.34*Math.sin(b)*Math.sin(a)]},24,12,1);G.cev([[.75,4.3,1.85],[.78,6.3,2.05]],v=>mx(.022,.008,v),4,0,8);G.cev([[-.75,4.3,1.85],[-.78,5.6,2.0]],v=>mx(.022,.008,v),4,0,8);
+  // ograja na premcu: gladek lok s stebricki
+  {const T=t=>[h.b(t)*.93,h.f(t)+.74-.32*gl(.36,.52,t),h.zr(t,h.f(t))+.10],P=[];for(let i=0;i<=20;i++){const q=T(mx(.50,.03,i/20));P.push([-q[0],q[1],q[2]])}const c=T(.03);for(let i=1;i<6;i++){const a=i/6*PI;P.push([-c[0]*Math.cos(a),c[1],c[2]-.16*Math.sin(a)])}for(let i=0;i<=20;i++){const q=T(mx(.03,.50,i/20));P.push(q)}G.cev(P,.036,4,0,10);for(const s of[-1,1])for(const t of[.06,.15,.25,.36,.49]){const q=T(t);G.cev([[s*q[0],h.f(t)-.02,q[2]],[s*q[0],q[1],q[2]]],.026,4,0,8)}}
+  // krma: rocaja, izvenkrmna motorja
+  for(const s of[-1,1]){G.cev(Array.from({length:15},(_,i)=>{const a=i/14*PI;return[s*1.78,h.f(.9)+.62*SG(Math.sin(a),.4),5.2-1.15*Math.cos(a)]}),.036,4,0,10);
+   G.mreza((u,v)=>{const a=u*2*PI,b=v*PI,q=Math.pow(Math.sin(b),.45);return[s*.62+SG(Math.cos(a),.6)*.33*q,1.62-.46*SG(Math.cos(b),.7),7.42+SG(Math.sin(a),.6)*.47*q]},32,18,9);G.mreza((u,v)=>{const a=u*2*PI;return[s*.62+.345*SG(Math.cos(a),.6),mx(1.60,1.72,v),7.42+.485*SG(Math.sin(a),.6)]},32,1,1);G.cev([[s*.62,1.25,7.35],[s*.62,.4,7.38],[s*.62,-.55,7.42]],v=>mx(.17,.11,v),9,0,14);G.cev([[s*.62,1.0,6.95],[s*.62,1.0,7.35]],.12,9,0,12)}
+  G.mreza((u,v)=>{const a=u*2*PI,b=v*PI*.5;return[SG(Math.cos(a),.5)*.85*Math.pow(Math.cos(b),.35),h.f(.86)-.02+.42*Math.pow(Math.sin(b),.6),4.5+SG(Math.sin(a),.5)*.55*Math.pow(Math.cos(b),.35)]},48,10,1);
+  // napis na bokih: poteze po povrsini trupa
+  const LO=(a0,a1,n,cx,cy,rx,ry)=>Array.from({length:n+1},(_,i)=>{const a=mx(a0,a1,i/n)*PI/180;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]}),CR={P:[[[0,0],[0,1]],[[0,1],[.3,1],...LO(90,-90,10,.3,.74,.26,.26),[0,.48]]],O:[LO(0,360,24,.32,.5,.32,.5)],L:[[[0,1],[0,0],[.5,0]]],I:[[[0,0],[0,1]]],C:[LO(48,312,20,.34,.5,.34,.5)],J:[[[.42,1],[.42,.28],...LO(0,-165,10,.21,.27,.21,.27)]],A:[[[0,0],[.33,1],[.66,0]],[[.12,.34],[.54,.34]]]},SI={P:.58,O:.64,L:.5,I:0,C:.60,J:.42,A:.66};
+  for(const s of[-1,1]){const V=.46,raz=.26;let D=0;for(const c of'POLICIJA')D+=SI[c]*V*1.25+raz;let p=-D/2;for(const c of'POLICIJA'){for(const T of CR[c]){const Q=[];for(let i=1;i<T.length;i++)for(let k=0;k<4;k++)Q.push([mx(T[i-1][0],T[i][0],k/4),mx(T[i-1][1],T[i][1],k/4)]);Q.push(T.at(-1));G.cev(Q.map(([x,y])=>{const zz=1.7-s*(p+x*V*1.25),Y=.52+y*V,t=(zz+L/2)/L,F=h.f(t);return[s*(h.r(t,.36+.64*Y/F)[0]+.018),Y,h.zr(t,Y)]}),.046,6,0,8)}p+=SI[c]*V*1.25+raz}}
+  G.sk(-1.50,-1.42,3.18,3.27,-1.75,-1.62,14,0,.03);G.sk(1.42,1.50,3.18,3.27,-1.75,-1.62,15,0,.03);G.sk(-.04,.04,4.72,4.80,1.80,1.90,11,0,.03)}
 ];
 
 // preprost model za daljavo: redkejse mreze, brez tankih vrvi

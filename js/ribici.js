@@ -13,7 +13,7 @@ export function clovek(G,x,y,z,o1={}){const{P,N,mreza,cev,sk}=G,o=P.length,d=17;
  mreza((u,v)=>{const a=u*2*PI,b=v*PI*.5,r=.094*Math.pow(Math.cos(b),.55);return[r*Math.cos(a),.775+.105*Math.sin(b),.022+r*1.13*Math.sin(a)]},18,7,o1.kapa||30,d);
  // desna roka v lokalnem sistemu (na kolenu)
  if(o1.volan)for(const q of[-1,1]){cev([[q*.185,.46,0],[q*.25,.24,.17],[q*.19,.28,.30]],v=>mx(.056,.042,v),o1.m||41,d,9);cev([[q*.19,.28,.30],[q*.13,.30,.46]],.034,34,d,8);krogla(G,q*.13,.30,.47,.044,34,d)}
- else{cev([[-.185,.46,.0],[-.25,.24,.06],[-.13,.13,.33]],v=>mx(.054,.036,v),41,d,9);krogla(G,-.13,.13,.36,.042,34,d);}
+ else{cev([[-.185,.46,.0],[-.25,.24,.06],[-.13,.13,.33]],v=>mx(.054,.036,v),o1.m||41,d,9);krogla(G,-.13,.13,.36,.042,34,d);}
  for(let i=o;i<P.length;i+=3){P[i]=x-P[i];P[i+1]+=y;P[i+2]=z-P[i+2];N[i]=-N[i];N[i+2]=-N[i+2]}}
 export function trup(G,H,{ZK,TL,zun,not,rb,t0=.05,u0=.28,deb=.045,mr=19}){const{mreza,cev,kv,sk}=G,{bok,rob,zz,pre}=H;
  for(const s of[-1,1]){mreza((u,v)=>{const t=Math.pow(v,1.2),q=pre(t,u);return[s*q[0],q[1],zz(t)]},18,40,zun);
