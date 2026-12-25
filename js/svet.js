@@ -105,6 +105,8 @@ export class Svet{
  // visina gladine in naklon v tocki (za trup in kamero); enaka formula kot v sencilniku
  plit(x,z){const d=-this.karta.h(x,z);return d<=0?0:Math.min(1,d/4)*(1+.24*(1-gl(5,22,d))*gl(2,5,d))}
  gladina(x,z,t){const X=((x%8000)+8000)%8000,Z=((z%8000)+8000)%8000,pl=this.plit(x,z);let y=0,a=0,b=0;for(const v of this.U.val.value){const f=v.x*X+v.y*Z-v.z*t,w=v.w*pl;y+=w*Math.sin(f);const c=w*Math.cos(f);a+=v.x*c;b+=v.y*c}if(this.fft&&pl>0)y+=this.fft.visina(x,z,t)*pl;return[y,a,b]}
+ // koliko soncne moci pride na celice: 0 ponoci, 1 opoldne brez oblakov
+ osonc(){const c=this.U.sSonce.value,g=c.y??c.g??c[1]??0;return Math.max(0,Math.min(1,g/2.1))*Math.max(0,1-this.U.noc.value*1.6)}
  voda(x,z,t){const pl=this.plit(x,z);if(pl<=0)return[0,0];const V=this.U.val.value,F=this.fft,m=q=>((q%8000)+8000)%8000;let X=m(x),Z=m(z),dx=0,dz=0;
   for(const v of V){const f=v.x*X+v.y*Z-v.z*t,q=Math.hypot(v.x,v.y)||1,c=v.w*Math.cos(f)*.85/q;dx+=v.x*c;dz+=v.y*c}if(this.hs>1.2)for(let n=0;n<2;n++){const X1=X-dx*pl,Z1=Z-dz*pl;dx=dz=0;for(const v of V){const f=v.x*X1+v.y*Z1-v.z*t,q=Math.hypot(v.x,v.y)||1,c=v.w*Math.cos(f)*.85/q;dx+=v.x*c;dz+=v.y*c}}if(F)[dx,dz]=F.pomik(x,z,t,dx,dz);x-=dx*pl;z-=dz*pl;X=m(x);Z=m(z);let y=0,w=0;for(const v of V){const f=v.x*X+v.y*Z-v.z*t;y+=v.w*Math.sin(f);w-=v.w*v.z*Math.cos(f)}if(F){const q=F.visina2(x,z,t);y+=q[0];w+=q[1]}return[y*pl,w*pl]}
  najvisje(x,z,s){const k=this.karta,c=1600,i0=x/c|0,j0=z/c|0,n=s/c;let m=-400;for(let j=j0;j<j0+n&&j<k.mh;j++)for(let i=i0;i<i0+n&&i<k.mw;i++){const v=k.mx[j*k.mw+i];if(v>m)m=v}return m}

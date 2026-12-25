@@ -118,3 +118,34 @@ export function modelKorzar(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H,b
  // krma
  kv([-b(43)+.4,F0-.5,43.02],[b(43)-.4,F0-.5,43.02],[b(43)-.4,F0,43.02],[-b(43)+.4,F0,43.02],1);const TL=3.7;kv([-b(43)+.4,TL,43],[b(43)-.4,TL,43],[b(43)-.4,F0,43],[-b(43)+.4,F0,43],64);krmaS(G,H,hL,TL,43,49.2,73);for(const s of[-1,1]){lezalnik(G,s*2.2,46.4,TL,-1);sencnik(G,s*4.2,46.2,TL);lezalnik(G,s*2.2,53.0,1.15,-1)}clovek(G,0,TL+.55,44.6,{tla:TL,druzba:2});kavc(G,-1.8,1.8,TL,44.0,44.9,'-z');krmneStopnice(G,H,3.1,5.6,1.12,TL,48.9,52.4,9,73);sk(-6.2,6.2,.72,1.15,49,55,73,0,.12,63);sk(-5.7,5.7,.1,.72,51.5,53.8,21,0,.1);
  luci(G,5.0,F0+D*4+.8,.5);nagni(G,H,5.6,-24,1.6);return konec()}
+
+// solarni katamaran Volk X: dva trupa, nad vsakim temen lok od premca do krme, vmes predlnica in salon
+export const lokY=z=>{const t=om((z+21.5)/43,0,1);return .55+5.9*(1-Math.pow(1-om(t/.44,0,1),2.5))-3.6*gl(.56,1,t)};
+export function modelVolk(G,H){const{mreza,cev,kv,sk,konec}=G,K=4.9,sir=z=>{const t=om((z+21.5)/43,0,1);return(.07+1.88*(1-Math.pow(1-om(t/.46,0,1),2.1)))*mx(1,.95,gl(.7,1,t))},UD=6.2,GD=3.0,FB=UD;
+ for(const s of[-1,1]){// presek trupa: v od kobilice zunaj do loka in po notranji strani nazaj
+  const T=(o,v,z)=>{const w=sir(z),Y=lokY(z),dn=-1.85*Math.pow(om((z+21.6)/7,0,1),.5)*mx(1,.45,gl(12,21.5,z)),y=mx(dn,Y,v),q=y<1.1?mx(.22,1,Math.pow(om((y-dn)/(1.1-dn),0,1),.55)):1-.20*Math.pow((y-1.1)/5.4,2)*(o===s?1:.4);return[s*K+o*w*q,y,z]};
+  for(const o of[-1,1])mreza((u,v)=>T(o,v,mx(-21.5,21.5,Math.pow(u,1.15))),70,22,74);
+  mreza((u,v)=>{const z=mx(-21.5,20.9,Math.pow(u,1.15)),a=T(-1,1,z),b=T(1,1,z);return[mx(a[0],b[0],v),lokY(z)+.16*Math.sin(v*PI)*Math.min(1,sir(z)),z]},70,6,21);
+  {const z=21.5;mreza((u,v)=>{const a=T(-1,v,z),b=T(1,v,z);return[mx(a[0],b[0],u),a[1],z]},2,14,74)}
+  // stopnice na krmi trupa in ograja na loku
+  for(let i=0;i<5;i++)sk(s*K-1.0,s*K+1.0,.2,2.75-.45*i,21.3+.42*i,21.3+.42*(i+1.2),74,0,.04,63);
+  ograja(G,Array.from({length:13},(_,i)=>{const z=mx(-7.5,15,i/12);return[s*(K+1.25),lokY(z)+.10,z]}),.95,4,.026,3);}
+ // most med trupoma, spodnja stran in nos z sidrom
+ sk(-3.4,3.4,1.75,GD,-13.4,19.2,74,0,.25,63);mreza((u,v)=>{const x=(u*2-1)*3.4,a=v*2*PI,q=1-Math.pow(1-Math.abs(u*2-1),2);return[x,2.3-.25*(1-q)+.38*Math.sin(a),-13.6-.9*(1-q)+1.0*Math.cos(a)]},20,14,74);
+ mreza((u,v)=>{const a=v*2*PI,k=Math.pow(1-u,.55),z=mx(-13,-20.6,u);return[1.15*k*Math.cos(a),2.55-.25*u+.42*k*Math.sin(a),z]},18,18,1);cev([[0,2.1,-20.0],[0,1.2,-20.5]],.10,4,0,7);cev([[0,1.2,-20.5],[.35,1.35,-20.35]],.06,4,0,5);cev([[0,1.2,-20.5],[-.35,1.35,-20.35]],.06,4,0,5);
+ // sprednji salon na prostem s streho na stebrih
+ for(const s of[-1,1]){kavc(G,Math.min(s*1.2,s*2.9),Math.max(s*1.2,s*2.9),GD,-12.6,-11.7,'-z');kavc(G,Math.min(s*2.1,s*3.0),Math.max(s*2.1,s*3.0),GD,-11.6,-8.6,s>0?'x':'-x');lezalnik(G,s*.75,-14.6+4.9,GD)}mizaS(G,0,-11.9,GD,.75,.5,.5);
+ {const y=UD+.95;sk(-3.7,3.7,y,y+.20,-14.2,-7.6,21,0,.09);for(let i=0;i<2;i++)for(const s of[-1,1])kv([s>0?.12:-3.5,y+.215,-14+i*3.2+3.0],[s>0?3.5:-.12,y+.215,-14+i*3.2+3.0],[s>0?3.5:-.12,y+.215,-14+i*3.2],[s>0?.12:-3.5,y+.215,-14+i*3.2],75);for(const x of[-3.3,3.3])for(const z of[-13.8,-10.6])cev([[x,lokY(z)*.55,z],[x,y,z]],.11,21,0,8);for(const x of[-3.3,3.3])cev([[x,UD-.3,-7.9],[x,y,-7.9]],.11,21,0,8)}
+ // salon: poseveno sprednje steklo, streha s celicami
+ kv([-3.3,GD,-7.4],[3.3,GD,-7.4],[3.6,UD-.35,-5.6],[-3.6,UD-.35,-5.6],64);for(let i=0;i<=5;i++){const x=mx(-3.3,3.3,i/5);cev([[x,GD,-7.44],[x*1.09,UD-.35,-5.64]],.05,21,0,4)}
+ mreza((u,v)=>{const x=(u*2-1),z=mx(-6.6,13.4,v),q=1-Math.pow(Math.abs(x),6);return[x*(K+.35),UD+.10*q,z]},16,20,21);sk(-3.5,3.5,UD-.42,UD+.02,-6.6,13.4,21,0,.1);sk(-(K+.4),K+.4,UD-.42,UD+.04,7.5,13.4,21,0,.12);
+ for(const s of[-1,1])for(let i=0;i<2;i++)kv([s>0?.25:-4.4,UD+.125,-3.6+i*2.6],[s>0?4.4:-.25,UD+.125,-3.6+i*2.6],[s>0?4.4:-.25,UD+.125,-6.0+i*2.6],[s>0?.25:-4.4,UD+.125,-6.0+i*2.6],75);
+ for(const s of[-1,1])for(let i=0;i<5;i++)cev([[s*3.0,GD,9+i*.01],[s*3.0,UD-.4,9]],.05,21,0,4);kv([-3.4,GD,9],[3.4,GD,9],[3.4,UD-.4,9],[-3.4,UD-.4,9],64);for(const s of[-1,1])for(const z of[11,13.1])cev([[s*3.3,GD,z],[s*3.3,UD-.3,z]],.12,21,0,8);
+ // krma: jedilnica, lezalniki, spust do vode
+ mizaS(G,0,12.2,GD,1.5,.75);stoli(G,[[-1.2,11],[0,11],[1.2,11],[-1.2,13.4],[0,13.4],[1.2,13.4]],GD);for(const s of[-1,1]){lezalnik(G,s*1.0,16.8,GD,-1);lezalnik(G,s*2.4,16.8,GD,-1)}for(let i=0;i<5;i++)sk(-2.9,2.9,.3,GD-.45*i,19.0+.42*i,19.0+.42*(i+1.2),1,0,.04,63);sk(-3.1,3.1,.35,.75,20.8,23.2,21,0,.1,63);clovek(G,2.4,GD+.35,16.6,{tla:GD,druzba:0});
+ // zgornja paluba: krmarjenje, kavci, streha s celicami
+ krmilnica(G,FB+.1,.2,1.9);kv([-2.9,FB+.1,-.9],[2.9,FB+.1,-.9],[2.7,FB+.85,-.55],[-2.7,FB+.85,-.55],65);for(const s of[-1,1]){kavc(G,Math.min(s*1.9,s*2.9),Math.max(s*1.9,s*2.9),FB+.1,3.0,6.2,s>0?'x':'-x');for(const x of[1.2,3.2])lezalnik(G,s*x,10.6,FB+.1,-1);cev([[s*3.5,FB,7.6],[s*3.45,FB+1.6,6.4],[s*3.1,FB+2.6,5.0]],.24,21,0,10);cev([[s*3.5,FB,1.0],[s*3.3,FB+2.6,1.9]],.09,21,0,8)}mizaS(G,0,4.6,FB+.1,.8,1.1);clovek(G,2.4,FB+.65,4.4,{tla:FB+.1,druzba:1});clovek(G,-2.4,FB+.65,5.2,{tla:FB+.1,druzba:2});
+ {const y=FB+2.6;mreza((u,v)=>{const x=u*2-1,z=mx(-1.2,8.0,v);return[x*3.9*(1-.10*Math.pow(Math.abs(v*2-1),4)),y+.24-.10*x*x,z]},16,12,21);sk(-3.7,3.7,y,y+.15,-1.0,7.9,21,0,.07);for(const s of[-1,1])for(let i=0;i<3;i++)kv([s>0?.12:-3.3,y+.245,1.5+i*2.1],[s>0?3.3:-.12,y+.17,1.5+i*2.1].map((q,j)=>j===1?y+.245:q),[s>0?3.3:-.12,y+.245,-.5+i*2.1],[s>0?.12:-3.3,y+.245,-.5+i*2.1],75);
+  // temen jambor
+  mreza((u,v)=>{const a=u*2*PI,k=mx(1,.42,v);return[.42*k*Math.cos(a),y+.15+4.2*v,6.3+.9*v+.75*k*Math.sin(a)]},16,8,21);for(const[h,w]of[[1.3,1.9],[2.5,1.5],[3.6,1.0]]){const c=6.3+.9*h/4.2;sk(-w,w,y+.15+h,y+.29+h,c-.55,c+.35,21,0,.05);for(const s of[-1,1])krogla(G,s*(w-.32),y+.29+h,c-.1,.30-.03*h,21,1.15)}radar(G,0,y+.44+1.3,5.95,1.5);radar(G,0,y+.44+2.5,6.25,1.1);cev([[0,y+4.3,7.2],[0,y+6.6,7.4]],v=>mx(.06,.025,v),21,0,6);for(const s of[-1,1])cev([[s*.8,y+3.9,7.1],[s*.85,y+5.8,7.3]],.02,4,0,4);sk(-.09,.09,y+6.5,y+6.7,7.32,7.5,17,0,.02)}
+ luci(G,4.4,FB+.3,-5);return konec()}
