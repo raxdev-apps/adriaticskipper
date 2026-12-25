@@ -15,17 +15,19 @@ export const TRG={
  aurora:{c:4800000,k:'y',n:3,d:'Najdražji izleti na Jadranu in najem'},
  neptun:{c:14500000,k:'y',n:3,d:'Potovanja za petične goste in najem'},
  delfin:{c:28000000,k:'y',n:3,d:'Vrh Jadrana: največji izleti in najem'},
+ perla:{c:52000000,k:'y',n:3,d:'Potovanja za najbogatejše goste in najem'},
+ korzar:{c:85000000,k:'y',n:3,d:'Kralj Jadrana: križarjenja in najem'},
  jadrnica:{c:160000,k:'g',n:3,d:'Jadralni izleti in najem'},
  sirena:{c:210000,k:'g',n:3,d:'Jadralni izleti z večjo skupino in najem'},
  kalipso:{c:380000,k:'g',n:3,d:'Dragi izleti s katamaranom in najem'},
  odisej:{c:690000,k:'g',n:3,d:'Najbolje plačani izleti in najem'}};
 export const MESTA={koper:1,izola:1,piran:1,trst:2,umag:1,porec:2,rovinj:2,pulj:3,cres:1,mlosinj:3,zadar:3,biograd:3,murter:2,vodice:2,sibenik:3,vis:1,komiza:1};
 // hitrost v vozlih za racun poti in casa
-export const HV={veslo:2.2,veslom:4.2,pasara:6,ribic:11,barka:8.5,nevera:9,coln:11,gumenjak:18,strela:24,orka:24,lastovka:12,tramontana:24,levanda:21,ostro:19,aurora:18,neptun:15,delfin:15.5,jadrnica:6.5,sirena:7,kalipso:8,odisej:8};
+export const HV={veslo:2.2,veslom:4.2,pasara:6,ribic:11,barka:8.5,nevera:9,coln:11,gumenjak:18,strela:24,orka:24,lastovka:12,tramontana:24,levanda:21,ostro:19,aurora:18,neptun:15,delfin:15.5,perla:15.5,korzar:15,jadrnica:6.5,sirena:7,kalipso:8,odisej:8};
 const NUJ=[['Zdravilo za nujni primer',1],['Motorni del za trajekt',2],['Dokumenti za notarja',1],['Kuharjeva pozabljena torba',1],['Rezervni propeler',3],['Vodni taksi: par na poroko',2],['Vodni taksi: igralka na snemanje',2],['Vodni taksi: poslovnež na sestanek',1],['Torta za sto gostov',2],['Zvočniki za koncert',4]];
 const FN={coln:.75,gumenjak:1.2,strela:2.6,orka:4.6,tramontana:9};
 const GO=['Družina s tremi otroki','Prijateljice iz Ljubljane','Mladoporočenca iz Dunaja','Fotografinja in ekipa','Zbor upokojencev iz Kranja','Podjetje na izletu','Profesor in njegovi študenti','Slavljenka z najboljšo prijateljico'];
-const BG={lastovka:900,jadrnica:2300,sirena:2900,kalipso:5000,odisej:8800,tramontana:11500,levanda:14500,ostro:27000,aurora:52000,neptun:150000,delfin:285000};
+const BG={lastovka:900,jadrnica:2300,sirena:2900,kalipso:5000,odisej:8800,tramontana:11500,levanda:14500,ostro:27000,aurora:52000,neptun:150000,delfin:285000,perla:510000,korzar:820000};
 const $=i=>document.getElementById(i),stev=v=>v.toFixed(1).replace('.',',');
 export function trg(A,H){
  const K=H.K,el=(t,c,b)=>{const e=document.createElement(t);if(c)e.className=c;if(b!==undefined)e.textContent=b;return e},gmb=(b,f,c)=>{const e=el('button',c||'',b);e.onclick=f;return e};let zav='r';
@@ -54,5 +56,5 @@ export function trg(A,H){
  // nujne dostave in vodni taksi: samo s hitrim colnom
  const nujne=k=>{const f=FN[K().t];if(!f)return[];const bl=Math.floor(H.ura()/5),r=H.nakl('h'+K().seme+k+bl);r();const M=K().t==='tramontana'?40:K().t==='orka'?34:K().t==='strela'?24:12,C=Object.keys(H.LUKE).filter(q=>q!==k&&H.znan(q)),B=NUJ.slice(),L=[];while(L.length<3&&C.length){const c=C.splice(Math.floor(r()*C.length),1)[0];if(!H.blizuK(k,c,M))continue;const m=H.milje(k,c);if(m<1.5)continue;const b=B.splice(Math.floor(r()*B.length),1)[0];if(b[1]>kap(K().t)[0])continue;L.push({id:'h'+k+bl+'-'+L.length,b:b[0],p:b[1],k:0,z:k,c,m,e:Math.round((55+15*m)*f*(.92+r()*.2)/5)*5,r:+(m/(HV[K().t]*.62)+.4).toFixed(2)})}return L.filter(q=>!K().vzeto.includes(q.id))};
  // izleti z gosti: do lepega kraja in nazaj, mirno in pravocasno
- const kroz=k=>{const e=BG[K().t];if(!e)return[];const u=H.ura()%24,bl=Math.floor(H.ura()/24)*2+(u<13?0:1),r=H.nakl('g'+K().seme+k+bl);r();const C=Object.keys(H.LUKE).filter(q=>q!==k&&H.znan(q)),L=[];while(L.length<2&&C.length){const c=C.splice(Math.floor(r()*C.length),1)[0];if(!H.blizuK(k,c,14))continue;const m=H.milje(k,c);if(m<1.5)continue;L.push({id:'g'+k+bl+'-'+L.length,tip:1,c,m,g:2+Math.floor(r()*({lastovka:5,jadrnica:4,sirena:6,kalipso:8,odisej:10,tramontana:6,levanda:10,ostro:11,aurora:11,neptun:11,delfin:11}[K().t])),n:1,ime:GO[Math.floor(r()*GO.length)],e:Math.round(e*(.62+.05*m)*(.94+r()*.12)/10)*10,h:Math.ceil(2*m/HV[K().t]*1.5+2)})}return L.filter(q=>!K().vzeto.includes(q.id))};
+ const kroz=k=>{const e=BG[K().t];if(!e)return[];const u=H.ura()%24,bl=Math.floor(H.ura()/24)*2+(u<13?0:1),r=H.nakl('g'+K().seme+k+bl);r();const C=Object.keys(H.LUKE).filter(q=>q!==k&&H.znan(q)),L=[];while(L.length<2&&C.length){const c=C.splice(Math.floor(r()*C.length),1)[0];if(!H.blizuK(k,c,14))continue;const m=H.milje(k,c);if(m<1.5)continue;L.push({id:'g'+k+bl+'-'+L.length,tip:1,c,m,g:2+Math.floor(r()*({lastovka:5,jadrnica:4,sirena:6,kalipso:8,odisej:10,tramontana:6,levanda:10,ostro:11,aurora:11,neptun:11,delfin:11,perla:11,korzar:11}[K().t])),n:1,ime:GO[Math.floor(r()*GO.length)],e:Math.round(e*(.62+.05*m)*(.94+r()*.12)/10)*10,h:Math.ceil(2*m/HV[K().t]*1.5+2)})}return L.filter(q=>!K().vzeto.includes(q.id))};
  return{odpri,risi,naj,delo,nujne,kroz,imam,flo,hitri:()=>!!FN[K().t],gostje:()=>!!BG[K().t],_vkrcaj:vkrcaj}}

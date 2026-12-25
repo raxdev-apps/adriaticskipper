@@ -4,7 +4,7 @@
 export const ZAPRTI=['strunjan','piran','portoroz','milje','trst','savudrija','umag','novigrad','porec','vrsar','rovinj','fazana','pulj'];// te kraje odpirajo glavne misije
 export const MIS={
  g1:{gl:1,kraj:'ankaran',i:'Izgubljena mreža',o:'Vilijevo mrežo je tok odnesel v zaliv. Poišči jo in jo prinesi nazaj.',e:120,odpre:['strunjan'],
-  p:[['vili','Ti si Nevijin novi? Dobro. Jaz sem Vili in sem brez mreže.'],['vili','Včeraj sem jo postavil tamle zunaj. Danes je ni. Tok jo je odnesel, morje pa ne vrača samo od sebe.'],['vili','Odveslaj tja in išči. Bliže kot si, bolj vroče je. To je vsa znanost.']],
+  p:[['vili','Ti si Nevijin novi? Dobro. Jaz sem Vili in sem brez mreže.'],['vili','Včeraj sem jo postavil tamle zunaj. Danes je ni. Tok jo je odnesel, morje pa ne vrača samo od sebe.'],['vili','Zapelji tja in išči. Bliže kot si, bolj vroče je. To je vsa znanost.']],
   k:[{t:'isci',x:28400,z:26100,R:320,n:'Poišči Vilijevo mrežo v zalivu.',ok:'Mreža je na čolnu! Težka je in polna alg.'},{t:'kraj',c:'ankaran',n:'Vrni mrežo Viliju v Ankaran.'}],
   z:[['vili','Cela! In še dva raka zraven. Raka obdržim, denar je tvoj.'],['vili','V Izoli iščejo nekoga za tekmo okoli boj. Povej Zori, da te pošilja Vili. To ti ne bo pomagalo, ampak povej.']]},
  g2:{gl:1,kraj:'izola',i:'Izolska tekma',o:'Okoli treh boj hitreje kot domačini. Krmariš sam.',e:150,odpre:['piran'],

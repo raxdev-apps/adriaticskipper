@@ -9,7 +9,7 @@ export const IKV={maestral:'veter',jugo:'dez',burja:'val',bonaca:'mirno',nevera:
 // vz = izmerjena najvecja hitrost v igri; mor, vod = ocena od 1 do 5 iz preizkusov
 export const P={
  veslo:{i:'Čoln na vesla',k:'r',d:'4 m',g:'Vesla',vz:3,mor:1,vod:4,o:'Lesen čoln za enega ribiča. Paziti moraš na svojo moč in na veter.'},
- veslom:{i:'Leseni čoln z motorjem',k:'r',d:'4 m',g:'4 KM',vz:5,mor:1,vod:4,o:'Isti stari čoln, le da ne veslaš več sam. Pazi na gorivo.'},
+ veslom:{i:'Stari čoln s Tomosom 4',k:'r',d:'4 m',g:'4 KM',vz:5,mor:1,vod:4,o:'Isti stari čoln, le da ne veslaš več sam. Pazi na gorivo.'},
  pasara:{i:'Pasara',k:'r',d:'6,2 m',g:'Dizel 20 KM',vz:6,mor:2,vod:4,o:'Lesena, počasna, varčna in mirna. Prvi pravi korak od vesel.'},
  ribic:{i:'Ribiški čoln s kabino',k:'r',d:'7,4 m',g:'Dizel 110 KM',vz:14,mor:3,vod:4,o:'Hiter in varnejši na odprtem morju. Kabina te varuje pred valovi.'},
  barka:{i:'Ribiška barka Galeb',k:'r',d:'13 m',g:'Dizel, 24 ton',vz:9,mor:4,vod:3,o:'Prava lesena barka za mreže in odprto morje.'},
@@ -25,6 +25,8 @@ export const P={
  aurora:{i:'Jahta Aurora',k:'y',d:'32,4 m',g:'2 x 2600 KM',vz:22,mor:5,vod:1,o:'Srebrna kraljica zaliva. Ponoči sveti voda ob trupu, na kopno greš z gumenjakom.'},
  neptun:{i:'Superjahta Neptun',k:'y',d:'58 m',g:'2 x 4500 KM',vz:18,mor:5,vod:1,o:'Siva orjakinja z ravnim premcem, tremi nadstropji in bazenom na vrhu.'},
  delfin:{i:'Superjahta Delfin',k:'y',d:'72 m',g:'2 x 6500 KM',vz:19,mor:5,vod:1,o:'Bela, gladka kot delfin. Namesto jambora ima plavut, na krovu pa štiri bazene.'},
+ perla:{i:'Superjahta Perla',k:'y',d:'92 m',g:'2 x 9000 KM',vz:19,mor:5,vod:1,o:'Bela gospa s štirimi nadstropji, pristajalnim krogom na premcu in dvema čolnoma ob boku.'},
+ korzar:{i:'Superjahta Korzar',k:'y',d:'104 m',g:'2 x 12000 KM',vz:18,mor:5,vod:1,o:'Največja od vseh. Črn trup, šest belih teras in balkon za vsako sobo.'},
  jadrnica:{i:'Regatna jadrnica Maestra',k:'j',d:'13 m',g:'Jadra in motor',vz:9,mor:3,vod:4,o:'Temna jadra in lahek trup. Najhitreje se odzove na veter.'},
  sirena:{i:'Potovalna jadrnica Sirena',k:'j',d:'15 m',g:'Jadra in motor',vz:9,mor:4,vod:3,o:'Mirna, udobna in varna za dolge poti.'},
  kalipso:{i:'Katamaran Kalipso',k:'j',d:'12 m',g:'Jadra in motor',vz:11,mor:4,vod:3,o:'Skoraj se ne nagiba in gre tudi v plitve zalive.'},
