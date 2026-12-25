@@ -21,6 +21,8 @@ export const P={
  lastovka:{i:'Tradicionalna Lastovka',k:'m',d:'10,8 m',g:'Dizel',vz:15,mor:4,vod:3,o:'Mirna plovba pod modro senco na krmi.'},
  tramontana:{i:'Jahta Tramontana',k:'y',d:'16,4 m',g:'2 x 1000 KM',vz:32,mor:4,vod:3,o:'Nizka, temna in zelo hitra. Steklena kupola in lezišče na premcu.'},
  levanda:{i:'Jahta Levanda',k:'y',d:'18,6 m',g:'2 x 1200 KM',vz:28,mor:5,vod:2,o:'Bela jahta z zgornjim mostom. Od tam vidiš vse otoke hkrati.'},
+ ostro:{i:'Jahta Ostro',k:'y',d:'24,6 m',g:'2 x 1900 KM',vz:24,mor:5,vod:2,o:'Črno-bela, s širokim zgornjim mostom, barom in mizo za osem. V majhnih krajih ostane na sidru.'},
+ aurora:{i:'Jahta Aurora',k:'y',d:'32,4 m',g:'2 x 2600 KM',vz:22,mor:5,vod:1,o:'Srebrna kraljica zaliva. Ponoči sveti voda ob trupu, na kopno greš z gumenjakom.'},
  jadrnica:{i:'Regatna jadrnica Maestra',k:'j',d:'13 m',g:'Jadra in motor',vz:9,mor:3,vod:4,o:'Temna jadra in lahek trup. Najhitreje se odzove na veter.'},
  sirena:{i:'Potovalna jadrnica Sirena',k:'j',d:'15 m',g:'Jadra in motor',vz:9,mor:4,vod:3,o:'Mirna, udobna in varna za dolge poti.'},
  kalipso:{i:'Katamaran Kalipso',k:'j',d:'12 m',g:'Jadra in motor',vz:11,mor:4,vod:3,o:'Skoraj se ne nagiba in gre tudi v plitve zalive.'},
