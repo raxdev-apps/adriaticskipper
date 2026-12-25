@@ -231,3 +231,7 @@ h1{margin:0;font-size:clamp(52px,16.4vw,94px);line-height:.84;letter-spacing:-.0
 #lvK.niz{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:9px;min-height:132px;align-content:start}#lvK.niz span{display:grid;justify-items:center;gap:0;animation:pripluje .32s cubic-bezier(.22,1.3,.36,1)}#lvK.niz .rib{width:58px;height:33px}#lvK.niz small{font-size:13px;font-weight:700;color:var(--ink)}@keyframes pripluje{from{transform:translateY(26px) scale(.5);opacity:0}}
 #lov[data-st=avto] #lvM{display:none}#lov[data-st=avto] #lvB{min-height:50px;font-size:16px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
 @media(max-height:480px){#lvK.niz{grid-template-columns:repeat(7,1fr);min-height:0}#lvK.niz .rib{width:42px;height:24px}}
+
+/* zaloga rib na mestu */
+#lov .sk{position:absolute;left:14px;top:14px}#lov .sk[hidden]{display:none}#lov .sk button{pointer-events:none}#lov .sk small{position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;padding:0 6px;border-radius:10px;background:var(--b);color:#241003;font:800 12.5px/1.35 Nunito,sans-serif}#lov .sk:not([hidden])+p{padding-left:56px;min-height:46px}#ribeS[hidden]{display:none}#lov .kriza{animation:none}
+#stK.rib{left:156px}
