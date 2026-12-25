@@ -187,3 +187,4 @@ export function modelAurora(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,zz,tz}=
  premecOgr(G,H,.26,9,.14,.85,.024);for(const s of[-1,1])for(const z of[-6,-1,4,9.5])bokobran(G,s*(b(z)+.10),.9,z,r(z));
  sk(-.13,.13,r(-16.2)-.02,r(-16.2)+.09,-16.65,-15.4,4,0,.02);cev([[0,r(-16.2)+.03,-16.6],[0,r(-16.2)-.50,-16.5]],.038,4,0,6);sk(-.28,.28,r(-16.2)-.62,r(-16.2)-.50,-16.62,-16.3,4,0,.02);for(const s of[-1,1])cev([[s*.22,dy(0,-14.4)+.2,-14.4],[s*.50,dy(0,-14.4)+.2,-14.4]],.12,4,0,12);
  luci(G,2.62,F+.6,-4.4);bitve(G,H,[-13.6,11,15.1],.34);nagni(G,H,2.6,-7,1.7);return konec()}
+export{lupina,volan,krogla,kabina,lezisce,mizaS,kavc,stoli,luci,palubaY,nagni,premecOgr,mx,om,gl};

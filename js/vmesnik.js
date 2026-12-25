@@ -23,11 +23,13 @@ export const P={
  levanda:{i:'Jahta Levanda',k:'y',d:'18,6 m',g:'2 x 1200 KM',vz:28,mor:5,vod:2,o:'Bela jahta z zgornjim mostom. Od tam vidiš vse otoke hkrati.'},
  ostro:{i:'Jahta Ostro',k:'y',d:'24,6 m',g:'2 x 1900 KM',vz:24,mor:5,vod:2,o:'Črno-bela, s širokim zgornjim mostom, barom in mizo za osem. V majhnih krajih ostane na sidru.'},
  aurora:{i:'Jahta Aurora',k:'y',d:'32,4 m',g:'2 x 2600 KM',vz:22,mor:5,vod:1,o:'Srebrna kraljica zaliva. Ponoči sveti voda ob trupu, na kopno greš z gumenjakom.'},
+ neptun:{i:'Superjahta Neptun',k:'y',d:'58 m',g:'2 x 4500 KM',vz:18,mor:5,vod:1,o:'Siva orjakinja z ravnim premcem, tremi nadstropji in bazenom na vrhu.'},
+ delfin:{i:'Superjahta Delfin',k:'y',d:'72 m',g:'2 x 6500 KM',vz:19,mor:5,vod:1,o:'Bela, gladka kot delfin. Namesto jambora ima plavut, na krovu pa štiri bazene.'},
  jadrnica:{i:'Regatna jadrnica Maestra',k:'j',d:'13 m',g:'Jadra in motor',vz:9,mor:3,vod:4,o:'Temna jadra in lahek trup. Najhitreje se odzove na veter.'},
  sirena:{i:'Potovalna jadrnica Sirena',k:'j',d:'15 m',g:'Jadra in motor',vz:9,mor:4,vod:3,o:'Mirna, udobna in varna za dolge poti.'},
  kalipso:{i:'Katamaran Kalipso',k:'j',d:'12 m',g:'Jadra in motor',vz:11,mor:4,vod:3,o:'Skoraj se ne nagiba in gre tudi v plitve zalive.'},
  odisej:{i:'Katamaran Odisej',k:'j',d:'18 m',g:'Jadra in motor',vz:10,mor:5,vod:2,o:'Krmariš z zgornjega mosta. Potrebuje širok privez.'}};
-const ZK=OBM==='dalm'?'as-zadnje':'as-zadnje-'+OBM;const sl=t=>`slike/p_${t}.webp`,kl=k=>'slike/k_'+k.toLowerCase().replace(/ /g,'_').replace(/š/g,'s').replace(/č/g,'c').replace(/ž/g,'z')+'.webp';
+const ZK=OBM==='dalm'?'as-zadnje':'as-zadnje-'+OBM;const sl=t=>`slike/p_${t}.webp`,KI='biograd bozava cel_jadran dalmacija dubrovnik elafiti hvar istra_in_kvarner koper korcula kornati krk lastovo mali_losinj mljet murter novalja opatija peljeski_kanal piran porec pulj rabac reka rovinj sali sibenik silba solta split susak trst umag vis vodice zadar zadar_in_kornati zlatni_rat'.split(' '),kl=k=>{const i=Math.max(0,KI.indexOf(k.toLowerCase().replace(/ /g,'_').replace(/š/g,'s').replace(/č/g,'c').replace(/ž/g,'z')));return i%7/6*100+'% '+(i/7|0)/5*100+'%'};// vse slike krajev so v eni datoteki
 const slika=(src,n=true)=>{const i=el('img');i.alt='';i.decoding='async';if(n)i.loading='lazy';i.src=src;return i};
 export function vmesnik(A){
  const mirno=matchMedia('(prefers-reduced-motion:reduce)').matches,caka=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41,7 +43,7 @@ export function vmesnik(A){
  let vTeku=false;const prehod=async f=>{if(vTeku)return;vTeku=true;zapri();const w=$('wipe');if(mirno){await f();vTeku=false;return}w.className='a';await caka(680);try{await f()}finally{await caka(180);w.className='b';setTimeout(()=>{w.className='';vTeku=false},780)}};
  // --- kraji
  const MOR=A.KRAJI.slice(1,-1),najKraj=(x,z)=>MOR.map(c=>[c,Math.hypot(...A.karta.vXZ(c[6][0],c[6][1]).map((v,i)=>v-(i?z:x)))]).sort((a,b)=>a[1]-b[1])[0][0][0];
- const kartica=(q,f)=>{const b=el('button','kr'),s=el('span',0,q[0]);b.append(slika(kl(q[0])),s);b.dataset.k=q[0];b.onclick=()=>f(q,b);return b},VSI=[[OBM,A.KRAJI.at(-1)],...Object.keys(OBMOCJA).flatMap(k=>OBMOCJA[k].kraji.slice(0,-1).map(q=>[k,q]))];
+ const kartica=(q,f)=>{const b=el('button','kr'),s=el('span',0,q[0]);{const g=el('i','ks');g.style.backgroundPosition=kl(q[0]);b.append(g,s)}b.dataset.k=q[0];b.onclick=()=>f(q,b);return b},VSI=[[OBM,A.KRAJI.at(-1)],...Object.keys(OBMOCJA).flatMap(k=>OBMOCJA[k].kraji.slice(0,-1).map(q=>[k,q]))];
  // vsi kraji vseh treh obal, od severa proti jugu; druga obala se nalozi sama
  VSI.forEach(([o,q])=>$('kraji').append(kartica(q,()=>{if(!A.test()){shrani();A.kar()?.koncaj();A.naKrajO(o,q)}})));
  // obmocje: podrobna obala, ki je nalozena
@@ -55,7 +57,7 @@ export function vmesnik(A){
  const vrsta=(n,v,t)=>{const d=el('div'),i=el('i'),u=el('u');u.style.width=Math.max(4,Math.min(100,v*100))+'%';i.append(u);d.append(el('dt',0,n),i,el('dd',0,t));return d};
  const OC=['','nizka','manjša','dobra','velika','odlična'];
  const podrobno=t=>{izb=t;const q=P[t];fN.hidden=false;fT.textContent=q.i;$('flF').hidden=$('flM').hidden=true;$('flP').hidden=false;const im=$('flP').querySelector('img');im.src=sl(t);im.style.animation='none';im.offsetWidth;im.style.animation='';$('flO').textContent=q.o+' '+q.d+', '+q.g[0].toLowerCase()+q.g.slice(1)+'.';$('flS').replaceChildren(vrsta('Hitrost',q.vz/32,q.vz+' vozlov'),vrsta('Hudo morje',q.mor/5,OC[q.mor]),vrsta('Okretnost',q.vod/5,OC[q.vod]));
-  const tu=!A.uvod()&&!A.plove();kraj=tu?null:(kraj||zad?.k||MOR[0][0]);const K=$('flK');K.replaceChildren(...(tu?[['Tukaj']]:[]).concat(MOR).map(q=>{const b=kartica(q,(q,b)=>{kraj=q[0]==='Tukaj'?null:q[0];for(const c of K.children)c.setAttribute('aria-pressed',c===b)});if(q[0]==='Tukaj')b.querySelector('img').src=kl(A.KRAJI[0][0]);b.setAttribute('aria-pressed',(kraj||'Tukaj')===q[0]);return b}));K.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});F.scrollTop=0};
+  const tu=!A.uvod()&&!A.plove();kraj=tu?null:(kraj||zad?.k||MOR[0][0]);const K=$('flK');K.replaceChildren(...(tu?[['Tukaj']]:[]).concat(MOR).map(q=>{const b=kartica(q,(q,b)=>{kraj=q[0]==='Tukaj'?null:q[0];for(const c of K.children)c.setAttribute('aria-pressed',c===b)});if(q[0]==='Tukaj')b.querySelector('.ks').style.backgroundPosition=kl(A.KRAJI[0][0]);b.setAttribute('aria-pressed',(kraj||'Tukaj')===q[0]);return b}));K.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});F.scrollTop=0};
  fN.onclick=mreza;$('flI').onclick=()=>{const t=izb,k=kraj;prehod(()=>zacni(t,k))};
  const plovila=()=>{narisi();mreza();odpri('flota')};
  const zacni=async(t,k,poz)=>{let c;if(poz)c=[poz.x,poz.z];else if(k){const q=MOR.find(q=>q[0]===k);c=A.karta.vXZ(q[6][0],q[6][1])}else c=A.tocka();if(A.uvod())koncajUvod(false);A.kar()?.koncaj();A.izplui(t,c[0],c[1],poz?.h);shrani();await caka(mirno?0:350)};

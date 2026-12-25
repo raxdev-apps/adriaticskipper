@@ -6,12 +6,12 @@ export function tender(A,H){const MS=new Map(),C=25;let N=null,odlog=0;const s=(
  const prosto=(x,z,g,r,rg)=>{if(H.h(x,z)>-g)return false;for(let i=0;i<12;i++){const a=x+Math.sin(i*PI/6)*r,b=z+Math.cos(i*PI/6)*r;if(H.h(a,b)>-rg||H.ovira(x,z,a,b,4))return false}return true};
  // od kraja po vodi navzven do prvega mesta, kjer se jahta varno zasidra; null = lahko pristane sama
  const isci=k=>{const L=H.LUKE[k],T=A.jad.T,g=(T.ug||1.2),M=A.karta,a=M.globi,b=M.velG;M.globi=M.velG=null;try{
-   let pro=false;for(let r=0;r<=130&&!pro;r+=16)for(let i=0;i<(r?14:1);i++)if(prosto(L.x+Math.sin(i*.449)*r,L.z+Math.cos(i*.449)*r,g+1.6,24,g+.5)){pro=true;break}
+   let pro=false;for(let r=0;r<=130&&!pro;r+=16)for(let i=0;i<(r?14:1);i++)if(prosto(L.x+Math.sin(i*.449)*r,L.z+Math.cos(i*.449)*r,g+1.6,Math.max(24,(T.od||8)+5),g+.5)){pro=true;break}
    // pomol, ob katerem je dovolj globoko in pred njim prostora za obracanje
    if(pro&&(L.m||(A.jad.pris.P||[]).some(p=>{if(HY(p.x-L.x,p.z-L.z)>280||p.g<g+.8)return false;const a=Math.sin(p.s),b=-Math.cos(p.s);for(let f=6;f<T.od*2+14;f+=5)if(H.h(p.x+a*f,p.z+b*f)>-g-.4)return false;return true})))return null;
    const R=1900/C|0,W=2*R+1,V=new Uint8Array(W*W),Q=[];let z0=[0,0];if(H.h(L.x,L.z)>-.5)iz:for(let r=1;r<8;r++)for(let i=0;i<16;i++){const x=Math.round(Math.sin(i*.3927)*r),z=Math.round(Math.cos(i*.3927)*r);if(H.h(L.x+x*C,L.z+z*C)<-.6){z0=[x,z];break iz}}
    Q.push([z0[0],z0[1],0]);V[(z0[1]+R)*W+z0[0]+R]=1;
-   for(let q=0;q<Q.length;q++){const[i,j,d]=Q[q],x=L.x+i*C,z=L.z+j*C;if(d>5&&prosto(x,z,g+2.4,55,g+1.4))return{x,z,d:d*C};
+   for(let q=0;q<Q.length;q++){const[i,j,d]=Q[q],x=L.x+i*C,z=L.z+j*C;if(d>5&&prosto(x,z,g+2.4,Math.max(55,(T.od||8)*2),g+1.4))return{x,z,d:d*C};
     for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const m=i+u,n=j+v;if(Math.abs(m)>R||Math.abs(n)>R)continue;const o=(n+R)*W+m+R;if(V[o])continue;V[o]=1;const X=L.x+m*C,Z=L.z+n*C;if(H.h(X,Z)>-.6||H.ovira(x,z,X,Z,1.2))continue;Q.push([m,n,d+1])}}
    return null}finally{M.globi=a;M.velG=b}};
  const sidr=k=>{if(N||!A.jad.T.tend||!H.LUKE[k])return null;const c=A.jad.tip+k;if(!MS.has(c)){if(!A.jad.pris.mr?.size)return null;MS.set(c,isci(k))}return MS.get(c)};
