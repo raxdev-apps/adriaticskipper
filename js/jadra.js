@@ -45,11 +45,11 @@ export function modelSirena(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,zz,tz,p
  return konec()}
 
 // nadgradnja z zaobljenim tlorisom: obroc med dvema visinama in pokrov
-const se=(a,b,u,n=.42)=>{const t=u*2*PI,c=Math.cos(t),s=Math.sin(t);return[a*Math.sign(c)*Math.pow(Math.abs(c),n),b*Math.sign(s)*Math.pow(Math.abs(s),n)]};
-const obroc=({mreza},y0,a0,b0,z0,y1,a1,b1,z1,m)=>mreza((u,v)=>{const p=se(a0,b0,u),q=se(a1,b1,u);return[mx(p[0],q[0],v),mx(y0,y1,v),mx(z0,z1,v)+mx(p[1],q[1],v)]},56,1,m);
-const pokrov=({mreza},y,a,b,z,k,m)=>mreza((u,v)=>{const p=se(a*v,b*v,u);return[p[0],y+k*(1-v*v),z+p[1]]},56,5,m);
-const plosca=(G,y,a,b,z,d,k,m=1)=>{obroc(G,y,a-.05,b-.05,z,y+d*.4,a,b,z,m);obroc(G,y+d*.4,a,b,z,y+d,a-.06,b-.06,z,m);pokrov(G,y+d,a-.06,b-.06,z,k,m);pokrov(G,y,a-.05,b-.05,z,0,m)};
-const blaz=({sk},x0,x1,y,z0,z1,d=.10,m=10)=>sk(x0,x1,y,y+d,z0,z1,m,0,.045);
+export const se=(a,b,u,n=.42)=>{const t=u*2*PI,c=Math.cos(t),s=Math.sin(t);return[a*Math.sign(c)*Math.pow(Math.abs(c),n),b*Math.sign(s)*Math.pow(Math.abs(s),n)]};
+export const obroc=({mreza},y0,a0,b0,z0,y1,a1,b1,z1,m)=>mreza((u,v)=>{const p=se(a0,b0,u),q=se(a1,b1,u);return[mx(p[0],q[0],v),mx(y0,y1,v),mx(z0,z1,v)+mx(p[1],q[1],v)]},56,1,m);
+export const pokrov=({mreza},y,a,b,z,k,m)=>mreza((u,v)=>{const p=se(a*v,b*v,u);return[p[0],y+k*(1-v*v),z+p[1]]},56,5,m);
+export const plosca=(G,y,a,b,z,d,k,m=1)=>{obroc(G,y,a-.05,b-.05,z,y+d*.4,a,b,z,m);obroc(G,y+d*.4,a,b,z,y+d,a-.06,b-.06,z,m);pokrov(G,y+d,a-.06,b-.06,z,k,m);pokrov(G,y,a-.05,b-.05,z,0,m)};
+export const blaz=({sk},x0,x1,y,z0,z1,d=.10,m=10)=>sk(x0,x1,y,y+d,z0,z1,m,0,.045);
 
 export function modelKatamaran(G,H,vr){const{mreza,cev,kv,sk,konec}=G,h=H.en,xk=H.xk,{bok,rob,zz,tz,pre}=h,V=vr==='odisej',L=V?18.4:12,ZK=L/2,D=V?2.45:1.86,mt=V?58:57,z0=V?-3.7:-2.7,z1=V?5.7:3.75,zb=V?-7.95:-5.25,N=xk-(V?.55:.42),XO=xk+bok(.6);
  for(const s of[-1,1]){for(const q of[-1,1])mreza((u,v)=>{const t=Math.pow(v,1.2),p=pre(t,u);return[s*xk+q*p[0],p[1],zz(t)]},18,46,mt);

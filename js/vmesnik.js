@@ -19,6 +19,8 @@ export const P={
  strela:{i:'Odprti čoln Strela',k:'m',d:'6,6 m',g:'150 KM',vz:32,mor:2,vod:4,o:'Najhitrejši od vseh. Veliko porabi in v burji hitro zajame vodo.'},
  orka:{i:'Športni čoln Orka',k:'m',d:'9,6 m',g:'Dva motorja',vz:31,mor:4,vod:3,o:'Kabina, dva motorja in veliko moči. Hiter in udoben.'},
  lastovka:{i:'Tradicionalna Lastovka',k:'m',d:'10,8 m',g:'Dizel',vz:15,mor:4,vod:3,o:'Mirna plovba pod modro senco na krmi.'},
+ tramontana:{i:'Jahta Tramontana',k:'y',d:'16,4 m',g:'2 x 1000 KM',vz:32,mor:4,vod:3,o:'Nizka, temna in zelo hitra. Steklena kupola in lezišče na premcu.'},
+ levanda:{i:'Jahta Levanda',k:'y',d:'18,6 m',g:'2 x 1200 KM',vz:28,mor:5,vod:2,o:'Bela jahta z zgornjim mostom. Od tam vidiš vse otoke hkrati.'},
  jadrnica:{i:'Regatna jadrnica Maestra',k:'j',d:'13 m',g:'Jadra in motor',vz:9,mor:3,vod:4,o:'Temna jadra in lahek trup. Najhitreje se odzove na veter.'},
  sirena:{i:'Potovalna jadrnica Sirena',k:'j',d:'15 m',g:'Jadra in motor',vz:9,mor:4,vod:3,o:'Mirna, udobna in varna za dolge poti.'},
  kalipso:{i:'Katamaran Kalipso',k:'j',d:'12 m',g:'Jadra in motor',vz:11,mor:4,vod:3,o:'Skoraj se ne nagiba in gre tudi v plitve zalive.'},
@@ -44,7 +46,7 @@ export function vmesnik(A){
  const NAS={},oznaci=k=>{for(const b of $('msO').children)b.setAttribute('aria-pressed',b.dataset.k===k)};for(const k in OBMOCJA){const b=el('button',0,OBMOCJA[k].ime);b.dataset.k=k;b.setAttribute('aria-pressed',k===OBM);b.onclick=()=>{oznaci(k);NAS[k].scrollIntoView({behavior:mirno?'auto':'smooth',block:'start'})};$('msO').append(b)}
  VSI.forEach(([o,q],i)=>{if(i&&!NAS[o])$('msL').append(NAS[o]=el('h3',0,OBMOCJA[o].ime));const b=kartica(q,()=>{if(A.test())return;shrani();if(o!==OBM){A.kar()?.koncaj();zapri();return A.naKrajO(o,q)}prehod(()=>{if(A.uvod())koncajUvod(false);A.kar()?.koncaj();A.naKraj(q)})});b.style.setProperty('--i',i);$('msL').append(b)});
  // --- izbira plovila: mreza s slikami in podrobnosti
- const F=$('flota'),fN=F.querySelector('.naz'),fT=F.querySelector('h2'),VR={v:'Vsa',r:'Ribiški',m:'Motorni',j:'Jadra'};let izb=null,kraj=null,filt='v';
+ const F=$('flota'),fN=F.querySelector('.naz'),fT=F.querySelector('h2'),VR={v:'Vsa',r:'Ribiški',m:'Motorni',y:'Jahte',j:'Jadra'};let izb=null,kraj=null,filt='v';
  const mreza=()=>{izb=null;fN.hidden=true;fT.textContent='Izberi plovilo';$('flF').hidden=$('flM').hidden=false;$('flP').hidden=true;F.scrollTop=0};
  for(const k in VR){const b=el('button',0,VR[k]);b.setAttribute('aria-pressed',k==='v');b.onclick=()=>{filt=k;for(const c of $('flF').children)c.setAttribute('aria-pressed',c===b);narisi()};$('flF').append(b)}
  const narisi=()=>$('flM').replaceChildren(...Object.keys(P).filter(t=>filt==='v'||P[t].k===filt).map((t,i)=>{const q=P[t],b=el('button','pl'+(zad?.t===t?' zad':'')),d=el('div');d.append(el('b',0,q.i),el('span',0,q.d+' · '+q.vz+' vozlov'));b.append(slika(sl(t),i>5),d);b.dataset.t=t;b.style.setProperty('--i',i);b.onclick=()=>podrobno(t);return b}));
