@@ -57,7 +57,7 @@ export class Karta{
     this.del.onmessage=({data})=>{const c=this.caka.get(data.id);this.caka.delete(data.id);data.napaka?c[1](new Error(data.napaka)):c[0](data)}}
   // vec sosednjih datotek karte je v enem paketu zN.webp (tools/zdruzi.py); zadnjih nekaj paketov ostane v pomnilniku
   async izPaketa([n,o,d]){const Q=this.pak||=new Map();let p=Q.get(n);if(p)Q.delete(n);else{p=this.beri('z'+n+'.webp');p.catch(()=>Q.delete(n))}Q.set(n,p);while(Q.size>8)Q.delete(Q.keys().next().value);return(await p).slice(o,o+d)}
-  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat\.|satsvet\.|zk)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
+  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
     if(!napredek||!r.body){const b=await r.arrayBuffer();this.bajti+=b.byteLength;return b}
     const k=[],br=r.body.getReader();let n=0;for(;;){const{done,value}=await br.read();if(done)break;k.push(value);n+=value.length;napredek(n)}
     this.bajti+=n;const o=new Uint8Array(n);let q=0;for(const x of k){o.set(x,q);q+=x.length}return o.buffer}

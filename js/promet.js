@@ -63,7 +63,7 @@ export class Promet{
   const w=v=>v.d/VRSTE[v.t][3];A.sort((a,b)=>w(a)-w(b));A.length=Math.min(A.length,this.N);const n=VRSTE.map(()=>0);this.A=A.filter(v=>n[v.t]++<this.cap[v.t]);if(this.pol&&Math.hypot(this.pol.x-kx,this.pol.z-kz)<6000){this.pol.d=0;this.A.push(this.pol)}for(const v of this.A)v.g=om(-this.k.h(v.x,v.z)/4)}
  // privezana plovila v okolici: za izbiro dovolj sirokega priveza
  okoli(x,z,r=60){const R=[];for(let a=(x-r)/CE|0;a<=((x+r)/CE|0);a++)for(let b=(z-r)/CE|0;b<=((z+r)/CE|0);b++)for(const v of this.mr.get(a*4096+b)||[])if(Math.hypot(v.x-x,v.z-z)<r)R.push({x:v.x,z:v.z,h:v.h,L:VRSTE[v.t][1],B:VRSTE[v.t][2]});return R}
- umik(x,z){this.umaknjeni.clear();for(const v of this.sid)if(Math.hypot(v.x-x,v.z-z)<90+VRSTE[v.t][1])this.umaknjeni.add(v.i);for(const v of this.poti){this.pot(v);if(Math.hypot(v.x-x,v.z-z)<160+VRSTE[v.t][1])v.zam+=(260+VRSTE[v.t][1])/v.u}this.sel=0}
+ umik(x,z){this.umaknjeni.clear();for(const v of this.sid)if(Math.hypot(v.x-x,v.z-z)<90+VRSTE[v.t][1])this.umaknjeni.add(v.i);{const X=x/CE|0,Z=z/CE|0;for(let a=X-1;a<=X+1;a++)for(let b=Z-1;b<=Z+1;b++)for(const v of this.mr.get(a*4096+b)||[])if(Math.hypot(v.x-x,v.z-z)<26+VRSTE[v.t][1]*.6)this.umaknjeni.add(v.i)}for(const v of this.poti){this.pot(v);if(Math.hypot(v.x-x,v.z-z)<160+VRSTE[v.t][1])v.zam+=(260+VRSTE[v.t][1])/v.u}this.sel=0}
  // gladina iz osmih dolgih valov; g = plitvina
  val(x,z,t,g){const m=q=>((q%8000)+8000)%8000,X=m(x),Z=m(z);let y=0;for(const v of this.s.U.val.value)y+=v.w*Math.sin(v.x*X+v.y*Z-v.z*t);return y*g}
  // ig: lega igralca {x,z,u} ali null; maska: ali je gladina v globinski sliki

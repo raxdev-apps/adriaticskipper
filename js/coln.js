@@ -1,6 +1,6 @@
 // Mini coln: odprta 4,8-metrska pasara z izvenkrmnim motorjem 15 KM. Isti krajevni sistem kot jadrnica (-z naprej, y=0 vodna crta).
 const PI=Math.PI,mx=(a,b,t)=>a+(b-a)*t;
-export function modelColna({mreza,cev,kv,sk,vrt,konec},H){const{bok,rob,zz,tz,pre}=H,ZK=2.4,TL=.07;
+export function modelColna(G,H){const{mreza,cev,kv,sk,vrt,konec}=G;G.lj.push({x:-.46,y:.44,z:1.66,tla:.09,rumpelj:1});const{bok,rob,zz,tz,pre}=H,ZK=2.4,TL=.07;
  // trup zunaj in znotraj
  for(const s of[-1,1]){mreza((u,v)=>{const t=Math.pow(v,1.2),q=pre(t,u);return[s*q[0],q[1],zz(t)]},16,36,18);
   mreza((u,v)=>{const t=mx(.05,.992,v),q=pre(t,mx(.30,1,u));return[s*Math.max(.004,q[0]-.045),Math.max(TL-.02,q[1]+.01),zz(t)]},10,28,20)}

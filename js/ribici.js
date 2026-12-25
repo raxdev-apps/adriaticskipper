@@ -4,17 +4,8 @@ const PI=Math.PI,mx=(a,b,t)=>a+(b-a)*t,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 export const RAME=[.315,.985,2.04],ROCAJ=[0,.80,2.10];// rama krmarja in konec rumplja
 export const krog=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n*2*PI));
 export function krogla({mreza},x,y,z,r,m,d=0,q=1){mreza((u,v)=>{const a=u*2*PI,b=v*PI;return[x+r*Math.sin(b)*Math.cos(a),y+r*q*Math.cos(b),z+r*Math.sin(b)*Math.sin(a)]},12,8,m,d)}
-// sedec clovek s kolkom v (x,y,z), obrnjen naprej (-z)
-export function clovek(G,x,y,z,o1={}){const{P,N,mreza,cev,sk}=G,o=P.length,d=17;
- for(const s of[-1,1]){cev([[s*.10,.03,0],[s*.12,.045,.22],[s*.12,.03,.42]],v=>mx(.082,.062,v),32,d,9);cev([[s*.12,.03,.42],[s*.12,-.16,.45],[s*.12,-.35,.44]],v=>mx(.062,.050,v),30,d,9);sk(Math.min(s*.07,s*.17),Math.max(s*.07,s*.17),-.41,-.33,.36,.62,30,d,.03)}
- mreza((u,v)=>{const a=u*2*PI,w=mx(.150,.200,Math.sin(Math.min(1,v*1.15)*PI*.5))*(v>.82?Math.sqrt(Math.max(0,1-((v-.82)/.18)**2))*.72+.28:1),e=v>.9?mx(1,.55,(v-.9)/.1):1;return[w*Math.cos(a),v*.56,.118*e*Math.sin(a)]},20,14,o1.m||41,d);
- cev([[0,.53,.005],[0,.64,.02]],.050,34,d,10);mreza((u,v)=>{const a=u*2*PI,b=v*PI;return[.082*Math.sin(b)*Math.cos(a),.735-.115*Math.cos(b),.03+.098*Math.sin(b)*Math.sin(a)]},14,12,34,d);sk(-.014,.014,.70,.745,.115,.148,34,d,.01);
- // volnena kapa
- mreza((u,v)=>{const a=u*2*PI,b=v*PI*.5,r=.094*Math.pow(Math.cos(b),.55);return[r*Math.cos(a),.775+.105*Math.sin(b),.022+r*1.13*Math.sin(a)]},18,7,o1.kapa||30,d);
- // desna roka v lokalnem sistemu (na kolenu)
- if(o1.volan)for(const q of[-1,1]){cev([[q*.185,.46,0],[q*.25,.24,.17],[q*.19,.28,.30]],v=>mx(.056,.042,v),o1.m||41,d,9);cev([[q*.19,.28,.30],[q*.13,.30,.46]],.034,34,d,8);krogla(G,q*.13,.30,.47,.044,34,d)}
- else{cev([[-.185,.46,.0],[-.25,.24,.06],[-.13,.13,.33]],v=>mx(.054,.036,v),o1.m||41,d,9);krogla(G,-.13,.13,.36,.042,34,d);}
- for(let i=o;i<P.length;i+=3){P[i]=x-P[i];P[i+1]+=y;P[i+2]=z-P[i+2];N[i]=-N[i];N[i+2]=-N[i+2]}}
+// clovek s kolkom v (x,y,z): model ga ne vsebuje vec, samo pove, kje je; narise ga ljudje.js
+export function clovek(G,x,y,z,o={}){G.lj.push({x,y,z,tla:0,...o})}
 export function trup(G,H,{ZK,TL,zun,not,rb,t0=.05,u0=.28,deb=.045,mr=19}){const{mreza,cev,kv,sk}=G,{bok,rob,zz,pre}=H;
  for(const s of[-1,1]){mreza((u,v)=>{const t=Math.pow(v,1.2),q=pre(t,u);return[s*q[0],q[1],zz(t)]},18,40,zun);
   mreza((u,v)=>{const t=mx(t0,.993,v),q=pre(t,mx(u0,1,u));return[s*Math.max(.004,q[0]-deb),Math.max(TL-.02,q[1]+.006),zz(t)]},10,28,not);
@@ -54,7 +45,7 @@ export function modelPasara(G,H){const{mreza,cev,kv,sk,vrt,konec}=G,{bok,rob,zz,
  for(const z of[-1.0,1.2])bokobran(G,bok(tz(z))+.075,.10,z,rob(tz(z)));
  // krmilo z rumpljem
  const M=10;mreza((u,v)=>{const y=mx(-.52,.72,v),w=y<.1?.34:mx(.34,.16,om((y-.1)/.4));return[(u<.5?1:-1)*.018,y,3.15+w*Math.abs(u*2-1)]},4,8,19,M);cev([[0,.76,3.22],[0,.80,2.8],[ROCAJ[0],ROCAJ[1],ROCAJ[2]-.06]],v=>mx(.030,.020,v),19,M,7);for(const y of[.05,.45])cev([[0,y,3.10],[0,y,3.17]],.028,4,0,6);
- clovek(G,.50,.525,2.04);
+ clovek(G,.50,.60,2.04,{tla:TL+.03,rumpelj:1});
  mreza((u,v)=>{const a=u*2*PI,r=mx(.056,.046,v);return[r*Math.cos(a),mx(-.02,.55,v),r*Math.sin(a)]},9,9,41,16);mreza((u,v)=>{const a=u*2*PI,t=mx(.53,1.03,v),r=v>.82?.040*Math.sqrt(Math.max(0,1-((v-.91)/.095)**2)):mx(.038,.028,v/.82);return[r*Math.cos(a),t,r*Math.sin(a)]},9,12,34,16);
  return konec()}
 
@@ -96,6 +87,8 @@ export function modelRibic(G,H){const{mreza,cev,kv,sk,vrt,konec}=G,{bok,rob,zz,t
  {for(let k=0;k<8;k++){const a0=k/8*2*PI,L=[];for(let i=0;i<=4;i++){const a=a0+i/4*PI/4;L.push([-.63+.21*Math.cos(a),1.30+.21*Math.sin(a),ZD+.06])}cev(L,.045,k%2?1:42,0,7)}}
  for(const z of[-1.2,.6,2.4])for(const s of[-1,1])bokobran(G,s*(bok(tz(z))+.085),.18,z,rob(tz(z)));
  vrv(G,-.45,rob(tz(-2.3))+.03,-2.35,.14);
+ // krmar stoji za krmilom, gostje na izletu so vidni samo, kadar so res na krovu
+ clovek(G,.34,0,.22,{stoji:1,tla:TL,volan:[.34,1.20,-.30,.20,.25]});clovek(G,-.59,.95,3.02,{tla:TL,gost:0});clovek(G,.60,.93,2.66,{tla:TL,gost:1});for(const s of[-1,1])clovek(G,s*.40,rob(tz(-1.45))+.44,-1.45,{tla:rob(tz(-2.0))+.02,gost:s<0?2:3});
  // kopalni klin in krmilo pod vodo
  sk(-.75,.75,.10,.15,3.70,4.06,19,0,.02);for(const s of[-1,1])cev([[s*.6,.12,4.0],[s*.6,-.02,3.71]],.014,4,0,5);const M=10;mreza((u,v)=>[(u<.5?1:-1)*.02,mx(-.62,-.08,v),3.35+.30*Math.abs(u*2-1)],4,2,3,M);
  return konec()}

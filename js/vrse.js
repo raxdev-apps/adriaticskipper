@@ -1,6 +1,6 @@
 // Vrse, Korak 11.5: mesta za jastoga, skampe in hobotnico po pravih globinah, dnu in izpostavljenosti; vrsa mora biti v morju cez noc.
 // Lovostaj jastoga 1. 9. do 5. 5., samica z jajci gre vedno nazaj (hrvaski pravilnik). Pogostost je izhodisce za igro.
-export const VRSA=45,NAJV={veslo:2,veslom:3,pasara:8,ribic:20};
+export const VRSA=45,NAJV={veslo:2,veslom:3,pasara:8,ribic:20,barka:30};
 const IME={jastog:'Jastogov greben',skamp:'Škampovo dno',hobotnica:'Hobotnične luknje'},C=900;
 const has=(a,b,c)=>{let n=(a*374761393+b*668265263+c*1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
 export const datum=d=>new Date(Date.UTC(2026,5,9+d)),lovostaj=d=>{const q=datum(d),n=(q.getUTCMonth()+1)*100+q.getUTCDate();return n>=901||n<=505};

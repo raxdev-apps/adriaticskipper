@@ -14,7 +14,7 @@ const bok=t=>.035+2.03*(1-Math.pow(1-Math.min(t/.62,1),2.2))*mx(1,.93,gl(.62,1,t
 const pre=(t,u)=>{const b=bok(t),w=b*mx(.72,.965,gl(0,.55,t)),d=ug(t),f=rob(t);if(u<.5){const a=u*PI,p=mx(1.25,.78,gl(0,.5,t));return[w*Math.pow(Math.sin(a),p),-d+(d+.14)*(1-Math.cos(a))]}const q=(u-.5)*2;return[mx(w,b,Math.sin(q*PI/2)),mx(.14,f,q)]};
 const PS=26,PC=8;// pas vode ob trupu: postaje, stolpci
 const MZ=-.9,KX=1.32,KZ=1.23,TLA=.40;
-export function gradnik(){const P=[],N=[],S=[],I=[];
+export function gradnik(){const lj=[],P=[],N=[],S=[],I=[];
  const mreza=(f,nu,nv,m,d=0)=>{const o=P.length/3,e=1e-3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,p=f(u,v),a=f(Math.min(1,u+e),v),b=f(Math.max(0,u-e),v),c=f(u,Math.min(1,v+e)),g=f(u,Math.max(0,v-e));const X=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],Y=[c[0]-g[0],c[1]-g[1],c[2]-g[2]];let n=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]];const l=Math.hypot(...n)||1;P.push(...p);N.push(...(l>1e-12?n.map(q=>q/l):[0,1,0]));S.push(m,d,u,v)}
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=o+j*(nu+1)+i,b=a+nu+1;I.push(a,a+1,b,a+1,b+1,b)}};
  const cev=(T,r,m,d=0,n=6,pk)=>{const o=P.length/3;T.forEach((p,k)=>{const a=T[Math.max(0,k-1)],b=T[Math.min(T.length-1,k+1)];let t=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const l=Math.hypot(...t)||1;t=t.map(q=>q/l);const g=Math.abs(t[1])<.9?[0,1,0]:[1,0,0];let s=[g[1]*t[2]-g[2]*t[1],g[2]*t[0]-g[0]*t[2],g[0]*t[1]-g[1]*t[0]];const q=Math.hypot(...s);s=s.map(v=>v/q);const w=[t[1]*s[2]-t[2]*s[1],t[2]*s[0]-t[0]*s[2],t[0]*s[1]-t[1]*s[0]],R=typeof r==='function'?r(k/(T.length-1)):r;
@@ -24,9 +24,9 @@ export function gradnik(){const P=[],N=[],S=[],I=[];
  // skatla z zaobljenim zgornjim robom
  const sk=(x0,x1,y0,y1,z0,z1,m,d=0,r=.03,mt=m)=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,hx=(x1-x0)/2,hz=(z1-z0)/2;for(const[a,b,c,e]of[[1,1,-1,1],[-1,1,-1,-1],[-1,-1,1,-1],[1,-1,1,1]]){kv([cx+a*hx,y0,cz+b*hz],[cx+c*hx,y0,cz+e*hz],[cx+c*hx,y1-r,cz+e*hz],[cx+a*hx,y1-r,cz+b*hz],m,d);kv([cx+a*hx,y1-r,cz+b*hz],[cx+c*hx,y1-r,cz+e*hz],[cx+c*(hx-r),y1,cz+e*(hz-r)],[cx+a*(hx-r),y1,cz+b*(hz-r)],m,d)}kv([x0+r,y1,z0+r],[x1-r,y1,z0+r],[x1-r,y1,z1-r],[x0+r,y1,z1-r],mt,d)};
  const vrt=(L,x,y,z,m,n=14)=>mreza((u,v)=>{const q=v*(L.length-1),i=Math.min(L.length-2,q|0),f=q-i,r=mx(L[i][0],L[i+1][0],f);return[x+r*Math.cos(u*2*PI),y+mx(L[i][1],L[i+1][1],f),z+r*Math.sin(u*2*PI)]},n,(L.length-1)*2,m);
- const konec=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(N.map(v=>Math.round((v||0)*127))),3,true));g.setAttribute('sn',new THREE.BufferAttribute(new Float32Array(S),4));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);return g};
- return{P,N,mreza,cev,kv,sk,vrt,konec}}
-function model(){const{P,mreza,cev,kv,sk,vrt,konec}=gradnik();
+ const konec=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(N.map(v=>Math.round((v||0)*127))),3,true));g.setAttribute('sn',new THREE.BufferAttribute(new Float32Array(S),4));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);g.userData.lj=lj;return g};
+ return{lj,P,N,mreza,cev,kv,sk,vrt,konec}}
+function model(){const G0=gradnik(),{P,mreza,cev,kv,sk,vrt,konec}=G0;
  // trup
  for(const s of[-1,1])mreza((u,v)=>{const t=Math.pow(v,1.25),q=pre(t,u);return[s*q[0],q[1],zz(t)]},22,56,0);
  {const n=22;for(let i=0;i<n;i++){const a=pre(1,i/n),b=pre(1,(i+1)/n);if(b[1]<=TLA)kv([-a[0],a[1],6.5],[a[0],a[1],6.5],[b[0],b[1],6.5],[-b[0],b[1],6.5],0);else for(const s of[-1,1])kv([s*KX,Math.max(TLA-.03,a[1]),6.5],[s*a[0],a[1],6.5],[s*b[0],b[1],6.5],[s*KX,b[1],6.5],0)}}
@@ -44,6 +44,7 @@ function model(){const{P,mreza,cev,kv,sk,vrt,konec}=gradnik();
   // krmili
   const x=s*.98;sk(x-.10,x+.10,TLA,1.20,4.46,4.62,3,0,.05);sk(x-.13,x+.13,1.18,1.40,4.40,4.50,16,0,.03);const K=[];for(let i=0;i<=30;i++){const a=i/30*2*PI;K.push([x+.47*Math.cos(a),1.22+.47*Math.sin(a),4.78])}cev(K,.017,9,4,7);for(let i=0;i<5;i++){const a=i/5*2*PI;cev([[x,1.22,4.76],[x+.47*Math.cos(a),1.22+.47*Math.sin(a),4.78]],.010,4,4,5)}cev([[x,1.22,4.6],[x,1.22,4.80]],.035,4,4,8)}
  mreza((u,v)=>[mx(-KX,KX,u),TLA,mx(KZ,6.5,v)],2,8,2);sk(-.24,.24,TLA,.98,1.95,3.15,1,0,.02,2);
+ G0.lj.push({x:.98,y:0,z:5.34,stoji:1,tla:TLA,volan:[.98,1.22,4.78,.47,0]});
  // jambor, razpore, pripone
  const jz=y=>MZ+.30*(y-1.8)/19;cev([1.6,6,11,16,21.2].map(y=>[0,y,jz(y)]),v=>mx(.115,.062,v*v),3,0,12);
  const RZ=[[8.2,.98],[14.3,.70]];for(const s of[-1,1]){const V=[[s*1.80,1.22,-.55]];for(const[y,l]of RZ){const e=[s*l,y+.10,jz(y)+.34];V.push(e);cev([[0,y,jz(y)],e],v=>mx(.045,.022,v),3)}V.push([s*.05,20.4,jz(20.4)]);cev(V,.0065,6,0,4);cev([[s*1.72,1.22,-.5],[s*.04,8.1,jz(8.1)]],.0055,6,0,4);cev([V[1],[s*.04,14.2,jz(14.2)]],.0055,6,0,4)}
@@ -85,7 +86,7 @@ void lega(vec3 p,vec3 n,vec4 s,out vec3 P,out vec3 Q){float d=s.y;P=p;Q=n;
  if(d>17.5){vec3 o=vec3(sign(p.x)*.46,0.,vsT.z),r=p-o;float c=cos(gK),q=sin(gK);P=o+vec3(r.x*c+r.z*q,r.y,r.z*c-r.x*q);Q=vec3(n.x*c+n.z*q,n.y,n.z*c-n.x*q);return;}
  if(d>10.5){float o=d<11.5||(d>13.5&&d<14.5)?-1.:1.;vec2 k=o<0.?vsK.xy:vsK.zw;vec3 pn=vec3(o*PINX,PINY,PINZ);
   if(d<12.5){P=pn+vrti(p,k.x,k.y,o);Q=vrti(n,k.x,k.y,o);return;}
-  if(vsT.y<.5){P=vec3(0.,.1,0.);return;}
+  if(d<17.5){P=vec3(0.,.1,0.);return;}
   if(d>16.5)return;if(d<13.5){P=trupV(p);Q=trupV(n)-trupV(vec3(0));return;}
   vec3 S,H;if(d>15.5){float c=cos(gK),q=sin(gK);S=RAME;H=vec3(ROCAJ.x*c+(ROCAJ.z-vsT.z)*q,ROCAJ.y,(ROCAJ.z-vsT.z)*c-ROCAJ.x*q+vsT.z);}else{S=trupV(vec3(o*.185,.865,-.33));H=pn+vrti(vec3(-.53,.0,0.),k.x,k.y,o);}vec3 e=H-S;float l=length(e),b=sqrt(max(.082-l*l*.25,0.));vec3 M=(S+H)*.5+normalize(vec3(o*.55,-.8,-.25))*b,w1=normalize(M-S),w2=normalize(H-M),w=normalize(mix(w1,w2,smoothstep(.35,.65,p.y))),u=normalize(cross(w,vec3(0.,.3,1.))),v=cross(w,u);
   float t=p.y,m=smoothstep(.38,.62,t);P=mix(S+(M-S)*t*2.,M+(H-M)*(t*2.-1.),t<.5?0.:1.)+u*p.x+v*p.z;Q=u*n.x+v*n.z+w*n.y*.3;return;}
@@ -243,7 +244,7 @@ PLOVILA.veslom={...PLOVILA.veslo,ime:'Leseni čoln z motorjem',vesla:false,tov:1
 PLOVILA.pasara={...PLOVILA.coln,ime:'Pasara',dnoN:.12,odp:.30,rocno:0,H:HP,RZ:rezine(HP,2.85,[-1,-.6,-.2,.2,.6,1]),osM:3.16,rez:.03,kotK:.22,m:1400,mb:2000,pot:3300,vp:10,potN:1500,vn:4,upor:u=>70*u*u+1.05*Math.pow(Math.abs(u),6),lin:30,valU:300,valH:95,bk:[650,280,160],pov:1.9,krm:7,virK:4.2,mE:1.65,iE:2.4*1.7,gr:.29,dus:7200,Bx:.80,Bz:1.55,prsi:5,
  GZ:a=>a<1.42?.42*Math.sin(a*PI/1.42):-.33*Math.sin((a-1.42)/(PI-1.42)*PI),lom:[.24,.46,2.3,4.4],lomA:.50,iF:.78,dF:1.8,hF:.4,trim:0,nagib:0,ug:.72,ug2:.46,kl:.9,nad:.74,zal:14,pre:[.95,1.4,210],potop:2100,crp:3.2,hsS:2.8,skU:.8,
  sid:2.8,fs:.28,iz:4600,od:4.1,HR:[[2.4,.48],[.8,.98],[-.9,1.05],[-2.5,.95]],trz:.09,vr:[[.86,.72,2.95],[.05,.98,-2.7],[0,.98,-3.1]],ob:[7.8,1.8,16],e:.477,eb:.53,lad:1.04,ladM:[.527,.477],pasZ:.60,sen:[4.6,.9],kam:14,vis:.52,oci:[-.12,1.72,1.55],vir:[.477,.24,.24],modov:60,plitvo:1.6,gor:45,poraba:4.2};
-PLOVILA.ribic={...PLOVILA.coln,ime:'Ribiški čoln s kabino',dnoN:.34,odp:.07,rocno:0,gM:2.5,gK:4,H:HR,RZ:rezine(HR,3.4,[-1,-.6,-.2,.2,.6,1]),osM:3.4,rez:.018,m:2700,mb:3700,pot:7200,vp:13,potN:3000,vn:4.5,upor:u=>112*u*u/(1+u*u*.038)+.006*Math.pow(Math.abs(u),6),lin:52,valU:560,valH:180,bk:[1250,540,310],pov:4.4,krm:8.5,virK:4,mE:1.65,iE:3.3*1.7,gr:.36,dus:14000,Bx:.98,Bz:1.85,prsi:2.5,
+PLOVILA.ribic={...PLOVILA.coln,ime:'Ribiški čoln s kabino',tov:1,dnoN:.34,odp:.07,rocno:0,gM:2.5,gK:4,H:HR,RZ:rezine(HR,3.4,[-1,-.6,-.2,.2,.6,1]),osM:3.4,rez:.018,m:2700,mb:3700,pot:7200,vp:13,potN:3000,vn:4.5,upor:u=>112*u*u/(1+u*u*.038)+.006*Math.pow(Math.abs(u),6),lin:52,valU:560,valH:180,bk:[1250,540,310],pov:4.4,krm:8.5,virK:4,mE:1.65,iE:3.3*1.7,gr:.36,dus:14000,Bx:.98,Bz:1.85,prsi:2.5,
  GZ:a=>a<1.50?.50*Math.sin(a*PI/1.50):-.34*Math.sin((a-1.50)/(PI-1.50)*PI),lom:[.25,.48,2.9,5.4],lomA:.52,iF:1.12,dF:1.7,hF:.6,trim:.45,nagib:.20,ug:.88,ug2:.56,kl:1.1,nad:1.02,zal:18,pre:[1.05,1.5,230],potop:3900,crp:6,hsS:3.3,skU:.9,
  sid:3.4,fs:.45,iz:9800,od:4.75,HR:[[2.9,.6],[1,1.2],[-1.1,1.28],[-3.0,1.15]],trz:.07,vr:[[1.0,.90,3.5],[.12,1.25,-3.1],[0,1.28,-3.8]],ob:[9.2,2,18],e:.569,eb:.63,lad:1.25,ladM:[.63,.569],pasZ:.72,sen:[5.7,1.3],kam:16.5,vis:.62,oci:[.34,1.90,.06],vir:[.569,.30,.30],modov:50,plitvo:1.9,gor:120,poraba:17};
 // velika ribica: vel = prava ladja (teza, moc, brazda in pljuski v merilu ladje)
@@ -293,7 +294,7 @@ export class Jadrnica{
  postavi(x,z,h){const t=this.karta,v=this.svet;if(h===undefined){// smer: prosta voda in dober kot na veter
    const w=Math.atan2(-v.smV[0],v.smV[1]);let n=-1;for(let i=0;i<48;i++){const a=i/48*2*PI,k=Math.abs(kotR(a-w))*180/PI;let d=20;for(;d<5000;d*=1.12)if(t.h(x+Math.sin(a)*d,z-Math.cos(a)*d)>-4)break;if(!this.T.jadra){const q=Math.min(d,5000)*(1-.35*Math.cos(kotR(a-w))**2);if(q>n){n=q;h=a}continue}const q=Math.min(d,5000)/5000*(k<48?.15:k<140?1:.75);if(q>n){n=q;h=a}}}
   Object.assign(this.s,{x,z,h,u:2,v:0,r:0,fi:0,wf:0,th:0,wt:0,kr:0,plin:0,y:0,vy:0,tla:0,hc:undefined,kv:this.svet.vozli*1.15,bum:.3,gen:.3,luf:0,awa:.8,aws:5,jad:this.svet.vozli>30?.52:1,jz:this.svet.vozli>30?.36:1,gor:this.T.gor||0,moc:100,fz:0,eL:0,eD:0,nap:0});if(!this.T.jadra)Object.assign(this.s,{jad:0,jz:0,u:1});this.acc=0;this.uk.skota=.3;this.uk.kr=0;this.uk.plin=0;this.brazda.zacni(x,z);this.svet.fft.pocisti();Object.assign(this.s,{trdT:3,ax:0,trdo:0,cez:0,rocno:1,trup:100,jadZ:100,vdor:0,tone:0,obrat:0,udT:0,lom:0});this.akt=true;this.uk.prop=0;if(this.pris){this.pris.sid.st=0;this.pris.vez=this.pris.cilj=null}this.mokro.fill(-9);this.yS.fill(-9);this.sl.fill(0);this.tres=this.srf=0;this.vk=0;this.vz=-7;this.ud=0;this.vb=0;this.cur.visible=this.pas.visible=this.m.visible=this.pm.visible=this.svet.maska.visible=true;this.del.length=0}
- skrij(){this.akt=false;if(this.pris)this.pris.m.visible=false;this.not.visible=this.cur.visible=this.pas.visible=this.m.visible=this.pm.visible=this.svet.maska.visible=false;this.svet.U.lad.value.w=0;this.brazda.ustavi()}
+ skrij(){this.akt=false;this.lj?.skrij();if(this.pris)this.pris.m.visible=false;this.not.visible=this.cur.visible=this.pas.visible=this.m.visible=this.pm.visible=this.svet.maska.visible=false;this.svet.U.lad.value.w=0;this.brazda.ustavi()}
  fizika(dt,t){const T=this.T,s=this.s,k=this.uk,sv=this.svet,sh=Math.sin(s.h),ch=Math.cos(s.h);if(s.jadZ<=0||s.tone||!T.jadra)k.jadra=false;if(T.gor)s.gor=Math.max(0,s.gor-dt*this.posp*T.poraba/3600*(Math.abs(s.plin)>.04?.08+.92*Math.pow(Math.abs(s.plin),1.5):0));const mo=(T.gor&&s.gor<=0?T.rez||.07:1)*(T.vesla?1:(s.vdor>T.potop*.72?.30:1)*(1-.45*gl(50,5,s.trup)));if(s.tone){k.plin=0}const vv=sv.vt?sv.vt.v(s.x,s.z,t):{x:0,z:0,sunek:0,v:0};s.kr+=om(k.kr-s.kr,-dt*1.8,dt*1.8);s.plin+=om(k.plin-s.plin,-dt*.9,dt*.9);{const kv=s.kv=Math.max(vv.v||0,(s.kv||0)-dt*.35),a=!k.jadra?0:kv>50?.36:kv>38?.52:kv>29?.66:kv>22?.84:1,b=kv>50?.20:kv>38?.36:kv>29?.52:kv>22?.80:1;s.jad+=om((k.jadra?a:0)-s.jad,-dt*.22,dt*.22);s.jz+=om((k.jadra?b:0)-s.jz,-dt*.34,dt*.34)}
   // navidezni veter = pravi veter minus hitrost ladje
   const wx=vv.x*1.12,wz=vv.z*1.12,ax=wx*sh-wz*ch-s.u,ay=wx*ch+wz*sh-s.v;s.sunek=vv.sunek;s.aws=Math.hypot(ax,ay);s.awa=Math.atan2(-ay,-ax);const A=Math.abs(s.awa)*180/PI,L=s.awa>0?-1:1;
@@ -326,10 +327,10 @@ export class Jadrnica{
     const al=kotR(s.h-Math.atan2(sv.smV[0],-sv.smV[1])),dol=P<1.5&&!s.tone&&sv.hs>2.2&&s.u>1&&Math.cos(al)>.1?om((-nk-.10)*7):0;this.srf=(this.srf||0)+(dol-(this.srf||0))*Math.min(1,dt*(dol>(this.srf||0)?2.5:1));
     if(this.srf>.02){const q=this.srf;s.u+=q*Math.max(0,-Math.sin(nk))*9.81*.34*dt;s.r+=(Math.sin(al)<0?-1:1)*Math.min(1,.12+Math.abs(Math.sin(al))*1.8)*om(s.u/5)*q*(T.vel?.16:T.jadra?.42:.85)*dt}}
    const M=fy*Math.max(0,Math.cos(s.fi))*T.hF+T.nagib*T.m*s.u*s.r,ra=kotR(s.fi-cf),aa=Math.abs(ra),GZ=T.GZ(aa)*Math.sign(ra)*(1-.62*om(s.vdor/T.potop)),lo=P>1.5?0:gl(T.lom[0],T.lom[1],Math.abs(cf))*gl(T.lom[2],T.lom[3],sv.hs),R=T.m*9.81*(GZ-Math.sign(cf)*lo*T.lomA);s.wf+=((M-R)/(T.m*T.iF)-s.wf*T.dF*(1+(gli?.10*s.u:0)))*dt;s.fi=kotR(s.fi+s.wf*dt);s.lom=Math.max(s.lom*Math.exp(-dt*1.5),lo)}
-  this.skoda(dt);
+  this.skoda(dt);if(this.pris?.sid.st)this.odPluj=9;else if(this.odPluj>0)this.odPluj-=dt;
   // sidro, premcni propeler, veter na nadgradnji pri majhni hitrosti
   {const poc=1-om(Math.abs(s.u)/3.2);if(k.prop&&!T.izven){s.r+=k.prop*.13*poc*dt*1.5;s.v+=k.prop*.16*poc*dt}s.r+=ay*Math.abs(ay)*(this.pris?.sid.st?.00005:T.izven?.00020:.00042)*poc*dt;const pr=this.pris;if(pr){if(pr.sid.st){s.hc=s.h;const F=pr.sila(s,dt);if(F){s.u+=F[0]*T.fs/T.m*dt;s.v+=F[1]*T.fs/T.mb*dt;s.r+=F[2]*T.fs/T.iz*dt}}
-   const ud=pr.trkni(s,dt);if(ud>.12&&(pr.trk-=dt)<=0){pr.trk=.8;pr.zad=ud;pr.udarcev=(pr.udarcev||0)+1;s.trup-=Math.max(0,ud-.35)*16}else pr.trk-=dt;pr.korak(s,dt,t)}}
+   const ud=pr.trkni(s,dt);if(ud>.12&&(pr.trk-=dt)<=0){pr.trk=.8;pr.zad=ud;pr.udarcev=(pr.udarcev||0)+1;if(!pr.sid.st&&(this.odPluj||0)<=0)s.trup-=Math.max(0,ud-.35)*16}else pr.trk-=dt;pr.korak(s,dt,t)}}
   // premik; plitvina ustavi kobilico (ugrez 2,4 m)
   const dp=dt*this.posp,nx=s.x+(sh*s.u+ch*s.v)*dp,nz=s.z+(-ch*s.u+sh*s.v)*dp,h0=this.karta.h(s.x,s.z),F=Math.sign(s.u)*T.kl,h1=this.karta.h(nx+sh*F,nz-ch*F);if(h1>-T.ug&&h1>=h0-.02){if(s.tla<.05)s.trup-=gl(.4,4.5,Math.abs(s.u))*30;s.u*=.90;s.v*=.9;s.tla=2;if(h1>-T.ug2){s.u=-s.u*.2;s.v=0;return}s.x+=(nx-s.x)*.3;s.z+=(nz-s.z)*.3}else{s.x=nx;s.z=nz}s.tla=Math.max(0,s.tla-dt)}
  // vesli: vsako vlece zase; e<0 pomeni nazaj. Sunek pride med zaveslajem, moc pa se trosi z naporom
@@ -392,7 +393,7 @@ export class Jadrnica{
    U.pasU.value.set(gl(1.2,5.2,V)*.40*(V>4.6?1+(V-4.6)*.12:1)+this.ud*.22,this.ud,PT.pasZ,om(V*.15+Math.max(0,this.svet.hs-.4)*.35,0,1));U.vod.value.set(this.vk,this.vz,this.vb,s.fi>0?1:-1)}
   // stran imena na jadru: s katere strani gleda kamera
   {const q=new THREE.Vector3(Math.cos(s.bum),0,-Math.sin(s.bum)).transformDirection(M);U.zrc.value.z=q.dot(new THREE.Vector3(-X,-Y,-Z))<0?1:-1}
-  const st=r.getRenderTarget(),L=U.sonce.value,c=new THREE.Vector3(X,Y+PT.sen[1],Z).applyMatrix4(new THREE.Matrix4());{const o=new THREE.Matrix4().lookAt(L,new THREE.Vector3(),Math.abs(L.y)>.95?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)),i=o.clone().transpose(),P=PT.sen[0],F=30;const T=new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z),S=new THREE.Matrix4().makeScale(1/P,1/P,-1/F);U.sM.value.copy(S.multiply(i).multiply(T))}
+  this.lj?.osvezi(X,Y,Z);const st=r.getRenderTarget(),L=U.sonce.value,c=new THREE.Vector3(X,Y+PT.sen[1],Z).applyMatrix4(new THREE.Matrix4());{const o=new THREE.Matrix4().lookAt(L,new THREE.Vector3(),Math.abs(L.y)>.95?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)),i=o.clone().transpose(),P=PT.sen[0],F=30;const T=new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z),S=new THREE.Matrix4().makeScale(1/P,1/P,-1/F);U.sM.value.copy(S.multiply(i).multiply(T))}
   r.setRenderTarget(this.sen);r.clear();r.render(this.sS,this.kS);
   const d=Math.hypot(X,Y,Z);if(d<160){U.zrc.value.x=1;U.zrc.value.y=s.y-ky;r.setRenderTarget(this.zr);r.setClearColor(0,0);r.clear();r.render(this.zS,kam);U.zrc.value.x=0;U.lad.value.w=2}
   r.setRenderTarget(st);r.getDrawingBufferSize(U.zrR.value);U.zrR.value.set(1/U.zrR.value.x,1/U.zrR.value.y);
