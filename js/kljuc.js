@@ -15,5 +15,5 @@ export function pin(f){
  const vnos=async c=>{if(performance.now()<caka||v.length>3&&c!=='<')return;if(c==='<')v=v.slice(0,-1);else v+=c;risi();if(v.length<4)return;const p=v;caka=1e12;let ok=false;try{ok=await zgosti(p)===Z}catch{pise('Na tej povezavi PIN ne deluje.')}v='';if(ok){nap=0;caka=0;nastavi(true);risi();f(true);return}nap++;caka=performance.now()+(nap%5?450:30000);E.classList.remove('napak');E.offsetWidth;E.classList.add('napak');pise(nap%5?'Napačen PIN. Poskusi znova.':'Preveč poskusov. Počakaj pol minute.');setTimeout(risi,300)};
  for(const c of['1','2','3','4','5','6','7','8','9','','0','<']){const b=document.createElement(c?'button':'span');if(c){b.textContent=c==='<'?'⌫':c;b.setAttribute('aria-label',c==='<'?'Briši':c);b.onclick=()=>vnos(c)}K.append(b)}
  addEventListener('keydown',e=>{if(E.hidden)return;if(/^[0-9]$/.test(e.key))vnos(e.key);else if(e.key==='Backspace')vnos('<')});
- $('pinZ').onclick=()=>{nastavi(false);f(false)};
+ $('pinZ').onclick=()=>{nastavi(false);$('pinD')?.replaceChildren();f(false)};
  return()=>{v='';risi();E.classList.remove('napak');K.hidden=$('pinP').hidden=vse;$('pinZ').hidden=!vse;pise(vse?'Vsa plovila so odklenjena na tej napravi.':'Vpiši PIN za vsa plovila v prosti plovbi.')}}
