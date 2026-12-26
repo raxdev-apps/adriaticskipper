@@ -322,12 +322,16 @@ export function kariera(A){
  // --- vsake cetrt sekunde: puscica do cilja, pristanek, krhko blago
  // --- pomoc: en gumb vedno pove, kaj je naslednji korak, in to tudi naredi (dokler nimas prvega motorja)
  const VO=$('vodi'),najRibe=()=>{const b=s(),R0=rl.okoli(b.x,b.z,4200).filter(q=>rl.izr(q)<rl.kap(q)).map(q=>[Math.hypot(q.x-b.x,q.z-b.z),q]).sort((a,b)=>a[0]-b[0]);let n=null,m=1e9;for(const[d,q]of R0.slice(0,5)){if(d<90||ovira(q.x,q.z,q.x,q.z,25))continue;const p=potMimoPomolov(h,ovira,b.x,b.z,q.x,q.z);if(p&&p.L<m){m=p.L;n=q}}return n||R0[0]?.[1]||null};
- let voF=null,voK='';const vodi=v=>{const mn=mi.nasvet();if(!ucenec()&&!mn||mi.rocno()||mi.isce()||tu||rl.lovi||!G||G.hidden||s().tone||pol.P?.m==='lov'||!$('prizor').hidden){VO.hidden=true;$('bPot').style.display='';return}$('bPot').style.display='none';
+ let voF=null,voK='',mrP=null;const vodi=v=>{const mn=mi.nasvet();if(!ucenec()&&!mn||mi.rocno()||mi.isce()||tu||rl.lovi||!G||G.hidden||s().tone||pol.P?.m==='lov'||!$('prizor').hidden){VO.hidden=true;$('bPot').style.display='';return}$('bPot').style.display='none';
   const k=K.zg?.k||0,avt=A.avto(),t=rl.tukaj(),ribe=t&&t[1]<130&&rl.izr(t[0])<rl.kap(t[0]),d=R?.length?R.reduce((a,q,i)=>a+Math.hypot(q[0]-(i?R[i-1][0]:s().x),q[1]-(i?R[i-1][1]:s().z)),0):0,m=d>950?stev(d/1000)+' km':Math.round(d/10)*10+' m',go=K.t==='veslo'?'Odveslaj':'Pelji';let a,o,f,i='vesla';
-  if(vk){const l=vk,S=tn.sidr(l);a=(S?'Z gumenjakom: ':'Pristani: ')+LUKE[l].i;o=tn.N?'Še malo do pomola':S?'Tu je plitvo, jahta ostane na sidru':'Čoln se sam priveže ob pomol';i='privez';f=()=>{A.ustavi();s().u*=.2;s().v*=.2;pridi(l)}}
+  // misija caka na ribe: gumb pelje do rib in ne nazaj v kraj, iz katerega si pravkar izplul
+  const mr=mi.ribe();if(mr){if(mr.c&&kurz===mr.c&&!avt)nastaviKurz(null)}else if(mrP?.c&&mi.kor()?.t==='ribe'){A.ustavi();nastaviKurz(mrP.c);A.sporoci('Rib je dovolj. Odpelji jih: '+LUKE[mrP.c].i+'.')}mrP=mr;
+  if(mr&&!avt&&$('bPot').hidden){const q=mr.kg?'Za misijo še '+stev(Math.max(.1,mr.kg))+' kg':'Za misijo še rib: '+mr.n;o=q;i='riba';if(ribe){a='Lovi ribe';f=()=>{A.ustavi();s().u*=.1;s().v*=.1;rl.zacni()}}else{a=go+' do rib';f=()=>{const q=najRibe();if(!q)return A.sporoci('Tukaj ni rib. Odpluj malo dlje od obale.');nastaviKurz(q.k);A.pelji()}}}
+  else if(vk){const l=vk,S=tn.sidr(l);a=(S?'Z gumenjakom: ':'Pristani: ')+LUKE[l].i;o=tn.N?'Še malo do pomola':S?'Tu je plitvo, jahta ostane na sidru':'Čoln se sam priveže ob pomol';i='privez';f=()=>{A.ustavi();s().u*=.2;s().v*=.2;pridi(l)}}
   else if(!$('bPot').hidden){a='Potopi se';o='Poglej, kaj je na dnu';i='val';f=()=>$('bPot').click()}
   else if(avt){a='Ustavi';o=(kurz?ciljI(kurz)+', še ':'Še ')+m;i='sidro';f=()=>A.ustavi()}
   else if(ribe&&(k===0||k===1&&!K.ribe.length)){a='Lovi ribe';o='Spusti trnek v vodo';i='riba';f=()=>{A.ustavi();s().u*=.1;s().v*=.1;rl.zacni()}}
+  else if(kurz&&kurz===odsel&&LUKE[kurz]){a='Pristani: '+LUKE[kurz].i;o='Tik pred tabo je';i='privez';f=()=>{const l=kurz;odsel=null;A.ustavi();s().u*=.2;s().v*=.2;pridi(l)}}
   else if(kurz){a=go+' tja';o=ciljI(kurz)+', '+m;f=()=>A.pelji()}
   else if(k===0||k===1&&!K.ribe.length){a=go+' do rib';o='Poiščem ti najbližje dobro mesto';i='riba';f=()=>{const q=najRibe();if(!q)return A.sporoci('Tukaj ni rib. Odpluj malo dlje od obale.');nastaviKurz(q.k);A.pelji()}}
   else if(k<=2){a=go+' v Koper';o=k===1?'Prodaj ulov Neviji':'Nevija te čaka';f=()=>{nastaviKurz(DOMA);A.pelji()}}
