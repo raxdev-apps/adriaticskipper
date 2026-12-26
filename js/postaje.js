@@ -1,0 +1,40 @@
+// Drive-in postaje na mestnih rivah: seznam za ves Jadran, lega na rivi in videz.
+import {OBM,vObmocje} from './obmocje.js';
+import {RIVEV,vSvet} from './rive.js';
+const PI=Math.PI,Y=1.38;
+// od severa proti jugu: [obala, kraj, ime]
+export const POST=[['sever','trst','Trst'],['sever','koper','Koper'],['sever','izola','Izola'],['sever','piran','Piran'],['sever','portoroz','Portorož'],['sever','umag','Umag'],['sever','novigrad','Novigrad'],['sever','porec','Poreč'],['sever','rovinj','Rovinj'],['sever','pulj','Pulj'],['sever','rabac','Rabac'],['sever','cres','Cres'],
+ ['zadar','mlosinj','Mali Lošinj'],['zadar','silba','Silba'],['zadar','zadar','Zadar'],['zadar','sali','Sali'],['zadar','biograd','Biograd'],['zadar','murter','Murter'],['zadar','vodice','Vodice'],['zadar','sibenik','Šibenik'],
+ ['dalm','trogir','Trogir'],['dalm','split','Split'],['dalm','bmilna','Milna na Braču'],['dalm','makarska','Makarska'],['dalm','hvar','Hvar'],['dalm','komiza','Komiža'],['dalm','vis','Vis'],['dalm','velaluka','Vela Luka'],['dalm','korcula','Korčula'],['dalm','skrivena','Skrivena Luka'],['dalm','sobra','Sobra'],['dalm','dubrovnik','Dubrovnik'],['dalm','cavtat','Cavtat']]
+ .map(([o,k,i],n)=>({o,k,i,n}));
+const KOPER=[29262-3.6,28118,0,13,56],LEGA={koper:-25.5,rovinj:-1,izola:-1,umag:-1,zadar:29};
+const riva=q=>q.k==='koper'?KOPER:RIVEV[q.o]?.[q.k];
+// z postaje vzdolz rive
+export const lega=q=>{const g=LEGA[q.k]||1;return Math.abs(g)>1?g:g*(riva(q)[4]/2-7)};
+for(const q of POST)if(!riva(q)){console.warn('postaja brez rive',q.k)}
+// tocka na vodi pred postajo, d metrov od roba, v koordinatah nalozene obale; h = smer vzdolz rive
+export const predPostajo=(q,d=9)=>{const r=riva(q),z=lega(q),[x,Z]=vSvet(r,-d,z),[a,b]=q.o===OBM?[x,Z]:vObmocje(OBM,x,Z,q.o),A=r[2]*PI/180;return{x:a,z:b,h:Math.atan2(-Math.sin(A),-Math.cos(A)),nx:-Math.cos(A),nz:-Math.sin(A)}};
+const TU=new Map(POST.filter(q=>q.o===OBM&&riva(q)).map(q=>[q.k,q]));
+export const naKraju=k=>TU.get(k);
+// na tem delu rive ni prostora za mize, drevesa in druge znacilnosti
+export const zasedeno=q=>[[lega(q),6.2]];
+const BEL=[.86,.86,.84],TUR=[.03,.42,.46],ORA=[.92,.34,.08],KOV=[.10,.11,.12],MODR=[.05,.10,.24],RDEC=[.62,.05,.06];
+const NAP=[[0,0],[1,0],[1,.5],[0,.5]];
+// luci: material 5; napis: material 6, vrstica 1 = DRIVE-IN
+export function postaja(G,z,X=0,W=13){const{sk,val,crta,kv}=G,a=X+1.1,b=X+6.4,H=Y+4.1;
+ // nadstresek z zarecim robom
+ for(const v of[-4.4,4.4])for(const x of[a+.5,b-.5])val(x,z+v,.13,Y,H,0,BEL,8);
+ sk(a-.5,b,H,H+.55,z-5.4,z+5.4,0,BEL);sk(a-.56,a-.5,H+.02,H+.16,z-5.4,z+5.4,5,[.15,.95,.95]);sk(a-.56,a-.5,H+.42,H+.55,z-5.4,z+5.4,5,[1,.45,.12]);for(const s of[-1,1])sk(a-.5,b,H+.02,H+.16,z+s*5.43-.03,z+s*5.43+.03,5,[.15,.95,.95]);
+ for(const v of[-2.7,2.7])sk(a+1.6,b-1.2,H-.05,H-.01,z+v-.5,z+v+.5,5,[1,.96,.86]);
+ kv([a-.52,H+.62,z-3.6],[a-.52,H+.62,z+3.6],[a-.52,H+1.52,z+3.6],[a-.52,H+1.52,z-3.6],6,[1,1,1],0,NAP);sk(a-.50,a-.40,H+.55,H+1.58,z-3.7,z+3.7,0,MODR);
+ // dve crpalki s cevjo do roba
+ for(const v of[-2.4,2.4]){sk(a+.9,a+2,Y,Y+.16,z+v-.75,z+v+.75,3,[.74,.72,.66]);sk(a+1.15,a+1.75,Y+.16,Y+1.95,z+v-.42,z+v+.42,0,v<0?TUR:ORA);sk(a+1.10,a+1.15,Y+1.25,Y+1.72,z+v-.30,z+v+.30,5,[.62,.92,1]);sk(a+1.1,a+1.8,Y+1.95,Y+2.12,z+v-.46,z+v+.46,0,BEL);let p=[a+1.4,Y+1.3,z+v+.44];for(let i=1;i<=7;i++){const t=i/7,q=[a+1.4-t*2.1,Y+1.3-Math.sin(t*PI)*.75-t*.75,z+v+.44+Math.sin(t*PI)*.35];crta(p,q,.035,0,KOV);p=q}}
+ // trgovina in kuhinja: velika okna, crtasta tenda, delavnica zadaj
+ const x0=Math.max(X+W-5.1,b+.5),x1=X+W-.5;sk(x0,x1,Y,Y+3.3,z-5.2,z+5.2,7,[.90,.84,.72]);sk(x0-.15,x1+.1,Y+3.3,Y+3.55,z-5.4,z+5.4,0,TUR);
+ sk(x0-.05,x0,Y+.95,Y+2.35,z-4.6,z-.4,5,[1,.80,.48]);sk(x0-.3,x0,Y+.83,Y+.95,z-4.8,z-.2,1,[.46,.31,.17]);for(const v of[-4.6,-3.2,-1.8,-.4])sk(x0-.10,x0-.02,Y+.95,Y+2.35,z+v-.04,z+v+.04,0,KOV);
+ for(let i=0;i<9;i++){const u=z-4.9+i*.54,c=i%2?BEL:ORA;kv([x0-1.5,Y+2.45,u],[x0-1.5,Y+2.45,u+.54],[x0,Y+2.95,u+.54],[x0,Y+2.95,u],0,c,[.35,.35,0,0])}
+ sk(x0-.06,x0,Y,Y+2.7,z+1.1,z+4.5,0,[.045,.05,.06]);sk(x0-.12,x0-.04,Y+2.78,Y+2.92,z+1.6,z+4,5,[1,.75,.38]);for(let i=0;i<3;i++)val(x0-.6,z+4.9-i*.02,.33,Y+i*.24,Y+.22+i*.24,0,KOV,12,.30);sk(x0-1.5,x0-.75,Y,Y+.85,z+.35,z+1.0,0,RDEC);val(x0-.9,z+.0,.28,Y,Y+.88,0,[.05,.20,.42],10);
+ // kozarec s slamico na strehi: vidi se dalec
+ const cx=(x0+x1)/2,cy=Y+3.55;val(cx,z-2.6,.62,cy,cy+1.9,0,RDEC,14,.86);val(cx,z-2.6,.64,cy+.55,cy+1.1,5,[1,.92,.80],14,.75);val(cx,z-2.6,.92,cy+1.9,cy+2.06,0,BEL,14);crta([cx,cy+2,z-2.6],[cx+.25,cy+3.2,z-2.2],.07,5,[1,.5,.2]);
+ // steber ob vodi z zarecimi obroci in puscico
+ const tz=z+(5.6);val(X+.7,tz,.10,Y,Y+7.2,0,BEL,8);for(let i=0;i<4;i++)val(X+.7,tz,.42-.06*i,Y+4.4+i*.62,Y+4.56+i*.62,5,i%2?[1,.45,.12]:[.15,.95,.95],16);val(X+.7,tz,.36,Y+7.1,Y+7.75,5,[1,.85,.5],10,.12)}

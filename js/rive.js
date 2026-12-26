@@ -2,7 +2,7 @@
 // k: [x,z (sredina roba ob vodi), kot v notranjost, globina, dolzina, nov privez [x,z] ali 0, znacaj]
 import {OBM} from './obmocje.js';
 const BEL=[.80,.78,.72],ORA=[.85,.30,.09],RDEC=[.60,.06,.05],MOD=[.05,.20,.42],ZEL=[.07,.30,.16],RUM=[.88,.62,.10],TUR=[.06,.42,.45],VIO=[.34,.16,.50],PES=[.80,.66,.44],CRN=[.06,.07,.08];
-export const RIVE={sever:{
+export const RIVEV={sever:{
  izola:[23981,28965,0,13,56,0,{n:'RIBARNICA PRI ZORI',tl:[.55,.52,.47],dr:'oljka',su:[MOD,BEL],me:3,ex:[['mreze',-22],['zaboji',-14],['mreze',14],['zaboji',21],['svetilnik',26,1.2,ZEL]],pl:[0,2,0,2,0,11]}],
  piran:[16994.2,30062.6,0,13,84,[16962,30063],{n:'KAVARNA TARTINI',tl:[.70,.67,.60],dr:'palma',su:[RDEC,BEL],me:6,ex:[['sladoled',-26],['violina',-8],['klopi',10],['zaboji',44],['kolesa',30]],pl:[0,3,0,1,0,3,2,1]}],
  trst:[32908.2,16825.9,58,13,120,[32891,16799],{n:'CAFFÈ MOLO',tl:[.50,.50,.49],dr:'',su:[CRN,BEL],me:7,ex:[['stebra',-40],['stebra',40],['klopi',-20],['klopi',22],['kolesa',50]],pl:[3,4,3,5,3,4,3,3]}],
@@ -86,7 +86,7 @@ dalm:{
  sobra:[144018.2,100325,65,11,44,[144006,100300],{mala:1,kl:24,n:'ZADNJA ČRPALKA',tl:[.56,.53,.48],dr:'oljka',su:[RDEC,BEL],me:2,ex:[['crpalka',-10,5.5],['klopi',3],['mreze',14]],pl:[2,1,0,3]}],
  sipan:[165486.5,101141.9,115,11,44,[165498,101117],{mala:1,kl:36,n:'DOLGI ZALIV',tl:[.66,.63,.56],dr:'palma',su:[BEL,MOD],me:2,ex:[['klopi',-12],['oljcnik',1,6.5],['zaboji',14]],pl:[0,3,0,0,3]}],
  lopud:[172145.6,105166.1,340,11,44,[172119,105176],{mala:1,kl:24,n:'KAPETANSKA MIZA',tl:[.80,.78,.72],dr:'palma',su:[BEL,TUR],me:3,ex:[['roze',-13],['klopi',-3],['kolesa',8]],pl:[1,0,3,0,4]}],
- cavtat:[194921.6,116825.1,340,11,44,[194895,116835],{mala:1,n:'POD CIPRESAMI',tl:[.80,.78,.72],dr:'cipresa',su:[BEL,VIO],me:3,ex:[['kip',-12,7],['klopi',0],['stojnica',11,0,[ORA,RUM]]],pl:[4,3,4,1,0]}]}}[OBM]||{};
+ cavtat:[194921.6,116825.1,340,11,44,[194895,116835],{mala:1,n:'POD CIPRESAMI',tl:[.80,.78,.72],dr:'cipresa',su:[BEL,VIO],me:3,ex:[['kip',-12,7],['klopi',0],['stojnica',11,0,[ORA,RUM]]],pl:[4,3,4,1,0]}]}};export const RIVE=RIVEV[OBM]||{};
 // tocka in smer iz lastnih osi rive (x v notranjost, z ob obali) v svet
 export const vSvet=(q,x,z)=>{const a=q[2]*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[q[0]+x*c-z*s,q[1]+x*s+z*c]},vRivo=(q,X,Z)=>{const a=q[2]*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=X-q[0],z=Z-q[1];return[x*c+z*s,z*c-x*s]};
 const PL=Object.values(RIVE);
