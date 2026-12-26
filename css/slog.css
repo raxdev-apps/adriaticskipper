@@ -306,3 +306,12 @@ html:not(.oblak) :is(.obl,.oblM,.uvD [data-rx-slot]){display:none!important}.obl
 #bLogo{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin-top:18px;padding:10px 14px;text-align:left}#bLogo svg{flex:none;width:38px;height:38px}#bLogo span{font-weight:700;line-height:1.25}#bLogo small{display:block;font-weight:500;opacity:.75}.uvod #bLogo{display:none}
 @media(max-width:620px){.ladja.cist #kar:not(.zeleno) #karT{display:none}}
 body:has(#stanje.odprt) #kar{visibility:hidden}
+/* vecje in krepkejse krmilo ter plin */
+#kolo{position:relative;touch-action:none}#kolo::before{content:"";position:absolute;inset:-16px -8px -14px -12px;border-radius:40px}#kolo svg{filter:drop-shadow(0 5px 9px rgba(5,28,46,.5))}#kolo .pu{position:absolute;top:50%;width:13px;height:13px;margin-top:-7px;border:solid #fff;border-width:4px 0 0 4px;border-radius:3px;opacity:.9;filter:drop-shadow(0 1px 2px rgba(5,28,46,.8));pointer-events:none}#kolo .pu.l{left:-7px;transform:rotate(-45deg)}#kolo .pu.d{right:-7px;transform:rotate(135deg)}#kolo.drzi svg{filter:drop-shadow(0 0 10px rgba(255,150,90,.75))}
+#plin::-webkit-slider-runnable-track,#skota::-webkit-slider-runnable-track{width:22px;border-radius:12px}#plin::-webkit-slider-thumb,#skota::-webkit-slider-thumb{width:56px;height:34px;margin-left:-17px;border-radius:15px;background:repeating-linear-gradient(#fff0 0 11px,#fff0 11px),linear-gradient(90deg,#0000 30%,#fff 30% 70%,#0000 70%) center/100% 3px no-repeat,linear-gradient(#ffc27a,#ff7f4c)}
+#plin,#skota{width:62px}#rocici label{font-weight:700}
+.coln #rocici>div{width:88px}.coln #plin{width:78px;height:168px}.coln #plin::-webkit-slider-runnable-track{width:30px;border-radius:16px}.coln #plin::-webkit-slider-thumb{width:72px;height:44px;margin-left:-21px;border-radius:19px}.coln #rocici output{font-size:14.5px}
+@media(max-width:620px){#kolo{width:122px;height:122px;margin-left:8px}.coln #kolo{width:142px;height:142px;margin:0 4px 4px 10px}.coln.mini #nv{width:108px}.coln:not(.mini) #nv{width:84px}body:not(.coln).mini #nv{width:96px}.coln #prop,.coln.mini #prop{left:150px;bottom:134px}}
+@media(max-width:380px){.coln #kolo{width:124px;height:124px}.coln.mini #nv{width:96px}.coln #rocici>div{width:78px}.coln #plin::-webkit-slider-thumb{width:64px;margin-left:-17px}}
+@media(max-height:480px){.coln #plin{height:112px}.coln #kolo{width:126px;height:126px}}
+.ladja.cist #kolo:not(:active){opacity:.8}

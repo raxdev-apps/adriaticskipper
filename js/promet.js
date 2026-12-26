@@ -77,7 +77,7 @@ export class Promet{
    {const k=e0.z+i*10;D[k]=x;D[k+1]=y-ky-(v.pol?.22:0);D[k+2]=z;D[k+3]=v.t;D[k+4]=v.h;D[k+5]=th;D[k+6]=fi;D[k+7]=v.b;D[k+8]=ja?1:0;D[k+9]=v.st;if(d<330&&ky<120&&q.z.n<q.z.cap){const j=q.z.z+q.z.n++*10;for(let e=0;e<10;e++)D[j+e]=D[k+e]}}
    if(v.st===2&&v.hit>1.2&&d<6500&&ns<28){SP.set([x,0,z,v.h],ns*4);SR.set([Math.min(560,L*1.6+v.hit*(v.t===9?30:24)),B,om(v.hit/7,.25,1)*(v.t===3||v.t===5?.55:1),L*.40],ns*4);ns++}
    // kdor pelje mimo, dela prave valove
-   if(ig&&v.st===2&&v.hit>.8){const e=Math.hypot(ig.x-v.x,ig.z-v.z);if(e<130)mimo.push({x:v.x,z:v.z,h:v.h,u:v.hit*(1-gl(75,96,e)),v:v.hit,L,B,e,T:[Math.min(L,46)/13,B*(L<20?.055:.045),Math.min(3,B*.13)]})}
+   if(ig&&v.st===2&&v.hit>.8){const e=Math.hypot(ig.x-v.x,ig.z-v.z);if(e<130)mimo.push({x:v.x,z:v.z,h:v.h,u:v.hit*(1-gl(75,96,e)),v:v.hit,L,B,e,T:[Math.min(L,46)/13,B*(L<20?.055:L<60?.13:.09),Math.min(3,B*.13)]})}
    if(ig&&Math.hypot(ig.x-v.x,ig.z-v.z)<L/2+45)bl.push({x:v.x,z:v.z,h:v.h,L,B,vx:v.st===2?Math.sin(v.h)*v.hit:0,vz:v.st===2?-Math.cos(v.h)*v.hit:0})}
   mimo.sort((a,b)=>a.e-b.e);this.mimo=mimo;this.blizu=bl;for(const v of V)for(let k=0;k<3;k++){const e=k?k>1?v.z:v.f:v.a;e.x.geometry.instanceCount=e.n;e.x.visible=e.n>0}if(vsi)this.ib.needsUpdate=true;this.sl.geometry.instanceCount=ns;this.sl.visible=ns>0;if(ns)this.sP.needsUpdate=this.sR.needsUpdate=true}
  // za navticno karto: plovila z oddajnikom (nad 10 m) v blizini
