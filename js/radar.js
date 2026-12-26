@@ -43,5 +43,5 @@ export function radar(A){let tm=null;const el=(t,c,b)=>{const e=document.createE
   g.font='700 12px Nunito,sans-serif';g.textAlign='center';g.fillStyle='rgba(255,255,255,.85)';for(const[t,x,y]of[['S',r,16],['J',r,S-8],['V',S-12,r-6],['Z',12,r-6]])g.fillText(t,x,y);$('raM').textContent='Rob radarja: '+stev(R/1852)+' milje'+(fr?`. ${VETROVI[fr.v].ime} pride čez ${cas(fr.d)} z ${stran(fr.a*57.3)}.`:'')};
  const odpri=()=>{A.vm().odpri('plovb');risi();clearInterval(tm);tm=setInterval(()=>$('plovb').hidden?clearInterval(tm):risi(),2000)};
  // barvna pika na podatkih zgoraj in enkratno opozorilo, ko je pot nevarna
- let zad='',tk=0;const korak=dt=>{if((tk-=dt)>0)return;tk=1.5;const p=podatki(),H=$('hud');if(!A.plove()){delete H.dataset.k;return}const o=ocena(p);H.dataset.k=o.k;const kl=p.R&&o.k===2?p.ime:'';if(kl&&kl!==zad&&$('vih').hidden)A.sporoci('Nevarno vreme na poti. Dotakni se podatkov zgoraj in poglej radar.');zad=kl};
+ let zad='',tk=0;const korak=dt=>{if((tk-=dt)>0)return;tk=1.5;const p=podatki(),H=$('hud');if(!A.plove()){delete H.dataset.k;return}const o=ocena(p);H.dataset.k=o.k;const kl=p.R&&o.k===2?p.ime:'';if(kl&&kl!==zad&&!H.dataset.v)A.sporoci('Nevarno vreme na poti. Dotakni se podatkov zgoraj.');zad=kl};
  $('hud').onclick=()=>{if(A.plove()&&!A.uvod())odpri()};return{odpri,korak,risi}}
