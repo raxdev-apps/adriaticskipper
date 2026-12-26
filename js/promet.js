@@ -6,7 +6,7 @@ import {gradnik} from './jadrnica.js';
 import {VRSTE,MODELI,redko} from './ladje.js';
 import {OBM} from './obmocje.js';
 const om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),gl=(a,b,x)=>{const t=om((x-a)/(b-a));return t*t*(3-2*t)},kot=a=>Math.atan2(Math.sin(a),Math.cos(a)),hs=(i,k=0)=>{let x=Math.imul(i*7919+k*104729+13,0x9E3779B1);x^=x>>>15;x=Math.imul(x,0x85EBCA6B);x^=x>>>13;return(x>>>0)/4294967296},CE=500;
-const HIT=[3,10.5,4,3.1,9,3.8,6.5,7.2,8.7,15.5,6,4.3,7.2,6.6,3.6];
+const HIT=[3,10.5,4,3.1,9,3.8,6.5,7.2,8.7,15.5,6,4.3,7.2,6.6,3.6,3.4];
 // tovorne poti po odprtem morju (dolzina, sirina): sredina Jadrana, kraki za Trst in Koper, Reko, Split in Ploce
 const TOVOR=[[[18.6,41.0],[17.6,41.95],[16.75,42.5],[15.95,42.85],[15.2,43.35],[14.45,43.95],[13.75,44.5],[13.2,44.95],[13.05,45.3],[13.35,45.55],[13.62,45.6]],[[14.45,43.95],[14.05,44.4],[14.12,44.7],[14.2,45.0],[14.24,45.12],[14.36,45.26]],[[15.95,42.85],[16.0,43.18],[16.28,43.28],[16.395,43.335],[16.41,43.42],[16.42,43.47]],[[15.95,42.85],[16.35,43.03],[16.85,43.06],[17.15,43.07],[17.33,43.02]]];
 const ladS={v:SKUPNO+`in vec3 position,normal;in vec4 sn,iP,iR;in vec2 iS;uniform mat4 projectionMatrix,viewMatrix;uniform float zrk,pik1;out vec3 vR,vN,vL;out float vM,vY,vH;flat out vec4 vI;
@@ -83,7 +83,7 @@ export class Promet{
   for(const v of this.A){const[,L,B]=VRSTE[v.t];if(v.st===2){this.pot(v);if(ig){const dx=ig.x-v.x,dz=ig.z-v.z,d=Math.hypot(dx,dz);if(d<L*.6+90+v.u*9){const f=dx*Math.sin(v.h)-dz*Math.cos(v.h),p=Math.abs(dx*Math.cos(v.h)+dz*Math.sin(v.h));if(f>-L*.2&&p<B*.6+(v.t>5?16:6)+Math.min(24,(this.igOd||4)*.8)){v.ov=Math.min(1,(v.ov||0)+dt*.7)}else v.ov=Math.max(0,(v.ov||0)-dt*.4)}else v.ov=Math.max(0,(v.ov||0)-dt*.4);if(v.ov>0){v.zam+=dt*posp*v.ov;v.hit*=1-v.ov}}}
    else if(v.st===1){const c=hv+.35*Math.sin(t*.021+v.i)+.1*Math.sin(t*.057+v.i*2);v.h=v.h0===undefined?(v.h0=c):(v.h0+=kot(c-v.h0)*Math.min(1,dt*.15))}
    const x=v.x-kx,z=v.z-kz,d=Math.hypot(x,z,ky),q=V[v.t],e0=d<q.bl&&q.a.n<q.a.cap?q.a:q.f,i=e0.n++;let y=0,th=0,fi=0;vsi++;const w=v.t>6?1-gl(3000,5000,d):1-gl(650,950,d);if(w>0&&hsv>.02){if(((kor+v.i)&1)&&d>60&&v.wk===kor-1){y=v.wy;th=v.wt;fi=v.wf}else{const a=Math.sin(v.h),b=-Math.cos(v.h),l=L*.36,o=v.t>6?B*.45:Math.max(.9,B*.42),y1=this.val(v.x+a*l,v.z+b*l,t,v.g),y2=this.val(v.x-a*l,v.z-b*l,t,v.g),y0=this.val(v.x,v.z,t,v.g),y3=this.val(v.x-b*o,v.z+a*o,t,v.g),y4=this.val(v.x+b*o,v.z-a*o,t,v.g),e=v.t>5?om(55/L,.12,1):1;y=(y0+y1+y2)/3*w*e;th=Math.atan2(y1-y2,2*l)*.85*w*e;fi=-Math.atan2(y3-y4,2*o)*.62*w*e+.018*Math.sin(t*1.1+v.i)*Math.min(1,hsv)*w;v.wy=y;v.wt=th;v.wf=fi;v.wk=kor}}
-   if(v.st===2&&(v.t===1||v.t===4))th+=.045*gl(3,9,v.hit);if(v.t===9)th+=.012*gl(6,15,v.hit||0);const ja=v.st===2&&(v.t===3||v.t===5)&&this.s.vozliZdaj>5&&this.s.vozliZdaj<33;if(ja){const r=kot(hv-v.h);fi-=Math.sign(r)*.17*gl(5,17,this.s.vozliZdaj)}
+   if(v.st===2&&(v.t===1||v.t===4))th+=.045*gl(3,9,v.hit);if(v.t===9)th+=.012*gl(6,15,v.hit||0);const ja=v.t===15||v.st===2&&(v.t===3||v.t===5)&&this.s.vozliZdaj>5&&this.s.vozliZdaj<33;if(ja){const r=kot(hv-v.h);fi-=Math.sign(r)*.17*gl(5,17,this.s.vozliZdaj)}
    {const k=e0.z+i*10;D[k]=x;D[k+1]=y-ky-(v.pol?.22:0);D[k+2]=z;D[k+3]=v.t;D[k+4]=v.h;D[k+5]=th;D[k+6]=fi;D[k+7]=v.b;D[k+8]=ja?1:0;D[k+9]=v.st;if(d<330&&ky<120&&q.z.n<q.z.cap){const j=q.z.z+q.z.n++*10;for(let e=0;e<10;e++)D[j+e]=D[k+e]}}
    if(v.st===2&&v.hit>1.2&&d<6500&&ns<28){SP.set([x,0,z,v.h],ns*4);SR.set([Math.min(560,L*1.6+v.hit*(v.t===9?30:24)),B,om(v.hit/7,.25,1)*(v.t===3||v.t===5?.55:1),L*.40],ns*4);ns++}
    // kdor pelje mimo, dela prave valove

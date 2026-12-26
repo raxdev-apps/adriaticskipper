@@ -28,9 +28,10 @@ export class Mesto{
  async nalozi(k){const i=k%64,j=k/64|0,p={i,j,nalaga:true,m:[],d:0};this.pl.set(k,p);this.vTeku++;const bi=i>>3,bj=j>>3,kl=bj*8+bi,n=(j&7)*8+(i&7);
   try{let d=this.dat.get(kl)?await this.k.vek(kl,n):{manjka:true};if(d.manjka){d=await this.k.vek(kl,n,await this.k.beri(`s${bi}_${bj}.webp`));this.dat.set(kl,1)}
    await this.k.naslednja('stavbe');
+   const br=this.zna?.blizu(i*T+T/2,j*T+T/2);if(br&&d.pP)for(let q=0;q<d.pP.length;q+=4)if(this.zna.brisi(i*T+d.pP[q]*.1-500,j*T+d.pP[q+2]*.1-500))d.pP[q+1]=0;
    const[a,b,c]=this.nar(),dod=(g,m,r)=>{g.boundingSphere=new THREE.Sphere(new THREE.Vector3(T/2,150,T/2),T*.85);const x=new THREE.Mesh(g,m);x.renderOrder=r;x.visible=false;x.cak=true;x.matrixAutoUpdate=true;this.s.scena.add(x);p.m.push(x);this.novi.push(x);this.k.odmor=Math.max(this.k.odmor||0,1);return x};
    if(d.nb){const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.gP);g.setAttribute('vrst',this.gV);const u=d.b,n=d.nb,v=new DataView(u.buffer),A=new Uint16Array(n*2),D=new Uint8Array(n*4),O=new Int16Array(n),W=new Uint8Array(n*2);
-     for(let q=0,o=0;q<n;q++,o+=12){A[q*2]=v.getUint16(o,true);A[q*2+1]=v.getUint16(o+2,true);D.set(u.subarray(o+4,o+8),q*4);O[q]=v.getInt16(o+8,true);W[q*2]=u[o+10];W[q*2+1]=u[o+11]}
+     for(let q=0,o=0;q<n;q++,o+=12){A[q*2]=v.getUint16(o,true);A[q*2+1]=v.getUint16(o+2,true);D.set(u.subarray(o+4,o+8),q*4);if(br&&this.zna.brisi(i*T+A[q*2]*.1,j*T+A[q*2+1]*.1)){D[q*4]=D[q*4+1]=D[q*4+3]=0;A[q*2]=0}O[q]=v.getInt16(o+8,true);W[q*2]=u[o+10];W[q*2+1]=u[o+11]}
      for(const[im,q,z]of[['iP',A,2],['iD',D,4],['iO',O,1],['iV',W,2]])g.setAttribute(im,new THREE.InstancedBufferAttribute(q,z));g.instanceCount=n;const x=dod(g,a,2);x.nb=n;await this.k.naslednja()}
    // v kosih do 220 kB, da prenos v graficno nikoli ne ustavi slike
    const pavza=async()=>{this.k.odmor=Math.max(this.k.odmor||0,1);await this.k.naslednja('stavbe')};

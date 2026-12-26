@@ -1,6 +1,6 @@
 // Podrobna obmocja karte: naenkrat je nalozeno eno. Vsako ima svoje izhodisce (e0, n1), sirsi svet (svet.webp) je skupen.
 // dx, dz: zamik izhodisca glede na Dalmacijo; veckratnik 12800 m, da se mreza terena ujema.
-let k='dalm';try{k=new URLSearchParams(location.search).get('obmocje')||localStorage.getItem('as-obmocje')||'dalm';if(new URLSearchParams(location.search).get('preizkus'))k='dalm'}catch{}
+let k='dalm';try{k=new URLSearchParams(location.search).get('obmocje')||localStorage.getItem('as-obmocje')||'dalm';{const q=new URLSearchParams(location.search).get('preizkus');if(q)k=q==='zacetek'?'sever':'dalm'}}catch{}
 const OB={
  dalm:{ime:'Dalmacija',mapa:'',dx:0,dz:0,test:[1,3,4,6,8,9,11],odprto:[16.45,42.90],kraji:[
  ['Dalmacija',16.95,43.05,150000,0,55,[16.55,43.21,190]],

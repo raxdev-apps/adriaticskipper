@@ -21,4 +21,4 @@ export function radio({zvok,ikona,zamenjaj}){
  function narisi(){K.forEach((b,i)=>{const v=q.on&&q.s===i;b.setAttribute('aria-pressed',v);b.classList.toggle('igra',v&&zvok())});$('rdN').textContent=!zvok()?'Zvok v igri je izključen.':q.on?'Igra: '+POSTAJE[q.s].p[q.n]:'Radio je izključen.';for(const i of['bRad','uvR'])$(i).classList.toggle('poje',q.on&&zvok());$('rdD').disabled=!q.on}
  $('rdD').onclick=()=>{q.n=(q.n+1)%POSTAJE[q.s].p.length;napaka=0;shrani();igraj()};const g=$('rdG');g.value=Math.round(q.g*100);g.oninput=()=>{q.g=Math.max(.05,g.value/100);shrani();if(a&&!a.paused){clearInterval(a._t);a.volume=glas()}};
  for(const e of['pointerup','keydown'])addEventListener(e,()=>{if(!dotik){dotik=true;setTimeout(uskladi,60)}},{passive:true});
- document.addEventListener('visibilitychange',uskladi);narisi();return{uskladi,get q(){return q},get a(){return a}}}
+ document.addEventListener('visibilitychange',uskladi);narisi();let st=1;const stisaj=v=>{st=v;if(a&&!a.paused)pelji(a,glas()*v,700)};return{uskladi,stisaj,get q(){return q},get a(){return a}}}
