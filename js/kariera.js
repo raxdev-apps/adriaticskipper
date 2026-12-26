@@ -38,7 +38,20 @@ const LUKE_D={
  makarska:{i:'Makarska',x:95923.7,z:39062,m:1,od:999,o5:31,o:'Zaliv v obliki podkve pod visoko steno Biokova.'},
  starigrad:{i:'Stari Grad',x:61432.4,z:51262.8,od:999,o5:32,o:'Eno najstarejših mest na Jadranu, na koncu dolgega zaliva.'},
  jelsa:{i:'Jelsa',x:69932.7,z:53619.8,od:999,o5:33,o:'Mirno pristanišče na severni strani Hvara.'},
- hvar:{i:'Hvar',x:49176.3,z:52721.6,m:1,od:999,o5:34,o:'Trg, trdnjava in najbolj živahna riva med otoki.'}};
+ hvar:{i:'Hvar',x:49176.3,z:52721.6,m:1,od:999,o5:34,o:'Trg, trdnjava in najbolj živahna riva med otoki.'},
+ // 6. poglavje: Korčula, Lastovo, Mljet, Elafiti, Dubrovnik (test/lukeP6.py); odprejo jih misije in zgodba
+ korcula:{i:'Korčula',x:105918,z:76066.1,m:1,od:999,o5:99,o:'Obzidano mesto z ulicami v obliki ribje kosti.'},
+ lumbarda:{i:'Lumbarda',x:108824.3,z:80002.2,od:999,o5:99,o:'Vinogradi v pesku in miren zaliv na vzhodu Korčule.'},
+ velaluka:{i:'Vela Luka',x:71681.4,z:75900.5,m:1,od:999,o5:99,o:'Globok zaliv z ladjedelnico na zahodu Korčule.'},
+ zaklopatica:{i:'Zaklopatica',x:84706.2,z:96968.5,od:999,o5:99,o:'Zaliv na severu Lastova, zaprt z otočkom kot s pokrovom.'},
+ skrivena:{i:'Skrivena Luka',x:85710.5,z:100937,od:999,o5:99,o:'Skriti zaliv na jugu Lastova, pod svetilnikom Struga.'},
+ pomena:{i:'Pomena',x:123001.4,z:94918.7,od:999,o5:99,o:'Zahodni konec Mljeta, tik ob jezerih in borovem gozdu.'},
+ polace:{i:'Polače',x:125862,z:95102,od:999,o5:99,o:'Zaliv ob zidovih rimske palače na Mljetu.'},
+ sobra:{i:'Sobra',x:143998.8,z:100307.4,od:999,o5:99,o:'Pristanišče sredi Mljeta, zadnja črpalka pred Dubrovnikom.'},
+ sipan:{i:'Šipanska Luka',x:165521,z:101103,od:999,o5:99,o:'Dolg zaliv na največjem od Elafitov.'},
+ lopud:{i:'Lopud',x:172110.6,z:105175.1,od:999,o5:99,o:'Otok brez avtomobilov z dolgo rivo in starimi kapetanskimi hišami.'},
+ dubrovnik:{i:'Dubrovnik',x:183640,z:108380,m:1,od:999,o5:99,o:'Pristanišče Gruž. Od tu je do starega mesta pol ure peš.'},
+ cavtat:{i:'Cavtat',x:194899,z:116855.4,od:999,o5:99,o:'Mirna riva pod cipresami, zadnje mesto pred mejo.'}};
 // 1. poglavje: Koper do Pulja; tocke pristanka so izmerjene ob pravih pomolih (test/luke.py)
 const LUKE_S={
  koper:{i:'Koper',x:29221.8,z:28144.7,m:1,od:0,o:'Nevijina restavracija na rivi, ribarnica, trgovina in delavnica.'},
@@ -125,7 +138,7 @@ export function potMimoPomolov(h,ov,ax,az,bx,bz){/* ozki zalivi (Milna na Bracu)
  let L=0;for(let i=1;i<t.length;i++)L+=Math.hypot(t[i][0]-t[i-1][0],t[i][1]-t[i-1][1]);return{t,L}}
 // delavnica: oprema (ostane, tudi ko zamenjas coln) in plovila
 // vecje marine z delavnico, crpalko in polno trgovino (poleg mest z m)
-const DM=['izola','portoroz','milje','novigrad','vrsar','medulin','rabac','nerezine','vlosinj','bozava','preko','sali','milna','zlarin','supetar','starigrad','maslinica'],mDel=k=>!!LUKE[k]?.m||DM.includes(k);
+const DM=['izola','portoroz','milje','novigrad','vrsar','medulin','rabac','nerezine','vlosinj','bozava','preko','sali','milna','zlarin','supetar','starigrad','maslinica','skrivena','sobra','cavtat'],mDel=k=>!!LUKE[k]?.m||DM.includes(k);
 const OPREMA={vesla:['Boljša vesla',60,'Manj se utrudiš','vesla'],crpalka:['Ročna črpalka',45,'Voda gre hitreje iz čolna','crpalka'],torba:['Hladilna torba',60,'Ribe ostanejo sveže skoraj dvakrat dlje','led'],lucka:['Lučka in vaba za lignje',50,'Lovi lignje ponoči','lucka'],zaboj:['Večji zaboj za ribe',90,'Dodatnih 15 kg prostora','zaboj']};
 // cene so priblizno take kot v Dalmaciji konec leta 2026; vecji zneski so ocena
 const KUPI={veslom:{t:'veslom',c:90,o:'Rabljen motor 4 KM na tvoj čoln. Greš precej hitreje in brez veslanja.',iz:['veslo'],n:'Motor 4 KM'},pasaraP:{t:'pasara',c:1900,trup:35,o:'Močno načeta. Trup je na 35 % in pušča, popraviti jo moraš v delavnici.',iz:['veslo','veslom'],n:'Poškodovana pasara'},pasara:{t:'pasara',c:3200,o:'Rabljena lesena pasara z dizlom: 10 mest za pakete in 80 kg za ribe.',iz:['veslo','veslom'],n:'Pasara'}},STARO={veslo:150,veslom:200};
@@ -143,12 +156,12 @@ export function kariera(A){
  const JED={kruh:['Kruh',3,30],zel:['Zelenjava',3,18],meso:['Pršut in sir',11,55]},NV=20,NJ=8,kosov=()=>Object.keys(JED).reduce((a,k)=>a+(K.zal[k]||0),0);let uraP=null,opoz={};
  const teloDop=()=>{K.tel||={h:100,v:100,s:100,nic:0};K.zal||={voda:8,kruh:2,zel:0,meso:0};K.ribe||=[];K.led||=0;kuh.dop()};const ucenec=()=>!!K&&SEVER&&(K.t==='veslo'||(K.zg?.k||0)<5);const teza=()=>K.ribe.reduce((a,r)=>a+r.kg,0),T=k=>LUKE[k]||(k==='tocka'?K.tocka:k==='zgt'?zg.tocka():k==='mis'?mi.cilj():null)||rl.poK(k)||vr5.poK(k)||sar.poK(k),dneva=()=>Math.floor(A.nap.ura/24)-K.d0+1,vet=()=>{const z=A.svet.vt.zd;return Math.hypot(z.x,z.z)};const vr5=vrse(A,{ura:()=>A.nap.ura,K:()=>K,shrani:()=>shrani(),veter:vet});const sar=sardele(A,{ura:()=>A.nap.ura,K:()=>K,prostor:()=>Math.max(0,kapR()-teza()),min:OBM==='sever'?24:32});const rl=ribolov(A,{lahko:()=>ucenec(),mreza:(p,kv)=>sar.ulov(p,kv),gost:(v,kg)=>gost(v,kg),lovostaj:()=>lovostaj(dneva()),sezL:()=>[1.2,1,.8,.65,.6,.6,.6,.65,.85,1.1,1.3,1.3][datum(dneva()).getUTCMonth()],dvigni:p=>{const g=p.g;K.tel.v=Math.max(0,K.tel.v-g*.05);K.tel.s=Math.max(0,K.tel.s-g*.04);return vr5.dvigni(p)},ura:()=>A.nap.ura,K:()=>K,shrani:()=>shrani(),teza:()=>teza(),prostorRib:()=>kapR()}),kapR=()=>PROSTOR[K.t][1]+(K.op?.zaboj?15:0);// voda v pol litrih
  const pol=policija(A,{K:()=>K,tu:()=>tu,pot:()=>R,shrani:()=>shrani(),eur,ime:t=>P[t].i,poMetu:()=>{if(kurz&&!K.tov.some(q=>q.c===kurz))nastaviKurz(K.tov[0]?.c||null);shrani()},zapisi:()=>{K.zaseg=1;shrani()},ujet:()=>ujet()});
- const zg=zgodba(A,{K:()=>K,akt:()=>akt&&!A.uvod()&&!A.test(),znan:k=>znan(k),velik:()=>!['veslo','veslom'].includes(K.t),vreme:L=>A.nap.scenarij(L),gor:()=>A.jad.T.gor?s().gor/A.jad.T.gor:1,ladja:()=>P[K.t].i,noc:()=>{const u=ura()%24;return u>=20.5||u<5},ura:()=>ura(),vzemi:q=>{K.tov.push({p:1,k:0,z:tu,m:0,sk:0,do:0,...q});nastaviKurz(q.c);shrani();if(tu)narisi()},prejmi:e=>{prihodek(e);shrani()},pojdi:q=>naObm(q),kurz:q=>{if(!kurz||kurz==='zgt')nastaviKurz(q)},ugled:n=>{K.ime||={};for(const k in LUKE)K.ime[k]=n===null?0:Math.max(0,(K.ime[k]||0)+n)},veter:()=>vet(),trup:()=>s().trup,
+ const zg=zgodba(A,{K:()=>K,akt:()=>akt&&!A.uvod()&&!A.test(),znan:k=>znan(k),velik:()=>!['veslo','veslom'].includes(K.t),vreme:L=>A.nap.scenarij(L),kurzS:q=>nastaviKurz(q),kraj:k=>LUKE[k],vMisiji:()=>mi.akt(),senca:v=>{const p=A.pro();if(p&&!pol.P)p.pol=v},nevera:()=>{const b=s();K.flo||={};if(!['veslo','veslom'].includes(K.t))K.flo[K.t]={trup:Math.round(b.trup),gor:+(b.gor||0).toFixed(1),n:0};delete K.flo.nevera;K.nonN=1;zamenjaj('nevera',100,0,A.PL.nevera.gor||900,'Nevera je tvoja. Spet pluje!')},gor:()=>A.jad.T.gor?s().gor/A.jad.T.gor:1,ladja:()=>P[K.t].i,noc:()=>{const u=ura()%24;return u>=20.5||u<5},ura:()=>ura(),vzemi:q=>{K.tov.push({p:1,k:0,z:tu,m:0,sk:0,do:0,...q});nastaviKurz(q.c);shrani();if(tu)narisi()},prejmi:e=>{prihodek(e);shrani()},pojdi:q=>naObm(q),kurz:q=>{if(!kurz||kurz==='zgt')nastaviKurz(q)},ugled:n=>{K.ime||={};for(const k in LUKE)K.ime[k]=n===null?0:Math.max(0,(K.ime[k]||0)+n)},veter:()=>vet(),trup:()=>s().trup,
   mis:id=>{const m=mi.MIS[id];return{ok:mi.gotova(id),i:m.i+' ('+(LUKE[m.kraj]?.i||'')+')'}},
   glavna:n=>mi.zakl()&&(!n||mi.naVoljo(mi.glavna()))?mi.imeG():'',
   // prvo nevarno vreme v naslednjih 12 urah: cez koliko ur, kdaj mine
   nevarno:()=>{const N=A.nap,V=N.V,sl=q=>VETROVI[q.v].vozli*q.m>17;for(let i=N.i;i<V.length;i++){if(!sl(V[i])||N.skrit(V[i]))continue;const cez=V[i].od-N.ura;if(cez>12)return null;let j=i;while(V[j+1]&&sl(V[j+1]))j++;const kon=V[j+1]?.od??V[j].od+8,zq=u=>ure(Math.round(u*2)/2);return{cez,i:VETROVI[V[i].v].ime,vz:Math.round(VETROVI[V[i].v].vozli*V[i].m),ob:zq(V[i].od),konec:zq(kon)+(Math.floor(kon/24)>Math.floor(N.ura/24)?' jutri':'')}}return null},
-  shrani:()=>shrani(),narisi:()=>narisi(),po:()=>{if(tu)narisi()},pasara:()=>zamenjaj('pasara'),tomos:()=>zamenjaj('veslom',100,0,6,'Tomos 4 je na čolnu! Gorivo natočiš v kraju pod Delavnica.'),zaseden:()=>rl.lovi||pol.P?.m==='lov'||s().tone||!$('delo').hidden||!$('peka').hidden||!$('polS').hidden||['kuh','meni','nast','radio','vrem','plovb','mesta','flota','dnev'].some(i=>!$(i).hidden)||A.nk().odprta});
+  shrani:()=>shrani(),narisi:()=>narisi(),po:()=>{if(tu)narisi()},pasara:()=>zamenjaj('pasara'),tomos:()=>zamenjaj('veslom',100,0,6,'Tomos 4 je na čolnu! Gorivo natočiš v kraju pod Delavnica.'),zaseden:()=>rl.lovi||pol.P?.m==='lov'||s().tone||!$('delo').hidden||!$('peka').hidden||!$('polS').hidden||!$('konecZ').hidden||['kuh','meni','nast','radio','vrem','plovb','mesta','flota','dnev'].some(i=>!$(i).hidden)||A.nk().odprta});
  const noc=()=>{const u=ura()%24;return u>=20.5||u<5};
  var mi=misije(A,{K:()=>K,LUKE,tu:()=>tu,znan:k=>znan(k),ura,noc,prost:()=>prost(),shrani:()=>shrani(),narisi:()=>narisi(),povej:(L,f)=>zg.povej(L,f),senca:v=>{const p=A.pro();if(p&&!pol.P)p.pol=v},lovi:()=>rl.lovi,hv:()=>HV[K.t],vrsta:v=>v==='h'?fl.hitri():v==='g'?fl.gostje():true,mest:()=>PROSTOR[K.t][0],igraj:(t,v)=>hitra.zacni(t,v,0),
   vzemi:q=>{K.tov.push({p:1,k:0,z:tu,m:0,sk:0,do:0,...q})},prejmi:e=>prihodek(e),kurz:(q,sila)=>{if(sila||!kurz)nastaviKurz(q||K.tov[0]?.c||null)},
