@@ -2,6 +2,7 @@ import {O,OBM,OBMOCJA,izberiObmocje} from './obmocje.js';
 // Vmesnik: predstran, glavni meni, izbira plovila in kraja, prehod z valom. Vse o igri dobi v A (glej klic v app.js).
 import {radio} from './radio.js';
 const $=i=>document.getElementById(i),el=(t,c,b)=>{const e=document.createElement(t);if(c)e.className=c;if(b!==undefined)e.textContent=b;return e};
+import {opisPoti} from './potek.js';
 export const ikona=n=>{const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),u=document.createElementNS(N,'use');s.setAttribute('class','ik');s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+n);s.append(u);return s};
 export const zamenjaj=(i,n)=>{const u=$(i).querySelector('use');if(u&&u.getAttribute('href')!=='#i-'+n)u.setAttribute('href','#i-'+n)};
 export const besedilo=(i,t)=>{const e=$(i).querySelector('span')||$(i);if(e.textContent!==t)e.textContent=t};
@@ -72,7 +73,7 @@ export function vmesnik(A){
  const shrani=()=>{if(!A.plove()||A.uvod()||A.test()||A.jad.s.tone)return;if(A.kar()?.akt)return A.kar().shrani();const s=A.jad.s;zad={t:A.plov(),x:Math.round(s.x),z:Math.round(s.z),h:+s.h.toFixed(3),k:najKraj(s.x,s.z)};try{localStorage.setItem(ZK,JSON.stringify(zad))}catch{}};
  setInterval(shrani,8000);document.addEventListener('visibilitychange',()=>document.hidden&&shrani());
  // --- glavni meni
- const meni=()=>{shrani();const v=A.plove()&&!A.uvod(),t=v?A.plov():zad?.t||'veslo';$('mnL').hidden=!v;if(v){$('mnL').querySelector('img').src=sl(t);$('mnL').querySelector('b').textContent=P[t].i;$('mnL').querySelector('span').textContent=(A.kar()?.akt?'Zgodba · '+Math.round(A.kar().K.den)+' € · ':'')+'Blizu: '+najKraj(A.jad.s.x,A.jad.s.z)+' · trup '+Math.round(A.jad.s.trup)+' %'}nazaj(true);odpri('meni')};
+ const meni=()=>{shrani();const v=A.plove()&&!A.uvod(),t=v?A.plov():zad?.t||'veslo';$('mnL').hidden=!v;if(v){$('mnL').querySelector('img').src=sl(t);$('mnL').querySelector('b').textContent=P[t].i;$('mnL').querySelector('span').textContent=(A.kar()?.akt?'Zgodba · '+Math.round(A.kar().K.den)+' € · ':'')+'Blizu: '+najKraj(A.jad.s.x,A.jad.s.z)+' · trup '+Math.round(A.jad.s.trup)+' %'}{const k=A.kar(),z=v&&k?.akt&&k.K.zg&&k.zg?.potek?k.K.zg:null,e=$('mnZ');e.hidden=!z;if(z){const o=opisPoti(z);e.querySelector('small').textContent=o[0];e.querySelector('b').textContent=o[1];e.querySelector('em').textContent=o[2]}}nazaj(true);odpri('meni')};$('mnZ').onclick=()=>A.kar().zg.potek.odpri();
  $('bMeni').onclick=()=>{if(!A.test())meni()};$('mnN').onclick=zapri;$('mnP').onclick=plovila;$('bPluj').onclick=()=>{if(A.test())return;if(A.plove())return A.konec();plovila()};
  $('mnR').onclick=()=>odpri('radio');$('bRad').onclick=()=>{if(A.test())return;nazaj(false);odpri('radio')};$('uvR').onclick=()=>{nazaj(false);odpri('radio')};$('bLogo').onclick=()=>{if(A.test())return;shrani();prehod(zacniUvod)};
  $('mnK').onclick=()=>{zapri();$('bNav').click()};$('mnV').onclick=()=>{odpri('vrem');A.vremeOdpri()};$('bVet').onclick=()=>{if(A.test())return;nazaj(false);odpri('vrem');A.vremeOdpri()};$('mnM').onclick=()=>odpri('mesta');$('bNas').onclick=()=>{if(!A.test())odpri('nast')};

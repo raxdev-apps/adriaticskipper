@@ -31,7 +31,7 @@ export const MESTA={koper:1,izola:1,piran:1,trst:2,umag:1,porec:2,rovinj:2,pulj:
 export const HV={veslo:2.2,veslom:4.2,pasara:6,ribic:11,barka:8.5,nevera:9,coln:11,gumenjak:18,strela:24,orka:24,lastovka:12,tramontana:24,levanda:21,ostro:19,aurora:18,neptun:15,delfin:15.5,albatros:13,trizob:21,kraljica:18,severnica:14,volk:11.5,perla:15.5,korzar:15,jadrnica:6.5,sirena:7,kalipso:8,odisej:8};
 const NUJ=[['Zdravilo za nujni primer',1],['Motorni del za trajekt',2],['Dokumenti za notarja',1],['Kuharjeva pozabljena torba',1],['Rezervni propeler',3],['Vodni taksi: par na poroko',2],['Vodni taksi: igralka na snemanje',2],['Vodni taksi: poslovnež na sestanek',1],['Torta za sto gostov',2],['Zvočniki za koncert',4]];
 const FN={coln:.75,gumenjak:1.2,strela:2.6,orka:4.6,tramontana:9};
-const GO=['Družina s tremi otroki','Prijateljice iz Ljubljane','Mladoporočenca iz Dunaja','Fotografinja in ekipa','Zbor upokojencev iz Kranja','Podjetje na izletu','Profesor in njegovi študenti','Slavljenka z najboljšo prijateljico'];
+const GO=['Trije bratje iz Maribora','Prijateljice iz Ljubljane','Mladoporočenca iz Dunaja','Fotografinja in ekipa','Zbor upokojencev iz Kranja','Podjetje na izletu','Profesor in njegovi študenti','Slavljenka z najboljšo prijateljico'];
 const BG={lastovka:900,jadrnica:2300,sirena:2900,kalipso:5000,odisej:8800,tramontana:11500,levanda:14500,ostro:27000,aurora:52000,neptun:150000,delfin:285000,albatros:640000,trizob:930000,kraljica:2900000,severnica:1350000,volk:375000,perla:510000,korzar:820000};
 const $=i=>document.getElementById(i),stev=v=>v.toFixed(1).replace('.',',');
 export function trg(A,H){

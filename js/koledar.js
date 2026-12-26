@@ -20,3 +20,6 @@ export function zrakT(d,h,V,i,u,juz=0,siv=0){const w=zima(d),z=V[i],p=V[i-1],a=q
 // kako mraz se zdi v vetru (vozli)
 export const obcutek=(T,vz)=>{const k=Math.pow(Math.max(0,vz*1.852),.16);return T>12||vz<4?T:13.12+.6215*T-11.37*k+.3965*T*k};
 export const OPIS={Zima:'Burja in jugo sta pogosta in močna. Dnevi so kratki, zato pluj zjutraj.',Pomlad:'Vreme se hitro menja. Morje je še mrzlo.',Poletje:'Večinoma mirno, popoldne maestral. Pazi na popoldanske nevere.',Jesen:'Morje je toplo, jugo in nevere pa so vse močnejši.'};
+
+// 0 zunaj sezone, 1 vrh poletja (sredina julija do konca avgusta): koliko turizma je na morju
+export const sezona=d=>{const T=[[0,.03],[80,.06],[105,.16],[130,.32],[152,.55],[175,.82],[195,1],[238,1],[258,.72],[275,.40],[295,.18],[318,.06],[366,.03]];d=((d%365)+365)%365;for(let i=1;i<T.length;i++)if(d<=T[i][0]){const[a,b]=[T[i-1],T[i]];return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])}return.03};

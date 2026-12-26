@@ -38,6 +38,9 @@ export class Napoved{
   else{const n=this.nasl,d=n.od-this.ura,H=['nevera','oluja'].includes(n.v)||n.nen&&n.v==='burja';if(H&&!n.nen&&d<2.2&&this.opo<1){this.opo=1;o={vrsta:'opozorilo',v:n.v}}else if(H&&d<.6&&this.opo<2){this.opo=2;o={vrsta:'blizu',v:n.v}}}return o}
  // zgodba doloci vreme naprej: [[cez koliko ur, vreme, moc], ...]
  scenarij(L){const st=this.zdaj;this.V=L.map(([d,v,m=1,meg=0])=>({od:this.ura+d,v,m,meg}));this.i=0;this.opo=0;this.najdi();this.vpis();const z=this.zdaj;if(z.v!==st.v||Math.abs(z.m-st.m)>.05)this.s.prehod(z.v,z.m,26)}
+ // vihar na poti: cez c ur pride v z mocjo m, traja d ur, potem se vreme umiri
+ vihar(c,v,m,d,meg=0){const z=this.zdaj,a=this.ura+c,e=a+d;this.V=[...this.V.slice(0,this.i+1).map(q=>({...q})),{od:a,v,m,meg,vih:1},{od:e,v:z.v==='maestral'||z.v==='jugo'?z.v:'bonaca',m:Math.min(z.m,.7),meg:0},...this.V.slice(this.i+1).filter(q=>q.od>e+2)];this.opo=2;this.najdi();this.vpis()}
+ zimska(){return zima(this.dl())}
  skoci(h){this.ura+=h;this.najdi();this.opo=0;const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
  // po resevanju: lepo vreme
  umiri(){this.V=[{od:this.ura-.5,v:'maestral',m:.8},{od:this.ura+5,v:'bonaca',m:1}];this.i=0;this.najdi();const z=this.zdaj;this.vpis();this.s.moc=z.m;this.s.nastavi(this.s.casK,z.v,true)}
