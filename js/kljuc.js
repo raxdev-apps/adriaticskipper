@@ -1,6 +1,6 @@
 // Prosta plovba: kaj je odprto. Zastonj so prvi colni in ladje, ki jih ima igralec v zgodbi; ostale odklene lastnikov PIN (v kodi je le zgoscena vrednost).
 const KL='as-kljuc',Z='f8353bbe963e1ccb0828bcdb335ec156',SOL='adriatic-skipper/prosta',$=i=>document.getElementById(i);
-export const PROSTE=['veslo','veslom','pasara','coln'];
+export const PROSTE=['veslo','veslom','pasara','coln','jadrnica'];
 let vse=false;try{vse=localStorage.getItem(KL)===Z}catch{}
 export const odprto=()=>vse;
 const zgosti=async p=>{const c=crypto.subtle,k=await c.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),b=await c.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(SOL),iterations:200000},k,128);return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
