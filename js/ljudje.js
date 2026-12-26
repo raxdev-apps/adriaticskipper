@@ -2,6 +2,7 @@
 // Roke in noge vodi inverzna kinematika: dlan drzi krmilo, veslo ali rumpelj, stopala stojijo na palubi.
 import * as THREE from './three.min.js';
 import {SKUPNO} from './sencilniki.js';
+const mix1=(a,b,t)=>a+(b-a)*t;
 const GLAVA=44,MX=6,NU=10,PI=Math.PI,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lin=h=>[16,8,0].map(s=>{const v=(h>>s&255)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
 const B={dolge:1,krilo:2,rokavi:4,kapa:8,klobuk:16,ocala:32,nahrbtnik:64,torbica:128,brada:256,pas:512};
 export const videz=o=>{let b=0;for(const k in B)if(o[k])b|=B[k];return{who:o.who??0,bits:b,style:o.lasje??10,pat:o.vzorec??0,seed:o.seme??.3,top:lin(o.top??0xe8e6e0),low:lin(o.low??0x2c3a50),skin:o.koza??0,hair:o.barva??1}};
@@ -102,4 +103,8 @@ export class Ljudje{
   P[o].set(hip[0],hip[1],hip[2],e);P[o+1].set(le,tw,nag,hx);P[o+2].set(om(yaw||0,-1.1,1.1),Math.sin(t*.31+f)*.04-nag*.5,sk&&!this.viden?0:1,V.who);P[o+3].set(...HL,ol);P[o+4].set(...HR,or);P[o+5].set(...FL,L.stoji?.12:.10);P[o+6].set(...FR,L.stoji?.12:.10);P[o+7].set(V.bits,V.style,V.pat,V.seed);P[o+8].set(...V.top,V.skin);P[o+9].set(...V.low,V.hair)}
  osvezi(X,Y,Z){if(!this.ok)return;const j=this.j,U=this.s.U,L=j.g.userData.lj||[],t=j.cas||0;this.n=0;this.viden=U.vsT.value.y>.5;let g=0,d=0;for(const q of L){if(q.gost!==undefined){if(q.gost<(j.tovor||0))this.daj(q,GOSTJE[q.gost],0,t)}else if(q.druzba!==undefined)this.daj(q,DRUZBA[q.druzba],0,t);else this.daj(q,{...SKIPER[this.kdo],...OBL[j.tip]},1,t)}
   const r=Math.hypot(X,Y,Z),n=Math.min(MX,this.n),bl=r<34;for(const k in this.M){const m=this.M[k];m.G.instanceCount=n;m.m.visible=n>0&&r<900&&(k==='hi')===bl}this.sen.visible=this.zrc.visible=n>0&&r<160}
+ // skupina ljudi na kopnem: iste mreze, svoja lega in svoje poze
+ obala(n){const o=Object.create(Ljudje.prototype),U=this.s.U;o.j={s:{th:0,fi:0,kr:0}};o.s=this.s;o.J=this.J;o.pz=Array.from({length:MX*NU},()=>new THREE.Vector4());o.viden=true;const lM={value:new THREE.Matrix4()},zr={value:new THREE.Vector3(0,-1e3,0)};o.R={};
+  for(const k in this.M){const s=this.M[k],G=new THREE.InstancedBufferGeometry();for(const a in s.G.attributes)G.setAttribute(a,s.G.attributes[a]);G.setIndex(s.G.index);G.boundingSphere=s.G.boundingSphere;G.instanceCount=Math.min(MX,n);const m=s.m.material.clone();m.uniforms={...s.m.material.uniforms,pz:{value:o.pz},lM,zrc:zr};const x=new THREE.Mesh(G,m);x.frustumCulled=false;x.renderOrder=1.85;x.visible=false;this.s.scena.add(x);o.R[k]=x}
+  o.pokazi=(v,bl,q,kx,ky,kz,t)=>{for(const k in o.R)o.R[k].visible=v&&(k==='hi')===bl;if(!v)return;const c=Math.cos(q.a),s=Math.sin(q.a);lM.value.set(c,0,s,q.x-kx,0,1,0,-ky,-s,0,c,q.z-kz,0,0,0,1);o.n=0;for(const[x,y,z,sm,st,V,gib]of q.L){const i=o.n*NU;o.daj({x,y:y+.02,z,s:sm,tla:st?y:y-.44,stoji:st},V,0,t);if(gib==='maha'){const w=Math.sin(t*.35)>-.35?1:0,f=Math.sin(t*6.2)*.13*w;o.pz[i+3].lerp(new THREE.Vector4(.34+f,mix1(.02,.98,w),.16,.7),.12)}else if(gib==='mreza'){const f=Math.sin(t*1.9)*.10;o.pz[i+3].set(.20,.18+f,.40,.35);o.pz[i+4].set(-.20,.18-f,.40,.35)}}};return o}
  skrij(){if(this.ok)for(const k in this.M)this.M[k].m.visible=false}}

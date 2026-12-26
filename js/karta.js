@@ -1,5 +1,7 @@
 // Podatki karte: nalaganje, dekodiranje v delavcu (worker), bloki po potrebi, projekcija.
 import {O} from './obmocje.js';
+import {TEREN} from './marina.js';
+const polF=new Float32Array(1),polU=new Uint32Array(polF.buffer),pol=v=>{polF[0]=v;const x=polU[0],s=(x>>>16)&0x8000,e=((x>>>23)&255)-112,m=x&0x7fffff;return e<=0?s:e>=31?s|0x7bff:s|(e<<10)|(m>>13)};
 import * as THREE from './three.min.js';
 export const BLOK=25600, POGLED_CELICA=100, CELICA=25;
 const osnova=new URL('../map/',import.meta.url);
@@ -121,6 +123,10 @@ export class Karta{
         const a=S>>(n-1),b=S>>n;gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,A);gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,cilj,n-1,plast);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,B);gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,cilj,n,plast);
         gl.blitFramebuffer(0,0,a,a,0,0,b,b,gl.COLOR_BUFFER_BIT,gl.LINEAR);if(n<3||n===N){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);this.rend.resetState()}}
       gl.deleteFramebuffer(A);gl.deleteFramebuffer(B);this.odmor=1}}
+  // rocno urejeni pristani: poglobljen vhod in nasuta riva
+  uredi(d,b){for(const[x0,z0,x1,z1,h,rob]of TEREN){const W=d.W,w=W-2,I=(v,o)=>Math.max(1,Math.min(w,Math.round((v-o)/5+1)));if(x1<b.x||z1<b.z||x0>b.x+5120||z0>b.z+5120)continue;const a=I(x0-rob,b.x),c=I(x1+rob,b.x),e=I(z0-rob,b.z),f=I(z1+rob,b.z),V=d.V,H=(h+400)*10;
+     for(let j=e;j<=f;j++)for(let i=a;i<=c;i++){const X=b.x+(i-1)*5,Z=b.z+(j-1)*5,q=Math.max(x0-X,X-x1,z0-Z,Z-z1),k=q<=0?1:rob?Math.max(0,1-q/rob):0,o=j*W+i;if(k<=0)continue;V[o]=Math.round(h<0?V[o]+(Math.min(V[o],H)-V[o])*k*k*(3-2*k):H);const p=((j-1)*w+i-1)*4;d.pk[p]=d.pk[p+1]=d.pk[p+2]=0;d.pk[p+3]=h>0?255:0}
+     for(let j=Math.max(1,e-1);j<=Math.min(w,f+1);j++)for(let i=Math.max(1,a-1);i<=Math.min(w,c+1);i++){const o=j*W+i,p=(j-1)*w+i-1,k=1/100,A=(V[o-1]-V[o+1])*k,B=(V[o-W]-V[o+W])*k,q=1/Math.sqrt(A*A+B*B+1);d.hf[p]=pol(V[o]/10-400);d.n[p*4]=127.5+127.5*A*q;d.n[p*4+1]=127.5+127.5*B*q}}}
   // tocke z najvisjo vrednostjo v sestih pasovih; true, ce so v graficnem pomnilniku res zapisane
   async preveri(gl,cilj,plast,D,S,ime){const T=[];for(let p=0;p<6;p++){let m=0,o=-1;for(let i=(p*S*S/6|0),e=((p+1)*S*S/6|0);i<e;i+=7)if(D[i]<0x7c00&&D[i]>m){m=D[i];o=i}if(m>0x4000)T.push([o%S,o/S|0,Math.pow(2,(m>>10)-15)*(1+(m&1023)/1024)])}if(!T.length)return true;
     await this.naslednja(ime+' pregled');const F=gl.createFramebuffer(),B=gl.createBuffer();gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F);gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,cilj,0,plast);const mo=gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;let f=null;
@@ -148,7 +154,7 @@ export class Karta{
     catch(e){console.warn('blok',k,e);this.prosto.push(p);await new Promise(r=>setTimeout(r,4000))}
     b.nalaga=false;this.vTeku--}
   async naloziKraj(b,p){b.nalaga=true;this.vTeku++;
-    try{const d=await this.dekodiraj(await this.beri(`k${b.n}.webp`),1,5,false);for(const[t,q]of[[this.hK,d.hf],[this.nK,d.n],[this.cK,d.pk]])await this.plastNa(t,p,q,'kraj');
+    try{const d=await this.dekodiraj(await this.beri(`k${b.n}.webp`),1,5,false);this.uredi(d,b);for(const[t,q]of[[this.hK,d.hf],[this.nK,d.n],[this.cK,d.pk]])await this.plastNa(t,p,q,'kraj');
       await this.naslednja('karta konec');b.V=d.V;b.W=d.W;b.plast=p;this.kraj[p].set(b.x,b.z,p,0)}
     catch(e){console.warn('kraj',e);this.krP.push(p);await new Promise(r=>setTimeout(r,4000))}b.nalaga=false;this.vTeku--}
   // visina terena / globina (m) za fiziko in kamero
