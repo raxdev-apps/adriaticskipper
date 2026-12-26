@@ -1,5 +1,6 @@
 // Zgodba "Pot na jug", Korak 11.1: kraji, legalni prevozi, prostor na colnu, denar, odklepanje krajev, shranjevanje.
 // Vse o igri dobi v A (glej klic v app.js). Kraji so izmerjeni na pravi karti (test/luke.py).
+import {napredek} from './oblak.js';
 import {ikona,besedilo,P} from './vmesnik.js';
 import {OBM,izberiObmocje,vObmocje} from './obmocje.js';
 import {VETROVI} from './svet.js';
@@ -213,7 +214,7 @@ export function kariera(A){
  const cas=m=>{const t=m/(HV[K.t]*.87);return t<1?Math.round(t*60/5)*5+' min':stev(t)+' h'};
  const znam=n=>{const N='http://www.w3.org/2000/svg',a=document.createElementNS(N,'svg'),u=document.createElementNS(N,'use');a.setAttribute('class','bi');a.setAttribute('viewBox','0 0 24 24');a.setAttribute('aria-hidden','true');u.setAttribute('href','#b-'+n);a.append(u);return a};
  // vsak zasluzek gre skozi tu: pri obrokih gre 30 % za coln
- const prihodek=v=>{const o=K.dolg>0?Math.min(K.dolg,Math.ceil(v*.3)):0;K.zasl+=v;K.den+=v-o;if(o){K.dolg-=o;setTimeout(()=>A.sporoci(K.dolg>0?`Obrok za čoln: ${eur(o)}. Ostane še ${eur(K.dolg)}.`:'Čoln je odplačan. Zdaj je zares tvoj!'),900)}return o};
+ const prihodek=v=>{napredek();const o=K.dolg>0?Math.min(K.dolg,Math.ceil(v*.3)):0;K.zasl+=v;K.den+=v-o;if(o){K.dolg-=o;setTimeout(()=>A.sporoci(K.dolg>0?`Obrok za čoln: ${eur(o)}. Ostane še ${eur(K.dolg)}.`:'Čoln je odplačan. Zdaj je zares tvoj!'),900)}return o};
  const danes=()=>Math.floor(ura()/24)-K.d0+1,dovo=()=>Math.max(3,K.dov||0)>=danes(),veter=()=>{const z=A.svet.vt.zd;return Math.hypot(z.x,z.z)},cena=k=>{const n=nakl(K.seme+k+Math.floor(ura()/24));n();return(.87+n()*.26)*(veter()>10?1.25:1)};
  // --- izleti z ribici: gostje placajo za ulov in mirno voznjo; dvakrat na dan nova ponudba
  const GOSTJE=['Družina iz Gradca','Prijatelja iz Celja','Oče in sin iz Zagreba','Sodelavci iz Münchna','Upokojena učitelja iz Verone','Fantovščina iz Novega mesta','Nejc in Tjaša iz Kranja','Zobozdravnik in njegova ekipa','Bratje iz Beljaka','Dedek in trije vnuki'];let izR=null;
