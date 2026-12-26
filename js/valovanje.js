@@ -14,13 +14,15 @@ export class Valovanje{
   const gls=`precision highp float;precision highp int;precision highp sampler2D;const float PI=3.14159265,G=9.81;const int N=256;vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}vec2 ei(float a){return vec2(cos(a),sin(a));}vec2 red(ivec2 p){return vec2(p.x<N/2?p.x:p.x-N,p.y<N/2?p.y:p.y-N);}`;
   const P=(f,u)=>{const m=new THREE.Mesh(tri,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:gls+f,uniforms:u,depthTest:false,depthWrite:false,blending:THREE.NoBlending}));m.frustumCulled=false;const s=new THREE.Scene();s.add(m);s.u=u;return s};
   // 1. brazda: z = h + i v/w; zavrti fazo, dodaj vir trupa (tanka ladja), zadusi
-  this.pB=P(`uniform sampler2D t;uniform float dt,uh,vy,vb;uniform vec2 pos,smer;uniform vec3 trup;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec2 n=red(p),k=n*2.*PI/${LB}.;float q=length(k);if(q<1e-5||abs(n.x)>126.||abs(n.y)>126.){o=vec4(0);return;}
+  this.pB=P(`uniform sampler2D t;uniform float dt,uh,vy,vb;uniform vec2 pos,smer;uniform vec3 trup;uniform vec4 dA[4],dB[4];out vec4 o;
+   // vir enega trupa: pretok vode okoli njega
+   vec2 vir(vec2 k,float q,vec2 ps,vec2 sm,vec3 tr,float u){float a=dot(k,sm),b=dot(k,vec2(-sm.y,sm.x)),x=a*6.3*tr.x,D=abs(x)<.05?1.:3.*(sin(x)-x*cos(x))/(x*x*x);float oz=exp(-b*b*.55*tr.z-q*.30*tr.x-a*a*.10*tr.z);return cm(vec2(0.,-u*a*D*11.*tr.y*oz),ei(-dot(k,ps)));}
+   void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec2 n=red(p),k=n*2.*PI/${LB}.;float q=length(k);if(q<1e-5||abs(n.x)>126.||abs(n.y)>126.){o=vec4(0);return;}
    float w=sqrt(G*q);vec2 z=texelFetch(t,p,0).rg;z=cm(z,ei(-w*dt))*exp(-dt*(.052+.020*q*q));
-   float a=dot(k,smer),b=dot(k,vec2(-smer.y,smer.x)),x=a*6.3*trup.x,D=abs(x)<.05?1.:3.*(sin(x)-x*cos(x))/(x*x*x);float A=1./${LB*LB}.;
-   float oz=exp(-b*b*.55*trup.z-q*.30*trup.x-a*a*.10*trup.z);vec2 f=ei(-dot(k,pos));
-   vec2 S=cm(vec2(0.,-uh*a*D*11.*trup.y*A*oz),f);// pretok vode okoli trupa
+   float a=dot(k,smer),b=dot(k,vec2(-smer.y,smer.x));float A=1./${LB*LB}.;vec2 f=ei(-dot(k,pos));
+   vec2 S=vir(k,q,pos,smer,trup,uh)*A;for(int i=0;i<4;i++)if(dB[i].w>0.)S+=vir(k,q,dA[i].xy,dA[i].zw,dB[i].xyz,dB[i].w)*A;// tudi drugi colni v blizini
    S+=f*(-vy*13.*trup.y*A)*exp(-a*a*5.*trup.z-b*b*.7*trup.z-q*.25*trup.x);S+=cm(f,ei(-a*4.6*trup.x))*(-vb*5.*trup.y*A)*exp(-(a*a*1.3+b*b*.6)*trup.z-q*.2*trup.x);
-   z+=S*dt;o=dot(z,z)<1e6?vec4(z,0,0):vec4(0);}`,{t:{value:null},dt:{value:0},uh:{value:0},vy:{value:0},vb:{value:0},pos:{value:new THREE.Vector2()},smer:{value:new THREE.Vector2(0,1)},trup:{value:new THREE.Vector3(1,1,1)}});
+   z+=S*dt;o=dot(z,z)<1e6?vec4(z,0,0):vec4(0);}`,{t:{value:null},dt:{value:0},uh:{value:0},vy:{value:0},vb:{value:0},pos:{value:new THREE.Vector2()},smer:{value:new THREE.Vector2(0,1)},trup:{value:new THREE.Vector3(1,1,1)},dA:{value:[0,1,2,3].map(()=>new THREE.Vector4())},dB:{value:[0,1,2,3].map(()=>new THREE.Vector4())}});
   // 2. spekter: visina, vodoraven pomik (ostri grebeni), brazda
   this.pS=P(`uniform sampler2D xi,z;uniform float cas;uniform vec4 js;uniform vec2 veter;out vec4 o;
    float am(vec2 k,float q){float f=sqrt(G*q)/(2.*PI),r=js.x/f,S=js.y*G*G*pow(2.*PI,-4.)*pow(f,-5.)*exp(-1.25*r*r*r*r)*exp2(exp(-(f/js.x-1.)*(f/js.x-1.)/.0128));float c=dot(k,veter)/q,D=mix(c>0.?.6366*c*c:0.,.159,.10+.25*smoothstep(1.,6.,q));return sqrt(S*D*f/(2.*q*q)*${(TAU/LA)**2}*.5)*smoothstep(${TAU/16.5},${TAU/13},q)*exp(-q*q*.0022);}
@@ -48,7 +50,9 @@ export class Valovanje{
  // v: {x,z,h,u,vy,vb} ali null
  korak(dt,v,kx,kz){if(v&&!(Math.abs(v.x+v.z+v.h+v.u+v.vy+v.vb)<1e9))v=null;const r=this.r,st=r.getRenderTarget(),ac=r.autoClear,U=this.U;r.autoClear=false;
   if(this.praz){this.praz=false;r.setClearColor(0,0);for(const t of[...this.s,...this.o]){r.setRenderTarget(t);r.clear()}}
-  const b=this.pB.u;if(v||this.ml>0){this.ml=v?25:this.ml-dt;if(v){b.pos.value.set(v.x%LB,v.z%LB);b.smer.value.set(Math.sin(v.h),-Math.cos(v.h))}b.uh.value=v?v.u:0;if(v?.T)b.trup.value.set(...v.T);b.vy.value=v?v.vy:0;b.vb.value=v?v.vb:0;b.t.value=this.s[0].texture;b.dt.value=Math.min(dt,.05);this.risi(this.pB,this.s[1]);this.s.reverse()}
+  const b=this.pB.u;if(v||this.ml>0){this.ml=v?25:this.ml-dt;if(v){b.pos.value.set(v.x%LB,v.z%LB);b.smer.value.set(Math.sin(v.h),-Math.cos(v.h))}b.uh.value=v?v.u:0;if(v?.T)b.trup.value.set(...v.T);b.vy.value=v?v.vy:0;b.vb.value=v?v.vb:0;b.t.value=this.s[0].texture;{const D=v&&this.drugi||[];for(let i=0;i<4;i++){const q=D[i];if(q){b.dA.value[i].set(q.x%LB,q.z%LB,Math.sin(q.h),-Math.cos(q.h));b.dB.value[i].set(...q.T,q.u)}else b.dB.value[i].w=0}}
+   // ob hitrejsem casu sled tece z ladjo, zato ostane prave oblike
+   b.dt.value=Math.min(dt*(v?.P||1),v?.P>1.5?.35:.05);this.risi(this.pB,this.s[1]);this.s.reverse()}
   this.pS.u.z.value=this.s[0].texture;this.risi(this.pS,this.f[0]);const f=this.pF.u;for(let o=0;o<2;o++)for(let n=1;n<N;n*=4){f.t.value=this.f[0].texture;f.ns.value=n;f.os.value=o;this.risi(this.pF,this.f[1]);this.f.reverse()}
   const q=this.pO.u;q.t.value=this.f[0].texture;q.pr.value=this.o[0].textures[0];q.dt.value=dt;this.risi(this.pO,this.o[1]);this.o.reverse();U.fA.value=this.o[0].textures[0];U.fB.value=this.o[0].textures[1];U.fW.value=this.f[0].texture;
   const m=a=>((a%LB)+LB)%LB;U.wP.value.set(m(kx),m(kz),this.ml>0?1:0);r.setRenderTarget(st);r.autoClear=ac}

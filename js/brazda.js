@@ -1,6 +1,6 @@
 // Pena in gladka sled za ladjo: mreza potuje z ladjo. R pena, G zmehcana (zracna) voda.
 import * as THREE from './three.min.js';
-const MAKS=24;
+const MAKS=36;
 export class Brazda{
  constructor(rend,U){this.r=rend;this.U=U;this.N=448;this.D=224;this.dx=this.D/this.N;this.ox=0;this.oz=0;this.akt=false;this.n=0;
   const mk=()=>new THREE.WebGLRenderTarget(this.N,this.N,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,generateMipmaps:false});this.a=mk();this.b=mk();
