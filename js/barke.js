@@ -60,6 +60,28 @@ export function modelBarka(G,H){const{mreza,cev,kv,sk,vrt,konec}=G,{bok,rob,zz,t
  mreza((u,v)=>[(u<.5?1:-1)*.05,mx(-1.35,.1,v),6.35+.55*Math.abs(u*2-1)],4,2,21,10);vijak(G,0,-.75,5.95,.45);
  return konec()}
 
+// obalna tovorna ladja: hisa na krmi, odprto skladisce z bloki belega kamna, dvigalo
+export function modelKamen(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,zz,tz}=H,ZK=11.5,vis=t=>mx(.55,1.0,om(t/.25)),P=velTrup(G,H,ZK,vis,90,48,39,.09,21),py=z=>P(tz(z)),VR=4;
+ // hisa in mostisce na krmi
+ const Y=py(7),Y1=Y+2.35,Y2=Y1+2.25;hisa(G,{z0:4.6,z1:9.9,w0:2.25,w1:2.20,y0:Y-.1,y1:Y1,sp:[],bo:[[.14,.24],[.44,.54],[.74,.84]],za:[],v0:.55,v1:.80,m:1,st:5});streha(G,2.5,4.3,10.3,Y1,1,.04);
+ hisa(G,{z0:4.8,z1:8.2,w0:2.10,w1:2.0,y0:Y1+.05,y1:Y2,nag:-.2,sp:okna(5,.045,.035),bo:okna(3,.07,.06),za:[[.18,.36],[.64,.82]],v0:.44,v1:.88,m:1});streha(G,2.4,4.2,8.5,Y2,1,.05);
+ for(const s of[-1,1])vrata(G,s*2.24,py(9)+.06,8.7,.76,1.86,s);
+ const M=Y1+.14;G.lj.push({x:0,y:0,z:6.2,stoji:1,tla:M,volan:[0,M+.86,5.7,.30,.2]});kv([-2.0,M,4.9],[2.0,M,4.9],[2.0,M,8.1],[-2.0,M,8.1],39);sk(-1.9,1.9,M,M+.9,4.98,5.5,1,0,.05,21);cev(krog(24,a=>[.30*Math.cos(a),M+.86+.29*Math.sin(a),5.7-.06*Math.sin(a)]),.022,21,0,6);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;cev([[0,M+.86,5.66],[.29*Math.cos(a),M+.86+.28*Math.sin(a),5.7]],.014,VR,0,5)}
+ {const y=Y2+.12;cev([[0,y,6.6],[0,y+2.6,6.7]],.09,1,0,8);radar(G,0,y+1.3,6.5,1);cev([[-1.8,y,7.6],[-1.9,y+3.8,7.8]],.018,1,0,5);cev([[1.8,y,7.6],[1.9,y+3.2,7.8]],.018,1,0,5);for(const s of[-1,1])cev([[s*2.0,y+.22,6.6],[s*2.0,y+.22,7.8]],v=>v<.02||v>.98?.05:.27,1,0,12);sk(-.07,.07,y+2.6,y+2.76,6.63,6.77,17,0,.02)}
+ sk(2.44,2.60,Y2-.5,Y2-.27,5.2,5.6,13,0,.03);sk(-2.60,-2.44,Y2-.5,Y2-.27,5.2,5.6,45,0,.03);
+ // dimnik in zadnja ograja
+ sk(-.6,.6,Y1+.1,Y1+1.9,8.7,9.7,90,0,.14);cev([[0,Y1+1.85,9.2],[0,Y1+2.35,9.35]],.14,21,0,8);ograja(G,[[-2.35,Y1+.12,8.3],[-2.35,Y1+.12,10.15],[0,Y1+.12,10.2],[2.35,Y1+.12,10.15],[2.35,Y1+.12,8.3]],.95,1,.022,2);
+ // skladisce: rob in bloki
+ const h=py(-1),r=h+.75;for(const s of[-1,1])sk(Math.min(s*2.18,s*2.32),Math.max(s*2.18,s*2.32),h-.05,r,-6.6,3.2,90,0,.04);for(const z of[-6.6,3.1])sk(-2.32,2.32,h-.05,r,z,z+.14,90,0,.04);
+ let n=0;for(let i=0;i<6;i++){const z=-6.25+i*1.56;for(let k=0;k<3;k++){const v=.95+.22*((i*5+k*3)%4)/3,x=-1.42+k*1.42,d=.05*Math.sin(n*2.3);sk(x-.62,x+.62,h+.05,h+.05+v,z+d,z+1.36+d,91,0,.05);if((i*3+k*2)%5>1){const w=.55+.2*((i+k)%2);sk(x-.55+d,x+.52+d,h+.08+v,h+.08+v+w,z+.10-d,z+1.22-d,91,0,.05)}n++}}
+ // dvigalo med skladiscem in premcem
+ {const y=py(-7.6);cev([[0,y,-7.5],[0,y+5.6,-7.5]],v=>mx(.24,.17,v),22,0,12);cev([[0,y+4.9,-7.4],[1.1,y+6.7,-1.6]],v=>mx(.16,.09,v),22,0,8);cev([[0,y+5.6,-7.5],[1.1,y+6.7,-1.7]],.018,6,0,4);cev([[1.1,y+6.7,-1.7],[1.1,y+3.6,-1.7]],.016,6,0,4);sk(.98,1.22,y+3.3,y+3.6,-1.82,-1.58,21,0,.04);luc(G,0,y+5.5,-7.2)}
+ // premec
+ for(const s of[-1,1]){const T=[];for(let i=0;i<=6;i++){const t=mx(.015,.17,i/6);T.push([s*(bok(t)-.08),rob(t)+.05,zz(t)])}ograja(G,T,.85,1,.022,2);for(const z of[-9.2,10.7]){const x=s*(bok(tz(z))-.5);for(const e of[-.18,.18])cev([[x,py(z),z+e],[x,py(z)+.5,z+e]],.08,21,0,9)}
+  for(const z of[-5,-1.5,2,6]){const X=s*(bok(tz(z))+.14),y=rob(tz(z))-.8;cev(krog(16,a=>[X,y+.33*Math.sin(a),z+.33*Math.cos(a)]),.12,21,0,7);cev([[X,y+.4,z],[s*bok(tz(z)),rob(tz(z)),z]],.02,21,0,4)}}
+ valj(G,-.7,.7,py(-9.2)+.46,-9.2,.25,VR,16);vrv(G,-1.0,py(-8.4)+.03,-8.4,.34);
+ mreza((u,v)=>[(u<.5?1:-1)*.10,mx(-2.7,-.2,v),10.7+1.1*Math.abs(u*2-1)],4,2,21,10);vijak(G,0,-1.75,9.9,1.0);
+ return konec()}
 export function modelNevera(G,H){const{mreza,cev,kv,sk,vrt,konec}=G,{bok,rob,zz,tz}=H,ZK=11.5,ZF=-6.6,tf=tz(ZF),vis=t=>t<tf?.18:mx(.95,1.02,om((t-tf)/.3)),P=velTrup(G,H,ZK,vis,47,48,39,.09,48),py=z=>P(tz(z)),VR=4;
  for(const s of[-1,1]){const A=[];for(let i=0;i<=36;i++){const t=mx(.03,.995,i/36);A.push([s*(bok(t)*(t<.2?.985:1)+.03),rob(t)-1.12,zz(t)])}cev(A,.08,47,0,6);// bok pod dvignjeno palubo
   }

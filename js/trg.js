@@ -28,7 +28,7 @@ export const TRG={
  odisej:{c:690000,k:'g',n:3,d:'Najbolje plačani izleti in najem'}};
 export const MESTA={koper:1,izola:1,piran:1,trst:2,umag:1,porec:2,rovinj:2,pulj:3,cres:1,mlosinj:3,zadar:3,biograd:3,murter:2,vodice:2,sibenik:3,vis:1,komiza:1,trogir:2,split:3,bmilna:2,makarska:2,hvar:2,korcula:2,velaluka:2,dubrovnik:3};
 // hitrost v vozlih za racun poti in casa
-export const HV={veslo:2.2,veslom:4.2,pasara:6,ribic:11,barka:8.5,nevera:9,coln:11,gumenjak:18,strela:24,orka:24,lastovka:12,tramontana:24,levanda:21,ostro:19,aurora:18,neptun:15,delfin:15.5,albatros:13,trizob:21,kraljica:18,severnica:14,volk:11.5,perla:15.5,korzar:15,jadrnica:6.5,sirena:7,kalipso:8,odisej:8};
+export const HV={veslo:2.2,veslom:4.2,pasara:6,ribic:11,barka:8.5,nevera:9,kamen:8.5,coln:11,gumenjak:18,strela:24,orka:24,lastovka:12,tramontana:24,levanda:21,ostro:19,aurora:18,neptun:15,delfin:15.5,albatros:13,trizob:21,kraljica:18,severnica:14,volk:11.5,perla:15.5,korzar:15,jadrnica:6.5,sirena:7,kalipso:8,odisej:8};
 const NUJ=[['Zdravilo za nujni primer',1],['Motorni del za trajekt',2],['Dokumenti za notarja',1],['Kuharjeva pozabljena torba',1],['Rezervni propeler',3],['Vodni taksi: par na poroko',2],['Vodni taksi: igralka na snemanje',2],['Vodni taksi: poslovnež na sestanek',1],['Torta za sto gostov',2],['Zvočniki za koncert',4]];
 const FN={coln:.75,gumenjak:1.2,strela:2.6,orka:4.6,tramontana:9};
 const GO=['Trije bratje iz Maribora','Prijateljice iz Ljubljane','Mladoporočenca iz Dunaja','Fotografinja in ekipa','Zbor upokojencev iz Kranja','Podjetje na izletu','Profesor in njegovi študenti','Slavljenka z najboljšo prijateljico'];

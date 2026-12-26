@@ -26,7 +26,7 @@ export function viharji(A,H){
  // izbere vrsto viharja za pokrajino in letni cas
  const vrsta=()=>{const k=K().zg?.k||0,w=A.nap.zimska?.()??0,r=Math.random();let P=K().obm==='sever'?k<9?{nevera:.75,burja:.25}:{burja:.6,nevera:.22,oluja:.18}:K().obm==='zadar'?{megla:.27,burja:.27,nevera:.28,oluja:.18}:{oluja:.36,nevera:.34,burja:.17,megla:.13};P={...P};for(const i in P){P[i]*=i==='nevera'||i==='megla'?1.15-.75*w:.8+.9*w;if(i===S().zad)P[i]*=.35}let s=0;for(const i in P)s+=P[i];let x=r*s;for(const i in P)if((x-=P[i])<=0)return i;return'nevera'};
  const prag=()=>{const k=K().zg?.k||0,o=k<9?[8,15]:k<15?[10,20]:k<29?[12,24]:[14,30],g={mirno:2.4,obicajno:1,pogosto:.24}[gostota()]||1,w=A.nap.zimska?.()??0;return(o[0]+Math.random()*(o[1]-o[0]))*g*(1.12-.45*w)};
- const mozno=()=>{const k=K(),z=k.zg?.k||0;return k.t!=='veslo'&&!H.tu()&&!b().tone&&(z>=4||!k.zg)&&![10,23,24,27,42].includes(z)&&H.meja()>=99&&!H.miruj()&&!k.izl&&!nevaren(3)};
+ const mozno=()=>{const k=K(),z=k.zg?.k||0;return k.t!=='veslo'&&!H.tu()&&!b().tone&&(z>=4||!k.zg)&&![10,23,24,27,44,57].includes(z)&&H.meja()>=99&&!H.miruj()&&!k.izl&&!nevaren(3)};
  // naslednje ali sedanje nevarno vreme v u urah
  const nevaren=u=>{const V=A.nap.V,M=meja(k_t());for(let i=A.nap.i;i<V.length;i++){const q=V[i];if(q.od>ura()+u)break;const n=V[i+1];if(n&&n.od<=ura()||A.nap.skrit(q))continue;if(q.vih||vz(q)>M[1])return{q,i,do_:n?n.od:q.od+6}}return null},k_t=()=>K().t;
  const sprozi=v=>{const s=S(),M=meja(k_t());v||=vrsta();s.m=0;s.p=prag();s.n++;s.zad=v;zav=null;const p=REK[v].filter(q=>q[0]==='mare'?K().pos?.mare:q[0]==='tonci'?(K().zg?.k||0)>=9:1),o=p[Math.floor(Math.random()*p.length)]||['pepi','Kraa! Vreme se bo pokvarilo.'];

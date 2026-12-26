@@ -1,7 +1,7 @@
 // Oblak: skupna Google prijava RAXDEV (/assets/rx-cloud/rx-cloud.js). Zgodba se shrani v racun, brez povezave ostane na napravi.
 // Kjer skupne knjiznice ni (testi, kopija igre drugje), se gumbi skrijejo in igra dela naprej kot prej.
 const $=i=>document.getElementById(i),R=self.RXCloud,KL='as-kariera',beri=o=>{try{return JSON.parse(o?.[KL]||'null')}catch{return null}};
-const POG=[[29,5],[22,4],[15,3],[8,2]];
+const POG=[[49,7],[34,6],[29,5],[22,4],[15,3],[8,2]];
 export const opis=o=>{const k=beri(o);if(!k)return'';const z=k.zg?.k||0,p=POG.find(q=>z>=q[0])?.[1]||1;return`${p}. poglavje, ${Math.round(k.den||0).toLocaleString('sl')} €, dostav: ${k.st||0}`};
 // nova, se nezaceta igra ne sme prepisati shranjene
 export const prazno=o=>{const k=beri(o);return!k||!(k.zg?.k>0)&&!(k.st>0)&&(k.den||0)<=40&&!(k.zasl>0)};

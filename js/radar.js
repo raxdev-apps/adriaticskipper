@@ -6,7 +6,7 @@ import {letni,OPIS} from './koledar.js';
 import {ikona} from './vmesnik.js';
 const $=i=>document.getElementById(i),PI=Math.PI,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 // do katerega vetra (vozli) je s posameznim colnom varno in do katerega gre se previdno
-const MEJA={veslo:[9,14],veslom:[12,18],pasara:[18,25],coln:[14,20],gumenjak:[17,24],ribic:[21,29],strela:[20,28],orka:[22,30],lastovka:[24,32],barka:[30,40],nevera:[42,56],jadrnica:[24,34],sirena:[25,35],kalipso:[25,35],odisej:[27,37],tramontana:[27,36],levanda:[28,38],ostro:[31,42],aurora:[33,44]};
+const MEJA={veslo:[9,14],veslom:[12,18],pasara:[18,25],coln:[14,20],gumenjak:[17,24],ribic:[21,29],strela:[20,28],orka:[22,30],lastovka:[24,32],barka:[30,40],nevera:[42,56],kamen:[34,46],jadrnica:[24,34],sirena:[25,35],kalipso:[25,35],odisej:[27,37],tramontana:[27,36],levanda:[28,38],ostro:[31,42],aurora:[33,44]};
 export const meja=t=>MEJA[t]||[40,56];
 const cas=u=>{const m=Math.max(5,Math.round(u*60/5)*5);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')},stev=v=>v.toFixed(1).replace('.',',');
 const STR=['severa','severovzhoda','vzhoda','jugovzhoda','juga','jugozahoda','zahoda','severozahoda'],stran=k=>STR[Math.round(((k%360)+360)%360/45)%8];
