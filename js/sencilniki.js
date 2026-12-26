@@ -9,9 +9,10 @@ float vKraju(vec2 a,int i){vec2 q=a-kraj[i].xy;q=min(q,5120.-q);return kraj[i].w
 const vec2 S0=vec2(${SX}.,${SZ}.);const vec2 SR=vec2(${CX}.,${CZ}.);
 vec2 uS(vec2 a){return((a-S0)/500.+.5)/2049.;}
 float vDal(vec2 a){vec2 e=min(a,vel-a);return smoothstep(0.,4000.,min(e.x,e.y));}
+float dobra(float q,float p){return abs(q)<.0005&&p>2.5?0.:1.;}
 float visina(vec2 a){float dl=vDal(a),z=dl<1.?textureLod(hS,uS(a),0.).r:0.;if(dl<=0.)return z;a=clamp(a,vec2(0),vel);float p=textureLod(hP,(a*.01+.5)/(vel*.01+1.),0.).r;
- vec2 b=min(floor(a/25600.),vec2(7,4));vec2 q=blok[int(b.y*8.+b.x)];if(q.x>=0.)p=mix(p,textureLod(hD,vec3(((a-b*25600.)*.04+.5)/1025.,q.x),0.).r,q.y);
- for(int i=0;i<3;i++){float w=vKraju(a,i);if(w>0.)p=mix(p,textureLod(hK,vec3(((a-kraj[i].xy)*.2+.5)/1025.,kraj[i].z),0.).r,w);}return mix(z,p,dl);}float plit(vec2 p){float d=-visina(p);return clamp(d*.25,0.,1.)*(1.+.24*(1.-smoothstep(5.,22.,d))*smoothstep(2.,5.,d));}
+ vec2 b=min(floor(a/25600.),vec2(7,4));vec2 q=blok[int(b.y*8.+b.x)];if(q.x>=0.){float g=textureLod(hD,vec3(((a-b*25600.)*.04+.5)/1025.,q.x),0.).r;p=mix(p,g,q.y*dobra(g,p));}
+ for(int i=0;i<3;i++){float w=vKraju(a,i);if(w>0.){float g=textureLod(hK,vec3(((a-kraj[i].xy)*.2+.5)/1025.,kraj[i].z),0.).r;p=mix(p,g,w*dobra(g,p));}}return mix(z,p,dl);}float plit(vec2 p){float d=-visina(p);return clamp(d*.25,0.,1.)*(1.+.24*(1.-smoothstep(5.,22.,d))*smoothstep(2.,5.,d));}
 vec4 pokrov(vec2 a){vec4 p=textureLod(cP,(a*.01+.5)/(vel*.01+1.),0.);vec2 b=min(floor(a/25600.),vec2(7,4));vec2 q=blok[int(b.y*8.+b.x)];if(q.x>=0.)p=mix(p,textureLod(cD,vec3(((a-b*25600.)*.04+.5)/1025.,q.x),0.),q.y);
  for(int i=0;i<3;i++){float w=vKraju(a,i);if(w>0.)p=mix(p,textureLod(cK,vec3(((a-kraj[i].xy)*.2+.5)/1025.,kraj[i].z),0.),w);}return p;}
 // oblacni zid fronte, ki se dviga nad obzorjem
@@ -38,9 +39,9 @@ f:SKUPNO+MATER+`uniform sampler2D satP,satS;uniform sampler2DArray satD;uniform 
 void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);float vH=vH0;if(dot(vR,vR)>9e8)vH=visina(vA);if(vH<=0.)discard;float r=length(vR.xz),dh=sqrt(R2*max(kam.y,1.)),za=r-dh;if(za>0.&&vH<za*za/R2)discard;
  vec2 dx=dFdx(vA),dy=dFdy(vA);vec4 n4=textureGrad(nP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel);
  vec2 b=min(floor(vA/25600.),vec2(7,4));vec2 q=blok[int(b.y*8.+b.x)];
- if(q.x>=0.)n4=mix(n4,textureGrad(nD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.),q.y);
- vec4 pk=textureGrad(cP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel);if(q.x>=0.)pk=mix(pk,textureGrad(cD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.),q.y);
- if(r<16000.)for(int i=0;i<3;i++){float w=vKraju(vA,i);if(w>0.){vec3 u=vec3(((vA-kraj[i].xy)*.2+.5)/1025.,kraj[i].z);n4=mix(n4,textureGrad(nK,u,dx*.2/1025.,dy*.2/1025.),w);pk=mix(pk,textureGrad(cK,u,dx*.2/1025.,dy*.2/1025.),w);}}
+ float qd=0.;if(q.x>=0.){vec4 t=textureGrad(nD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.);qd=q.y*step(.5,t.a);n4=mix(n4,t,qd);}
+ vec4 pk=textureGrad(cP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel);if(q.x>=0.)pk=mix(pk,textureGrad(cD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.),qd);
+ if(r<16000.)for(int i=0;i<3;i++){float w=vKraju(vA,i);if(w>0.){vec3 u=vec3(((vA-kraj[i].xy)*.2+.5)/1025.,kraj[i].z);vec4 t=textureGrad(nK,u,dx*.2/1025.,dy*.2/1025.);w*=step(.5,t.a);n4=mix(n4,t,w);pk=mix(pk,textureGrad(cK,u,dx*.2/1025.,dy*.2/1025.),w);}}
 {float dl=vDal(vA);if(dl<1.){vec2 u=uS(vA),ux=dx/1024500.,uy=dy/1024500.;n4=mix(textureGrad(nS,u,ux,uy),n4,dl);pk=mix(textureGrad(cS,u,ux,uy),pk,dl);}}
  vec2 nn=n4.xy*2.-1.;vec4 s1=texture(sum,vA/5200.),s2=(texture(sum,vA/610.)+texture(sum,mat2(.857,.515,-.515,.857)*vA/970.)-1.)*.76+.5,s3=mix((texture(sum,vA/47.)+texture(sum,mat2(.766,.643,-.643,.766)*vA/73.)-1.)*.74+.5,vec4(.5),smoothstep(900.,3500.,length(vR))*.7);
  float bl=exp(-r/2600.),bl2=exp(-r/420.);nn+=((s2.ba-.5)*.30+(s3.ba-.5)*.55*bl2)*exp(-r/9000.);
