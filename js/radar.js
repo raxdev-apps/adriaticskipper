@@ -2,6 +2,7 @@
 import {VETROVI} from './svet.js';
 import {HV} from './trg.js';
 import {uraB} from './napoved.js';
+import {letni,OPIS} from './koledar.js';
 import {ikona} from './vmesnik.js';
 const $=i=>document.getElementById(i),PI=Math.PI,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 // do katerega vetra (vozli) je s posameznim colnom varno in do katerega gre se previdno
@@ -20,11 +21,13 @@ export function radar(A){let tm=null;const el=(t,c,b)=>{const e=document.createE
   n=['Varno za plovbo','Previdno, lahko bo težko','Nevarno, ne izpluj'][o.k];if(p.R&&p.ime==='cilj na karti')s.push(`Pot do cilja: ${stev(p.milj)} milje, okoli ${cas(t)}.`);else s.push(p.R?`${cil}: ${stev(p.milj)} milje, okoli ${cas(t)}.`:'Pot ni nastavljena, zato velja za naslednje 3 ure.');
   s.push(o.k?`${h.od<=u0+.1?'Zdaj piha':'Okoli '+uraB(h.od)+' pride'} ${h.od<=u0+.1?q.toLowerCase():q.toLowerCase()}, ${h.vz} vozlov z ${stran(VETROVI[h.v].smer)}. Tvoj čoln je varen do ${M[0]} vozlov.`:`Najmočnejši veter bo ${q.toLowerCase()}, ${h.vz} vozlov. Tvoj čoln zmore ${M[0]}.`);
   if(o.k)s.push(bolj?`Bolje bo od ${uraB(bolj.ura)}${bolj.ura-u0>24||Math.floor(bolj.ura/24)>Math.floor(u0/24)?' jutri':''}. Do takrat počakaj v pristanu.`:o.k===2?'V bližnjih urah se ne umiri. Poišči zavetje.':'Drži se blizu obale in glej nebo.');
-  if(p.nap.akt){const d=p.nap.tlak()-p.nap.tlak(u0+3);if(d>3&&o.k<2)s.push('Tlak hitro pada. Vreme se lahko pokvari prej, kot kaže napoved.');const pr=(u0+t)%24;if(p.R&&(pr>20.8||pr<5)&&u0%24>5&&u0%24<20.8)s.push('Prispel boš v temi, okoli '+uraB(u0+t)+'.')}
+  if(p.nap.akt){const d=p.nap.tlak()-p.nap.tlak(u0+3);if(d>3&&o.k<2)s.push('Tlak hitro pada. Vreme se lahko pokvari prej, kot kaže napoved.');const pr=(u0+t)%24,[vz,zz]=p.nap.sonce;if(p.R&&(pr>zz+.7||pr<vz-.7)&&u0%24>vz-.7&&u0%24<zz+.7)s.push('Prispel boš v temi, okoli '+uraB(u0+t)+'.')}
   if(p.R&&p.T.gor&&!p.T.sonce&&(p.T.poraba||0)*t*.85>p.b.gor)s.push('Za to pot imaš premalo goriva.');return[n,s]};
  const risi=()=>{const p=podatki(),o=ocena(p),[n,s]=nasvet(p,o),C=$('raN'),q=A.svet.vt.zd;C.dataset.k=o.k;C.replaceChildren(ikona(['mirno','veter','orkan'][o.k]),el('b',0,n),...s.map(t=>el('span',0,t)));
   // ure naprej
-  const U=$('raU');U.replaceChildren();if(p.nap.akt)for(const z of p.nap.seznam(6)){const d=el('div'),k=o.kat(z.vz);d.dataset.k=k;const kot=el('i');kot.style.transform=`rotate(${VETROVI[z.v].smer+180}deg)`;kot.append(ikona('raP'));d.append(el('small',0,z.zdaj?'Zdaj':(z.dan>0?'jutri ':'')+uraB(z.ura)),kot,el('b',0,VETROVI[z.v].ime),el('span',0,z.vz+' vz'));U.append(d)}U.hidden=!p.nap.akt;
+  const U=$('raU');U.replaceChildren();if(p.nap.akt)for(const z of p.nap.seznam(6)){const d=el('div'),k=o.kat(z.vz);d.dataset.k=k;const kot=el('i');kot.style.transform=`rotate(${VETROVI[z.v].smer+180}deg)`;kot.append(ikona('raP'));d.append(el('small',0,z.zdaj?'Zdaj':(z.dan>0?'jutri ':'')+uraB(z.ura)),kot,el('b',0,VETROVI[z.v].ime),el('span',0,z.vz+' vz'),el('small',0,Math.round(p.nap.temp(z.ura)[0])+' °C'));U.append(d)}U.hidden=!p.nap.akt;
+  // danes: datum, temperature, sonce
+  {const X=$('raT');X.hidden=!p.nap.akt;if(p.nap.akt){const[a,b,c]=p.nap.temp(),[v,z]=p.nap.sonce,l=letni(p.nap.dl()),t=(n,q,m)=>{const d=el('div');d.append(el('small',0,n),el('b',0,q),el('span',0,m));return d};X.replaceChildren(t(l,p.nap.datum.b,uraB(p.nap.ura)),t('Zrak',Math.round(a)+' °C',Math.abs(a-b)>1.5?'na vetru kot '+Math.round(b)+' °C':'v senci'),t('Morje',Math.round(c)+' °C',c<14?'mrzlo':c<20?'hladno':'za kopanje'),t('Sonce',uraB(v)+' – '+uraB(z),'dan traja '+Math.round(z-v)+' h'),el('p',0,OPIS[l]))}}
   $('raP').textContent=`Zdaj ${VETROVI[p.vetr]?.ime.toLowerCase()||'veter'}, ${Math.round(q.v)} vozlov z ${stran(VETROVI[p.vetr]?.smer||0)}. Valovi ${stev(A.svet.hs)} m.`+(p.nap.akt?` Tlak ${Math.round(p.nap.tlak())} hPa.`:'');slika(p,o)};
  // slika radarja: obala, veter, padavine, fronta in pot
  let ob=null;const slika=(p,o)=>{const c=$('raC'),D=Math.min(2,devicePixelRatio||1),S=300;c.width=c.height=S*D;const g=c.getContext('2d');g.scale(D,D);const r=S/2,b=p.b;let dm=0;if(p.R)for(const q of p.R)dm=Math.max(dm,Math.hypot(q[0]-b.x,q[1]-b.z));const R=om(dm*1.15,6000,60000),k=r/R;g.save();g.beginPath();g.arc(r,r,r-1,0,2*PI);g.clip();g.fillStyle='#0b2b3c';g.fillRect(0,0,S,S);
