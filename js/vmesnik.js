@@ -26,6 +26,8 @@ export const P={
  neptun:{i:'Superjahta Neptun',k:'y',d:'58 m',g:'2 x 4500 KM',vz:18,mor:5,vod:1,o:'Siva orjakinja z ravnim premcem, tremi nadstropji in bazenom na vrhu.'},
  delfin:{i:'Superjahta Delfin',k:'y',d:'72 m',g:'2 x 6500 KM',vz:19,mor:5,vod:1,o:'Bela, gladka kot delfin. Namesto jambora ima plavut, na krovu pa štiri bazene.'},
  volk:{i:'Solarni katamaran Volk X',k:'y',d:'43 m',g:'elektrika in sonce',vz:12,mor:4,vod:1,o:'Tih kot volk. Podnevi ga polni sonce, zato goriva skoraj ne rabi. Počasnejši od drugih velikih.'},
+ albatros:{i:'Mega jadrnica Albatros',k:'y',d:'88 m',g:'2400 m² jader',vz:17,mor:5,vod:1,o:'Trije vrtljivi jambori in petnajst jader, ki se sama obrnejo v veter.'},
+ severnica:{i:'Mega jadrnica Severnica',k:'y',d:'128 m',g:'3700 m² jader',vz:18,mor:5,vod:1,o:'Srebrna ladja prihodnosti. Največja jadrnica na Jadranu.'},
  perla:{i:'Superjahta Perla',k:'y',d:'92 m',g:'2 x 9000 KM',vz:19,mor:5,vod:1,o:'Bela gospa s štirimi nadstropji, pristajalnim krogom na premcu in dvema čolnoma ob boku.'},
  korzar:{i:'Superjahta Korzar',k:'y',d:'104 m',g:'2 x 12000 KM',vz:18,mor:5,vod:1,o:'Največja od vseh. Črn trup, šest belih teras in balkon za vsako sobo.'},
  jadrnica:{i:'Regatna jadrnica Maestra',k:'j',d:'13 m',g:'Jadra in motor',vz:9,mor:3,vod:4,o:'Temna jadra in lahek trup. Najhitreje se odzove na veter.'},

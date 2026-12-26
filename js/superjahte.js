@@ -5,20 +5,20 @@ import {blaz} from './jadra.js';
 import {lupina,volan,krogla,kabina,lezisce,mizaS,kavc,stoli,luci,palubaY,nagni,premecOgr,mx,om,gl} from './jahte.js';
 const PI=Math.PI;
 // tloris nadstropja: elipticen nos od z0 do z0+al, nato ravna boka do z1; u 0 levo zadaj, .5 nos, 1 desno zadaj; d = odmik navznoter
-const tloris=(B,z0,al,z1,Bs=B,n=1)=>(u,d=0)=>{const c=u*2-1,q=Math.abs(c),s=Math.sign(c)||1;if(q<.5){const a=q*PI;return[s*(B-d)*Math.pow(Math.sin(a),n),z0+d+(al-d)*(1-Math.cos(a))]}const k=(q-.5)*2;return[s*(mx(B,Bs,gl(0,1,k))-d),mx(z0+al,z1,k)]};
+export const tloris=(B,z0,al,z1,Bs=B,n=1)=>(u,d=0)=>{const c=u*2-1,q=Math.abs(c),s=Math.sign(c)||1;if(q<.5){const a=q*PI;return[s*(B-d)*Math.pow(Math.sin(a),n),z0+d+(al-d)*(1-Math.cos(a))]}const k=(q-.5)*2;return[s*(mx(B,Bs,gl(0,1,k))-d),mx(z0+al,z1,k)]};
 // streha z zaobljenim robom in rahlim napihom; m barva
-const streha=({mreza,kv},T,y,t,m,kr=.12,ru=.22,n=72)=>{mreza((u,v)=>{const p=T(u);return[p[0]*v,y+kr*(1-v*v),p[1]]},n,3,m);mreza((u,v)=>{const a=v*PI,p=T(u,-ru*Math.sin(a));return[p[0],y-t/2+t/2*Math.cos(a),p[1]]},n,6,m);mreza((u,v)=>{const p=T(u);return[p[0]*v,y-t,p[1]]},n,1,1);const a=T(0),b=T(1);kv([a[0]-ru,y-t,a[1]],[b[0]+ru,y-t,b[1]],[b[0]+ru*.4,y,b[1]],[a[0]+ru*.4,y,a[1]],m)};
-const stena=({mreza},T,y0,y1,d0,d1,m,u0=0,u1=1,n=64)=>mreza((u,v)=>{const p=T(mx(u0,u1,u),mx(d0,d1,v));return[p[0],mx(y0,y1,v),p[1]]},n,2,m);
-const zadaj=({kv,cev},T,y0,y1,d)=>{const a=T(0,d),b=T(1,d);kv([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],64);for(let i=0;i<=5;i++){const x=mx(a[0],b[0],i/5);cev([[x,y0,a[1]+.03],[x,y1,a[1]+.03]],.045,4,0,4)}};
-const letve=({cev},T,y0,y1,d0,d1,U,m=21,r=.045)=>{for(const u of U){const a=T(u,d0-.02),b=T(u,d1-.02);cev([[a[0],y0,a[1]],[b[0],y1,b[1]]],r,m,0,4)}};
-const tla=({mreza},T,y,d,m=63,n=64)=>mreza((u,v)=>{const p=T(u,d);return[p[0]*v,y,p[1]]},n,2,m);
-const ogr=(G,T,y,d,u0,u1,n,h=1.0)=>ograja(G,Array.from({length:n+1},(_,i)=>{const p=T(mx(u0,u1,i/n),d);return[p[0],y,p[1]]}),h,4,.026,3);
-const cezKrmo=(G,T,y,d,n,h=1.0)=>{const a=T(0,d),b=T(1,d);ograja(G,Array.from({length:n+1},(_,i)=>[mx(a[0],b[0],i/n),y,a[1]-.15]),h,4,.026,3)};
-const lezalnik=(G,x,z,y,s=1)=>{G.sk(x-.36,x+.36,y,y+.24,z-1.0,z+1.0,63,0,.03);blaz(G,x-.34,x+.34,y+.24,z-.98,z+.98,.10,53);blaz(G,x-.32,x+.32,y+.32,z-s*.78-.18,z-s*.78+.18,.22,53)};
-const bazen=(G,x,z,y,a,b,m=1)=>{G.mreza((u,v)=>{const t=u*2*PI,k=mx(1.16,1,v);return[x+a*k*Math.cos(t),y+.34*Math.sin(v*PI/2),z+b*k*Math.sin(t)]},32,3,m);G.mreza((u,v)=>{const t=u*2*PI;return[x+a*v*Math.cos(t),y+.27,z+b*v*Math.sin(t)]},32,2,70)};
-const sencnik=(G,x,z,y)=>{G.cev([[x,y,z],[x,y+2.5,z]],.035,4,0,6);G.vrt([[1.65,2.28],[.9,2.52],[.05,2.72]],x,y,z,53,8)};
-const krmilnica=(G,y,z,w)=>{G.sk(-w,w,y,y+.95,z-.55,z+.30,21,0,.08);for(const x of[-1.35,-.62,.62,1.35])G.kv([x-.25,y+.93,z+.02],[x+.25,y+.93,z+.02],[x+.25,y+1.10,z-.07],[x-.25,y+1.10,z-.07],44);volan(G,0,y+.92,z+.56,.25);for(const x of[0,-1.4,1.4]){G.sk(x-.08,x+.08,y,y+.56,z+1.15,z+1.31,4,0,.02);blaz(G,x-.34,x+.34,y+.54,z+.90,z+1.50,.13,53);blaz(G,x-.32,x+.32,y+.64,z+1.42,z+1.56,.72,53)}clovek(G,0,y+.73,z+1.22,{tla:y,volan:[0,y+.92,z+.56,.25,.45]})};
-const krmneStopnice=(G,H,x0,x1,y0,y1,z0,z1,n,m)=>{for(const s of[-1,1])for(let i=0;i<n;i++)G.sk(Math.min(s*x0,s*x1),Math.max(s*x0,s*x1),y0-.4,mx(y1,y0,(i+1)/n),mx(z0,z1,i/n),mx(z0,z1,(i+1.25)/n),m,0,.03,63)};
+export const streha=({mreza,kv},T,y,t,m,kr=.12,ru=.22,n=72)=>{mreza((u,v)=>{const p=T(u);return[p[0]*v,y+kr*(1-v*v),p[1]]},n,3,m);mreza((u,v)=>{const a=v*PI,p=T(u,-ru*Math.sin(a));return[p[0],y-t/2+t/2*Math.cos(a),p[1]]},n,6,m);mreza((u,v)=>{const p=T(u);return[p[0]*v,y-t,p[1]]},n,1,1);const a=T(0),b=T(1);kv([a[0]-ru,y-t,a[1]],[b[0]+ru,y-t,b[1]],[b[0]+ru*.4,y,b[1]],[a[0]+ru*.4,y,a[1]],m)};
+export const stena=({mreza},T,y0,y1,d0,d1,m,u0=0,u1=1,n=64)=>mreza((u,v)=>{const p=T(mx(u0,u1,u),mx(d0,d1,v));return[p[0],mx(y0,y1,v),p[1]]},n,2,m);
+export const zadaj=({kv,cev},T,y0,y1,d)=>{const a=T(0,d),b=T(1,d);kv([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],64);for(let i=0;i<=5;i++){const x=mx(a[0],b[0],i/5);cev([[x,y0,a[1]+.03],[x,y1,a[1]+.03]],.045,4,0,4)}};
+export const letve=({cev},T,y0,y1,d0,d1,U,m=21,r=.045)=>{for(const u of U){const a=T(u,d0-.02),b=T(u,d1-.02);cev([[a[0],y0,a[1]],[b[0],y1,b[1]]],r,m,0,4)}};
+export const tla=({mreza},T,y,d,m=63,n=64)=>mreza((u,v)=>{const p=T(u,d);return[p[0]*v,y,p[1]]},n,2,m);
+export const ogr=(G,T,y,d,u0,u1,n,h=1.0)=>ograja(G,Array.from({length:n+1},(_,i)=>{const p=T(mx(u0,u1,i/n),d);return[p[0],y,p[1]]}),h,4,.026,3);
+export const cezKrmo=(G,T,y,d,n,h=1.0)=>{const a=T(0,d),b=T(1,d);ograja(G,Array.from({length:n+1},(_,i)=>[mx(a[0],b[0],i/n),y,a[1]-.15]),h,4,.026,3)};
+export const lezalnik=(G,x,z,y,s=1)=>{G.sk(x-.36,x+.36,y,y+.24,z-1.0,z+1.0,63,0,.03);blaz(G,x-.34,x+.34,y+.24,z-.98,z+.98,.10,53);blaz(G,x-.32,x+.32,y+.32,z-s*.78-.18,z-s*.78+.18,.22,53)};
+export const bazen=(G,x,z,y,a,b,m=1)=>{G.mreza((u,v)=>{const t=u*2*PI,k=mx(1.16,1,v);return[x+a*k*Math.cos(t),y+.34*Math.sin(v*PI/2),z+b*k*Math.sin(t)]},32,3,m);G.mreza((u,v)=>{const t=u*2*PI;return[x+a*v*Math.cos(t),y+.27,z+b*v*Math.sin(t)]},32,2,70)};
+export const sencnik=(G,x,z,y)=>{G.cev([[x,y,z],[x,y+2.5,z]],.035,4,0,6);G.vrt([[1.65,2.28],[.9,2.52],[.05,2.72]],x,y,z,53,8)};
+export const krmilnica=(G,y,z,w)=>{G.sk(-w,w,y,y+.95,z-.55,z+.30,21,0,.08);for(const x of[-1.35,-.62,.62,1.35])G.kv([x-.25,y+.93,z+.02],[x+.25,y+.93,z+.02],[x+.25,y+1.10,z-.07],[x-.25,y+1.10,z-.07],44);volan(G,0,y+.92,z+.56,.25);for(const x of[0,-1.4,1.4]){G.sk(x-.08,x+.08,y,y+.56,z+1.15,z+1.31,4,0,.02);blaz(G,x-.34,x+.34,y+.54,z+.90,z+1.50,.13,53);blaz(G,x-.32,x+.32,y+.64,z+1.42,z+1.56,.72,53)}clovek(G,0,y+.73,z+1.22,{tla:y,volan:[0,y+.92,z+.56,.25,.45]})};
+export const krmneStopnice=(G,H,x0,x1,y0,y1,z0,z1,n,m)=>{for(const s of[-1,1])for(let i=0;i<n;i++)G.sk(Math.min(s*x0,s*x1),Math.max(s*x0,s*x1),y0-.4,mx(y1,y0,(i+1)/n),mx(z0,z1,i/n),mx(z0,z1,(i+1.25)/n),m,0,.03,63)};
 
 export function modelNeptun(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),dy=palubaY(H,-29,-22,.16),ZK=29,F1=5.62,F2=8.72,F3=11.72;
  lupina(G,H,ZK,68,68,.07);
