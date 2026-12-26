@@ -4,7 +4,7 @@ import {napredek} from './oblak.js';
 import {ikona,besedilo,P} from './vmesnik.js';
 import {OBM,izberiObmocje,vObmocje} from './obmocje.js';
 import {VETROVI} from './svet.js';
-import {trg,TRG,HV,MESTA} from './trg.js';
+import {trg,TRG,HV,MESTA} from './trg.js';import {RIVE} from './rive.js';
 import {misije,znak as znakMis} from './misije.js';
 import {zgodba,PRAG} from './zgodba.js';
 import {policija,TIHO} from './policija.js';
@@ -107,7 +107,7 @@ const LUKE_Z={
  zlarin:{i:'Zlarin',x:141101.9,z:121996.8,od:47,o:'Otok koral pred vhodom v Šibenik.'},
  kaprije:{i:'Kaprije',x:131018.7,z:123040.8,od:48,o:'Vas v globokem zalivu med otoki.'}};
 const SEVER=OBM==='sever',ZAD=OBM==='zadar',ZGO=SEVER||ZAD,LK={sever:LUKE_S,zadar:LUKE_Z,dalm:LUKE_D},ZGD=OBM==='dalm';let DOMA=SEVER?'koper':ZAD?'mlosinj':'vis';
-export const LUKE=LK[OBM];
+export const LUKE=LK[OBM];for(const k in RIVE)if(LUKE[k]&&RIVE[k][5])[LUKE[k].x,LUKE[k].z]=RIVE[k][5];
 // Dalmacija v zgodbi (od 5. poglavja): kraji okoli Splita, viški kraji pridejo pozneje
 const VISP={vis:36,stonca:36,grandovac:36,rogacic:37,milna:38,rukavac:38,komiza:39,mezuporat:41,porat:41};
 const dalmZgodba=()=>{DOMA='trogir';for(const k in LUKE)LUKE[k].od=LUKE[k].o5??VISP[k]??LUKE[k].od};
