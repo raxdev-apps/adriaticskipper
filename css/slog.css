@@ -305,3 +305,4 @@ html:not(.oblak) :is(.obl,.oblM,.uvD [data-rx-slot]){display:none!important}.obl
 .rxc-ch button{display:block!important;min-height:0}.rxc-ch button span{margin-top:6px!important}.rxc small{word-break:normal!important}
 #bLogo{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin-top:18px;padding:10px 14px;text-align:left}#bLogo svg{flex:none;width:38px;height:38px}#bLogo span{font-weight:700;line-height:1.25}#bLogo small{display:block;font-weight:500;opacity:.75}.uvod #bLogo{display:none}
 @media(max-width:620px){.ladja.cist #kar:not(.zeleno) #karT{display:none}}
+body:has(#stanje.odprt) #kar{visibility:hidden}
