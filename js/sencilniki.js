@@ -100,7 +100,7 @@ void main(){float r=length(vR);vec3 d=vR/r,V=-d;float h=visina(vA),g=max(-h,0.);
  rp*=hrap;
  if(dez>.02&&r<90.){float kd=exp(-r/26.)*dez;for(int i=0;i<2;i++){vec2 q=p*(i==0?2.1:3.3)+float(i)*7.3,c=floor(q);vec3 h=fract(vec3(dot(c,vec2(.1271,.3117)),dot(c,vec2(.2695,.1833)),dot(c,vec2(.4192,.0713)))*43.758);h=fract(h+dot(h,h.yzx+19.19));float t=fract(cas*1.5+h.z);vec2 e=fract(q)-.25-.5*h.xy;float l=length(e);rp+=normalize(e+1e-4)*sin((l-t*.42)*46.)*exp(-abs(l-t*.42)*22.)*(1.-t)*kd*.75;}}
  // valovi, ki jih naredi jadrnica
- vec2 bz=vec2(0);if(wkM.w>.5){vec2 u=(kam.xz-wkM.xy+vB)/wkM.z;if(all(greaterThan(u,vec2(.004)))&&all(lessThan(u,vec2(.996))))bz=texture(wk,u).rg;}
+ float vb=0.;vec2 bz=vec2(0);if(wkM.w>.5){vec2 u=(kam.xz-wkM.xy+vB)/wkM.z;if(all(greaterThan(u,vec2(.004)))&&all(lessThan(u,vec2(.996)))){vec4 b0=texture(wk,u);bz=b0.rg;float e=1./448.,dx=wkM.z*e;vec2 gb=vec2(texture(wk,u+vec2(e,0)).b-texture(wk,u-vec2(e,0)).b,texture(wk,u+vec2(0,e)).b-texture(wk,u-vec2(0,e)).b)/(2.*dx);vb=b0.b*(1.-smoothstep(60.,110.,r));float bl=1.-smoothstep(50.,105.,r);nn-=gb*1.6*bl;bz.x+=smoothstep(.045,.17,vb)*.36*bl;}}
  if(wP.z>.5){float w=1.-smoothstep(60.,92.,length(vR.xz-lad.xy));if(w>0.){vec2 q=texture(fB,(wP.xy+vB)/192.+.5/256.).zw;nn-=q*w*2.7;}}
  float mir=smoothstep(.05,.8,bz.y);rp*=1.-.62*mir;nn*=1.-.18*mir;
  vec3 n=normalize(vec3(nn.x-rp.x,1.,nn.y-rp.y));
@@ -118,7 +118,7 @@ void main(){float r=length(vR);vec3 d=vR/r,V=-d;float h=visina(vA),g=max(-h,0.);
  vec3 R=reflect(d,n);R.y=sqrt(R.y*R.y+.012)+mix(.0,.18,smoothstep(60.,900.,r));vec3 od=nebo(normalize(R),0.)*mix(vec3(.80,.93,1.),vec3(1),smoothstep(.2,.7,sObzor.r));float sen=1.;
  if(lad.w>.5&&r<220.){if(lad.w>1.5){vec2 u=gl_FragCoord.xy*zrR;float q=22./(r+14.);vec2 e=n.xz*q,f=vec2(.0035,.010)*q*(.6+hrap);vec4 m=(texture(zrT,u+e*vec2(.09,.24)+f)+texture(zrT,u+e*vec2(-.04,.15)-f)+texture(zrT,u+e*vec2(.05,.33)+f*vec2(-1.6,1.4))+texture(zrT,u+e*vec2(.02,.08)+f*vec2(1.4,-1.8)))*.25;od=mix(od,m.rgb/max(m.a,.01),smoothstep(.0,1.,m.a)*mix(.92,.70,clamp(hrap*.8,0.,1.)));}
   vec4 q=sM*vec4(vR+vec3(n.x,0.,n.z)*1.2,1.);vec3 u=q.xyz*.5+.5;if(all(greaterThan(u,vec3(.01)))&&all(lessThan(u,vec3(.99)))){float a=0.;for(int i=0;i<4;i++)a+=step(u.z-.002,texture(sT,u.xy+(vec2(float(i&1),float(i>>1))-.5)*.006).r);sen=a*.25;}c*=mix(.66,1.,sen);}
- {float vh=clamp(vC,-1.2,1.2)*visV*exp(-r/700.)*pl;c*=1.+vh*.42;c+=vec3(.004,.050,.052)*(sSonce*.5+sAmb)*max(vh,0.)*.9;float ob=dot(nn,normalize(sonce.xz+1e-5));c*=1.+clamp(ob*1.1,-.28,.34);F*=1.-.18*max(-vh,0.);}
+ {float vh=clamp(vC,-1.2,1.2)*visV*exp(-r/700.)*pl;c*=1.+vh*.42+clamp(vb*3.2,-.22,.30);c+=vec3(.004,.050,.052)*(sSonce*.5+sAmb)*max(vh,0.)*.9;float ob=dot(nn,normalize(sonce.xz+1e-5));c*=1.+clamp(ob*1.1,-.28,.34);F*=1.-.18*max(-vh,0.);}
  c=mix(c,od,F);
  {vec3 H=normalize(sonce+V);float nh=max(dot(n,H),0.),al=mix(.0018,.011,smoothstep(80.,1400.,r))+hrap*.0024,dn=nh*nh*(al-1.)+1.;c+=sen*sSonce*min(24.,al/(3.1416*dn*dn))*mix(1.,.34,smoothstep(.35,.8,V.y))*(.02+.98*pow(1.-max(dot(H,V),0.),5.))*.42;}
  // jadrnica: senca pod trupom
