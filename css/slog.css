@@ -347,3 +347,7 @@ body.prihod #oznake{display:none}body.prihod :is(#vrh,#levo,#rail,#opoz,#nasvet,
 
 /* vreme: med voznjo samo klicaj na podatkih zgoraj, vse drugo je v vremenski postaji */
 #hud[data-v]::before{content:"!";position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#ff9a2e;color:#3a1c00;font:800 16px/20px Baloo,Nunito,sans-serif;text-align:center;z-index:1}#hud[data-v="2"]::before{background:#ff4b3a;color:#fff}#hud[data-v]::after{display:none}.uvod #hud::before{display:none}#vih{background:#12344d!important}
+
+/* obvestilo, ki caka na potrditev */
+#opoz.caka{display:flex;align-items:center;gap:10px;text-align:left;pointer-events:auto;cursor:pointer;padding:8px 8px 8px 15px}#opoz.caka span{flex:1}#opoz.caka button{flex:none;min-width:52px;min-height:44px;padding:4px 12px;border-radius:15px;font-size:15px;font-weight:700;white-space:nowrap;background:#fff6ea;color:#7a2208;border:0;box-shadow:0 2px 6px rgba(80,18,4,.3)}
+@media(max-width:620px){.ladja #opoz.caka{max-width:calc(100% - 24px);width:min(330px,calc(100% - 176px));flex-wrap:wrap;justify-content:center;text-align:center;padding:10px}#opoz.caka span{flex:1 1 100%}#opoz.caka button{min-width:96px}}
