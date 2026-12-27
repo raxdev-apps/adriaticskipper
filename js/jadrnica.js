@@ -469,8 +469,11 @@ export class Jadrnica{
   const top=this.pr-(pr+PT.nad);if((top>-.10||ud>.62)&&this.vk<.35){this.vk=om(.55+top*1.2+ud*.4);this.vz=-6.6}if(this.vk>.004){this.vz=Math.min(1.1,this.vz+dt*(3.4-om((this.vz+6)/9)*1.6));this.vk*=Math.exp(-dt*(this.vz>0?.75:.22))}else this.vk=0;
   {const c=gl(.50,.72,Math.abs(s.fi));this.vb+=(c-this.vb)*Math.min(1,dt*(c>this.vb?4:.6))}
   this.tres=Math.max((this.tres||0)*Math.exp(-dt*4.5),ud>.3?ud*.7:0);if(ud>.25)s.u*=1-ud*.55*dt;if(ud>.10){for(const o of[-1,1])b.dodaj(...T(5.2,o*.9),s.h+o*.5,.9,1.5,dt*3.2*ud,dt*1.2*ud);this.brizgaj(ud*ud*dt*(mc?420:620),v,ud,sh,ch,pr)}
+  // manjsi valovi: premec jih reze in mece droben prsec, tudi ko udarec ni trd
+  else if(!hi&&!s.tone){const m=om((vr-.30)*.9)*gl(3.2,8,v)*gl(-.2,.35,this.pr-pr);if(m>.04)this.brizgaj(m*dt*(mc?150:210)*(this.PR/520),v,.18+m*.5,sh,ch,pr)}
   // pri dolgih ladjah je mreza pene pomaknjena h krmi, da brazda za njo ni odrezana
-  {const o=PT.od>60?PT.od-32:0;b.korak(dt,s.x-sh*o,s.z+ch*o)}this.vir={P:this.posp,x:s.x,z:s.z,h:s.h,u:s.u,vy:hi?0:om(s.vy-(this.vP||0)*.7,-1.5,1.5)*.35,vb:hi?0:om(-vr,-2,2)*.30,T:[PT.vir[0],PT.vir[1]*(PT.jadra?.7:PT.od<6?.42:PT.od<12?.8:PT.od<40?2.2:1.8),PT.vir[2]]};
+  // mreza je pomaknjena za ladjo (z zamikom, da ob obratu ne odreze stare sledi)
+  {const o=PT.od>60?PT.od-32+18:b.D*.20,k=Math.min(1,dt*.35);b.px=(b.px||0)+(-sh*o-(b.px||0))*k;b.pz=(b.pz||0)+(ch*o-(b.pz||0))*k;b.korak(dt,s.x+b.px,s.z+b.pz)}this.vir={P:this.posp,x:s.x,z:s.z,h:s.h,u:s.u,vy:hi?0:om(s.vy-(this.vP||0)*.7,-1.5,1.5)*.35,vb:hi?0:om(-vr,-2,2)*.30,T:[PT.vir[0],PT.vir[1]*(PT.jadra?.7:PT.od<6?.42:PT.od<12?.8:PT.od<40?2.2:1.8),PT.vir[2]]};
   const K=this.del,vx=this.svet.vt?.zd.x||0,vz=this.svet.vt?.zd.z||0;this.dim(dt,vx,vz);for(let i=K.length;i--;){const p=K[i];p.t+=dt;if(p.t>p.m){K[i]=K.at(-1);K.pop();continue}p.vy-=(p.al?1.4:7.5)*dt;const u=dt*.9;p.vx+=(vx-p.vx)*u;p.vz+=(vz-p.vz)*u;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.r>.08)p.r+=dt*p.g*1.3}}
  // voda v odprtem colnu: gladina ostane vodoravna, z zamudo pljuska sem in tja
  vodaVColnu(){const T=this.T,s=this.s,d=s.vdor/T.potop,m=this.not;m.visible=this.akt&&T.dnoN!==undefined&&d>.012&&s.tone<1.5;if(!m.visible)return;const S=this.sl,dt=om(this.cas-(this.casN??this.cas),0,.05);this.casN=this.cas;for(const[i,c]of[[0,Math.tan(s.th)],[2,Math.tan(om(s.fi,-1,1))]]){S[i+1]+=((c-S[i])*26-S[i+1]*2.1)*dt;S[i]+=S[i+1]*dt}
