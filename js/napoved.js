@@ -52,7 +52,7 @@ export class Napoved{
    if(nv>0){const f=om(nv/16);U=U*(1-f)+SM.nevera[0]*nv;Z=Z*(1-f)+SM.nevera[1]*nv}
    const vz=Math.max(1.4,Math.hypot(U,Z)),v=nv>17?'nevera':vz<6.5?'bonaca':ja>=ba&&ja>=t?vz>35?'oluja':'jugo':ba>=t?'burja':'maestral',g=dn.meg,meg=g&&vz<6&&h>g.a&&h<g.d&&Math.abs(la-g.la)<.45&&e>.1?1:0;return{u:U,w:Z,vz,v,m:vz/VETROVI[v].vozli,meg,dez:Math.max(nv>4?om(nv/24):0,gl(16,38,j)*.75)}}}
  // napoved za kraj colna: vnos ob vsaki opazni spremembi, vedno vsaj 40 ur naprej
- podaljsaj(){if(this.doG<this.ura)this.doG=Math.max(this.ura,this.doS);while(this.doG<this.ura+42){const u=this.doG,q=this.polje(u)(...this.mesto),z=this.V.at(-1),st=VETROVI[z.v].vozli*z.m;if(q.v!==z.v||q.meg!==(z.meg||0)||Math.abs(q.vz-st)>Math.max(2.5,st*.16)){const n={od:Math.max(u,z.od+.01),v:q.v,m:+q.m.toFixed(3),meg:q.meg};if(q.v==='nevera'&&kose(Math.round(u*4),7,0,this.sm)()<.3)n.nen=1;this.V.push(n)}this.doG=u+.25}}
+ podaljsaj(){if(this.doG<this.ura)this.doG=Math.max(this.ura,this.doS);let n=0;while(this.doG<this.ura+42&&(this.doG<this.ura+7||n++<3)){const u=this.doG,q=this.polje(u)(...this.mesto),z=this.V.at(-1),st=VETROVI[z.v].vozli*z.m;if(q.v!==z.v||q.meg!==(z.meg||0)||Math.abs(q.vz-st)>Math.max(2.5,st*.16)){const n={od:Math.max(u,z.od+.01),v:q.v,m:+q.m.toFixed(3),meg:q.meg};if(q.v==='nevera'&&kose(Math.round(u*4),7,0,this.sm)()<.3)n.nen=1;this.V.push(n)}this.doG=u+.25}}
  // coln je preplul v drug del morja: od zdaj naprej velja tamkajsnje vreme
  premik(){const k=this.kje?.();if(!k||!isFinite(k[0]+k[1]))return;const[a,b]=this.mesto;if(Math.hypot((k[0]-a)*KM*.72,(k[1]-b)*KM)<4)return;this.mesto=k;this.znova()}
  znova(){const t=Math.max(this.ura,this.doS);this.V=this.V.filter((z,i)=>z.od<=this.ura||z.od<t);this.doG=t;this.podaljsaj()}
