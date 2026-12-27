@@ -1,3 +1,4 @@
+import {zabelezi} from './knjiga.js';
 // Vreme na poti: kratki viharji in megla ujamejo igralca veckrat skozi celo zgodbo (vih v napovedi), iskanje zavetja in borba na odprtem.
 // Meja za coln je v radar.js; moc viharja je po colnu, da je nevaren, a prezivljiv. Zavetje je zaliv, kjer veter nima prostora za valove.
 import {VETROVI} from './svet.js';
@@ -34,7 +35,7 @@ export function viharji(A,H){
   zav=isci(v);iskT=8;const e=zav?zav.L/NM/(HV[k_t()]||8):.22,hitro=v!=='orkan'&&Math.random()<.33,c=!zav?(v==='orkan'?.5:.16)+.1*Math.random():hitro?om(e*.75,.12,.4):v==='orkan'?om(e*2.2+.3,.6,1.15):om(e*1.7+.06,.2,.95),cilj=M[1]*(.98+.28*Math.random())*(H.moc?.()||1)*(v==='orkan'?1.3:1);
   A.nap.vihar(c,v,om(cilj/VETROVI[v].vozli,.3,1.12),.42+.22*Math.random(),0);s.ak={izp:0,v,vz:Math.round(cilj)};A.umiri();A.sporoci(LJ[o[0]]+': '+o[1]);navigator.vibrate?.([60,50,60]);H.shrani()};
  const vZav=()=>{const q=b();return!!H.tu()||A.vZavetju()&&razgon(q.x,q.z,A.svet.vetrSmer?.()??VETROVI[A.nap.zdaj.v].smer,3000)<1300};
- const konec=()=>{const s=S(),a=s.ak;s.ak=null;zav=null;if(H.kurz()==='zav')H.nastaviKurz(s.naz&&H.je(s.naz)?s.naz:null);else if(s.naz&&!H.kurz()&&H.je(s.naz)&&!H.tu())H.nastaviKurz(s.naz);s.naz=null;if(!a)return;if(a.izp>75){const e=Math.max(60,Math.round(kosi()*.3/10)*10);H.prejmi(e,a.v);H.ugled();A.sporoci(H.smrt?a.v==='orkan'?'Prebil si orkan! O tem bodo govorili še dolgo.':'Prebil si se skozi vihar!':`Prebil si se skozi vihar! Glas gre od pristana do pristana: +${e} €`)}else{K().tel&&(K().tel.s=Math.min(100,K().tel.s+6));A.sporoci('Vihar je mimo. Pametno si počakal.')}H.shrani()};
+ const konec=()=>{const s=S(),a=s.ak;s.ak=null;zav=null;if(H.kurz()==='zav')H.nastaviKurz(s.naz&&H.je(s.naz)?s.naz:null);else if(s.naz&&!H.kurz()&&H.je(s.naz)&&!H.tu())H.nastaviKurz(s.naz);s.naz=null;if(!a)return;if(a.izp>75){zabelezi('vih');const e=Math.max(60,Math.round(kosi()*.3/10)*10);H.prejmi(e,a.v);H.ugled();A.sporoci(H.smrt?a.v==='orkan'?'Prebil si orkan! O tem bodo govorili še dolgo.':'Prebil si se skozi vihar!':`Prebil si se skozi vihar! Glas gre od pristana do pristana: +${e} €`)}else{K().tel&&(K().tel.s=Math.min(100,K().tel.s+6));A.sporoci('Vihar je mimo. Pametno si počakal.')}H.shrani()};
  const cas=u=>{const m=Math.max(1,Math.round(u*60));return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
  const mil=d=>d<1000?Math.round(d/50)*50+' m':(d/NM).toFixed(1).replace('.',',')+' NM';
  // nasvet med borbo: premec v val, manj plina, voda

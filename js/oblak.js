@@ -9,7 +9,7 @@ export const jeOblak=!!R;
 // dogodki, ki stejejo kot napredek (skupno stetje minut)
 export const napredek=()=>{try{R?.progress?.()}catch{}};
 if(R){document.documentElement.classList.add('oblak');
- R.init({app:'adriaticskipper',keys:[KL,'as-kariera-prej'],slot:'[data-rx-slot]',compact:true,size:52,theme:'light',lang:'sl',every:45,describe:opis,isEmpty:prazno});
+ R.init({app:'adriaticskipper',keys:[KL,'as-kariera-prej','as-profil'],slot:'[data-rx-slot]',compact:true,size:52,theme:'light',lang:'sl',every:45,describe:opis,isEmpty:prazno});
  const cas=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'pravkar':m<60?'pred '+m+' min':m<1440?'pred '+Math.round(m/60)+' h':''};
  const izpis=()=>{const u=R.user(),s=R.status();for(const e of document.querySelectorAll('.obl')){e.dataset.s=u?s.state:'gost';const b=e.querySelector('b'),m=e.querySelector('small'),t=!u?'Shrani napredek v Google':s.state==='saving'?'Shranjujem ...':s.state==='offline'?'Ni povezave':s.at?'Napredek je na varnem':'Prijavljen si',o=!u?'Da se ti nikoli ne izbriše':s.state==='offline'?'Shranjeno na tej napravi':(s.at?'Shranjeno v Google računu '+cas(s.at):'Dotakni se za shranjevanje').trim();if(b.textContent!==t)b.textContent=t;if(m.textContent!==o)m.textContent=o}};
  for(const e of document.querySelectorAll('.obl'))e.onclick=()=>{R.user()?R.sync():R.signIn()};
