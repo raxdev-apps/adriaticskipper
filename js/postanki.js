@@ -35,7 +35,7 @@ export function postanki(A){
  // pri postajah je dno poglobljeno do roba rive, zato ga tako vidi tudi pot
  const TOC=tukaj.map(q=>predPostajo(q,14)),h=(x,z)=>{const v=A.karta.h(x,z);if(v>-.1||v<-3.2)return v;for(const p of TOC)if(Math.abs(p.x-x)<430&&Math.abs(p.z-z)<430)return-3.2;return v};
  const naKarto=()=>{const n=A.nk();cil=R?.length?{x:R[0][0],z:R[0][1],i:cQ()?.i,get m(){return ostane()}}:null;const a=A.avto();n.nastavi(cil);n.crta=R&&S?R.concat(S):R;if(a&&!A.avto()&&cil)A.nastaviAvto(true)};
- const izracunaj=()=>{const q=cQ();if(!q)return false;const T=A.jad.T,ug=T.ug||1,b=s(),c=mesto(q),dl=Math.hypot(c.x-b.x,c.z-b.z),G=Math.max(2.2,ug+1);potPoVodi.g=G;potPoVodi.m=T.od>28?Math.max(10.5,ug+6):0;potPoVodi.c=T.od>42?18:4.5;potPoVodi.gs=T.od>6?ug+.35:.95;
+ let grobo=false;const izracunaj=()=>{const q=cQ();if(!q)return false;grobo=!A.karta.fino(s().x,s().z);const T=A.jad.T,ug=T.ug||1,b=s(),c=mesto(q),dl=Math.hypot(c.x-b.x,c.z-b.z),G=Math.max(2.2,ug+1);potPoVodi.g=G;potPoVodi.m=T.od>28?Math.max(10.5,ug+6):0;potPoVodi.c=T.od>42?18:4.5;potPoVodi.gs=T.od>6?ug+.35:.95;
   const sir=(T.kat?T.kat+1:(T.eb||.8)*2.05)+.4,ov=(a,e,d,f,r)=>A.jad.pris.seka(a,e,d,f,r+sir);let t=null;
   if(dl<24000){t=(potMimoPomolov(h,ov,b.x,b.z,c.x,c.z)||potPoVodi(h,b.x,b.z,c.x,c.z))?.t;S=null}
   else{let L=S&&S.length>1?[[b.x,b.z],...S]:null;if(!L){const w=Math.abs(c.x-b.x)+30000,n=Math.abs(c.z-b.z)+30000;L=potPoVodi(h,b.x,b.z,c.x,c.z,Math.max(90,Math.ceil(Math.sqrt(w*n/2.1e6))),14000)?.t}if(!L)return false;
@@ -188,6 +188,8 @@ export function postanki(A){
   if((D.av||D.toc)&&!R&&!zac&&b.u!==undefined){zac=1;const q=cQ();if(D.toc){const t=D.toc,[x,z]=t.o===OBM?[t.x,t.z]:vObmocje(OBM,t.x,t.z,t.o);setTimeout(()=>naTocko({x,z,i:t.i},1),1500)}else if(q)setTimeout(()=>prosto()&&pelji(q,1),1500);else D.av=0}
   if(R){const n=A.nk();if(n.cilj!==cil){R=S=null;cil=null;zavC=null;D.av=0;D.toc=null;n.crta=null;shrani()}else if(R.length>1){/* ladja s sirokim zavojem tocke ne zadene natancno: ko se zacne oddaljevati, gre naprej */const d=Math.hypot(R[0][0]-b.x,R[0][1]-b.z);if(tcT!==R[0]){tcT=R[0];tcM=1e9}tcM=Math.min(tcM,d);if(d<RR()+(A.jad.posp-1)*1.2||tcM<(A.jad.T.od||3)*9+40&&d>tcM+12){rocX=R.shift();naKarto()}}
    // rocna voznja: pot se prilagaja colnu, ce zaide z nje
+   // pot, izracunana na grobi karti, se popravi, ko se podrobna nalozi
+   if(R&&grobo&&A.karta.fino(b.x,b.z))izracunaj();
    if(R&&zavC?.toc)D.av=A.avto()?1:0;
    if(R&&!A.avto()&&(rocT+=.25)>1){rocT=0;const q=poPoti(R,b,rocX);if(q.k&&q.d<160&&q.k<R.length){rocX=R[q.k-1];R.splice(0,q.k);naKarto()}else if(q.d>450&&!izracunaj()){ustaviPot();n.nastavi(null)}}
    if(R&&zavC?.toc&&!S&&R.length===1&&Math.hypot(R[0][0]-b.x,R[0][1]-b.z)<RR()+14){const i=zavC.i;ustaviPot();D.toc=null;n.nastavi(null);shrani();A.sporoci('Prispel si: '+i+'.',5)}

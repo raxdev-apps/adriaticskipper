@@ -160,7 +160,9 @@ export class Karta{
   // visina terena / globina (m) za fiziko in kamero
   // pristan in njegov dovoz sta poglobljena: podatki o globini so ob rivah pregrobi in coln bi po nedolznem nasedel
   // velG: za velik coln zgodbe je dovolj globoka vsaka voda nad slabo polovico ugreza (globine ob obali so pregrobe)
-  h(x,z){const R=naRivi(x,z);if(R!==null)return R;let v=this.hh(x,z);const g=this.globi,w=this.velG;if(w&&v<w[0]&&v>w[1])v=w[1];if(g&&v<-.10)for(const q of g)if(v>-q[3]&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[2])v=-q[3];return v}
+  h(x,z){const R=naRivi(x,z);if(R!==null)return R;let v=this.hh(x,z);const g=this.globi,w=this.velG;if(w&&v<w[0]&&v>w[1])v=w[1];if(g&&v<-.10)for(const q of g)if(v>-q[3]&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[2])v=-q[3];
+    // dokler podrobna karta kraja se ni nalozena, je obala na grobi karti lahko 100 m iz prave lege: voda pred krajem ostane voda
+    if(g&&v>=-.10&&v<6&&!this.fino(x,z))for(const q of g)if(Math.abs(x-q[0])<240&&Math.abs(z-q[1])<240)return-q[3];return v}
   // vhodi v marine, kraje in na crpalke: do 4 najblizje poglobljene ploskve za ugrez ug
   poglobi(T,x,z,ug,vel){const R=vel?820:440,d=Math.max(1.9,ug+(vel?1.7:.8)),L=[];for(const q of T){const e=Math.hypot(q.x-x,q.z-z);if(e<R*2.4)L.push([q.x,q.z,R,d,e])}L.sort((a,b)=>a[4]-b[4]);L.length=Math.min(4,L.length);this.globi=L.length?L:null;this.pris=L.length?L[0][4]<R*1.25:false;this.velG=vel?[-Math.max(1.1,ug*.45),-(ug+1.7)]:[-.35,-(ug+.55)]}
   hh(x,z){for(const b of this.krS)if(b.V&&x>b.x&&z>b.z&&x<b.x+5115&&z<b.z+5115)return this.iz(b.V,b.W,(x-b.x)/5+1,(z-b.z)/5+1);
