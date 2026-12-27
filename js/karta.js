@@ -74,7 +74,7 @@ export class Karta{
     this.hP=t(THREE.DataTexture,d.hf,THREE.RedFormat,THREE.HalfFloatType);
     this.nP=t(THREE.DataTexture,d.n,THREE.RGBAFormat,THREE.UnsignedByteType);this.nP.minFilter=THREE.LinearMipmapLinearFilter;this.nP.generateMipmaps=true;
     this.cP=t(THREE.DataTexture,d.pk,THREE.RGBAFormat,THREE.UnsignedByteType);this.cP.minFilter=THREE.LinearMipmapLinearFilter;this.cP.generateMipmaps=true;
-    this.hS=t(THREE.DataTexture,sv.hf,THREE.RedFormat,THREE.HalfFloatType,sv);this.hS.unpackAlignment=1;for(const[k,q]of[['nS',sv.n],['cS',sv.pk]]){const x=this[k]=t(THREE.DataTexture,q,THREE.RGBAFormat,THREE.UnsignedByteType,sv);x.minFilter=THREE.LinearMipmapLinearFilter;x.generateMipmaps=true}
+    this.hS=t(THREE.DataTexture,sv.hf,THREE.RedFormat,THREE.HalfFloatType,sv);this.hS.unpackAlignment=1;{const q=new Uint8Array(sv.n.length*2);q.set(sv.n);q.set(sv.pk,sv.n.length);const x=this.sS=new THREE.DataArrayTexture(q,sv.w,sv.h,2);x.format=THREE.RGBAFormat;x.type=THREE.UnsignedByteType;x.magFilter=THREE.LinearFilter;x.minFilter=THREE.LinearMipmapLinearFilter;x.generateMipmaps=true;x.needsUpdate=true}
     const S=m.nb+1,P=this.plasti;this.S=S;
     const sk=(P)=>{const q=[new THREE.DataArrayTexture(null,S,S,P),new THREE.DataArrayTexture(null,S,S,P),new THREE.DataArrayTexture(null,S,S,P)];q[0].format=THREE.RedFormat;q[0].type=THREE.HalfFloatType;
       q.forEach((x,i)=>{x.magFilter=x.minFilter=THREE.LinearFilter;x.unpackAlignment=1;if(i){x.format=THREE.RGBAFormat;x.minFilter=THREE.LinearMipmapLinearFilter;x.generateMipmaps=true}x.source.dataReady=false;x.needsUpdate=true;this.rend.initTexture(x)});return q};

@@ -2,7 +2,8 @@
 import * as THREE from './three.min.js';
 import {SX,SZ,CX,CZ,OBM} from './obmocje.js';
 export const SKUPNO=`precision highp float;precision highp sampler2DArray;precision highp sampler2D;
-uniform sampler2D hP,nP,cP,hS,nS,cS,sum;uniform sampler2DArray hD,nD,cD,hK,nK,cK;uniform vec4 kraj[3];uniform vec2 blok[40];uniform vec2 vel;
+uniform sampler2D hP,nP,cP,hS,sum;uniform sampler2DArray sS,hD,nD,cD,hK,nK,cK;// najvec 16 tekstur na sencilnik (preveri: test/teksture.py)
+uniform vec4 kraj[3];uniform vec2 blok[40];uniform vec2 vel;
 uniform vec3 kam,sonce,sSonce,sZenit,sObzor,sAmb;uniform float cas,vid,obl,noc;uniform vec3 fro;uniform vec4 svl;
 const float R2=14860000.;// 2*polmer Zemlje z lomom svetlobe
 float vKraju(vec2 a,int i){vec2 q=a-kraj[i].xy;q=min(q,5120.-q);return kraj[i].w*smoothstep(0.,160.,min(q.x,q.y));}
@@ -43,8 +44,8 @@ void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);float vH=vH0;if(dot(vR,vR)>9e8)vH=visin
  float qd=0.;if(q.x>=0.){vec4 t=textureGrad(nD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.);qd=q.y*step(.5,t.a);n4=mix(n4,t,qd);}
  vec4 pk=textureGrad(cP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel);if(q.x>=0.)pk=mix(pk,textureGrad(cD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.),qd);
  if(r<16000.)for(int i=0;i<3;i++){float w=vKraju(vA,i);if(w>0.){vec3 u=vec3(((vA-kraj[i].xy)*.2+.5)/1025.,kraj[i].z);vec4 t=textureGrad(nK,u,dx*.2/1025.,dy*.2/1025.);w*=step(.5,t.a);n4=mix(n4,t,w);pk=mix(pk,textureGrad(cK,u,dx*.2/1025.,dy*.2/1025.),w);}}
-{float dl=vDal(vA);if(dl<1.){vec2 u=uS(vA),ux=dx/1024500.,uy=dy/1024500.;n4=mix(textureGrad(nS,u,ux,uy),n4,dl);pk=mix(textureGrad(cS,u,ux,uy),pk,dl);}}
- vec2 nn=n4.xy*2.-1.;vec4 s1=texture(sum,vA/5200.),s2=(texture(sum,vA/610.)+texture(sum,mat2(.857,.515,-.515,.857)*vA/970.)-1.)*.76+.5,s3=mix((texture(sum,vA/47.)+texture(sum,mat2(.766,.643,-.643,.766)*vA/73.)-1.)*.74+.5,vec4(.5),smoothstep(900.,3500.,length(vR))*.7);
+{float dl=vDal(vA);if(dl<1.){vec2 u=uS(vA),ux=dx/1024500.,uy=dy/1024500.;n4=mix(textureGrad(sS,vec3(u,0.),ux,uy),n4,dl);pk=mix(textureGrad(sS,vec3(u,1.),ux,uy),pk,dl);}}
+ vec2 nn=n4.xy*2.-1.;vec4 s1=texture(sum,vA/5200.),s2=(texture(sum,vA/610.)+texture(sum,mat2(.857,.515,-.515,.857)*vA/970.)-1.)*.76+.5,s3=vec4(.5);if(r<4200.){const mat2 Z3=mat2(.766,.643,-.643,.766);s3=mix((textureGrad(sum,vA/47.,dx/47.,dy/47.)+textureGrad(sum,Z3*vA/73.,Z3*dx/73.,Z3*dy/73.)-1.)*.74+.5,s3,smoothstep(900.,4200.,r));}
  float bl=exp(-r/2600.),bl2=exp(-r/420.);nn+=((s2.ba-.5)*.30+(s3.ba-.5)*.55*bl2)*exp(-r/9000.);
  vec3 n=normalize(vec3(nn.x,sqrt(max(1.-dot(nn,nn),.05)),nn.y));float str=1.-n.y;
  float g=s2.r*.55+s1.g*.45,dr=mix(.5,s3.g,.25+.75*bl);
@@ -62,6 +63,24 @@ void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);float vH=vH0;if(dot(vR,vR)>9e8)vH=visin
   vec2 qa=blokA[int(b.y*8.+b.x)];if(qa.x>=0.)sB=mix(sB,textureGrad(satD,vec3((vA-b*25600.+100.)/25800.,qa.x),dx/25800.,dy/25800.).rgb,qa.y*step(0.,min(min(vA.x,vA.y),min(vel.x-vA.x,vel.y-vA.y))));
   sw=satF*smoothstep(.02,.06,max(sB.r,sB.g))*(1.-.38*exp(-r/170.));sB=pow(sB,vec3(1.95))*vec3(.585,.575,.61);sB/=1.+1.25*max(sB.r,sB.g);c=mix(c,sB,sw);}
  c=mix(c,vec3(.34,.315,.26)*(.75+.5*s3.r),(1.-sw*(.45+.4*smoothstep(1500.,6000.,r)))*smoothstep(1.1+s2.g*1.2,.35,vH)*(1.-pk.a*.5)*(1.-pk.g*(1.-pk.b))*(1.-smoothstep(9000.,30000.,r)));c=mix(c,vec3(.62,.66,.72),smoothstep(1900.,2500.,vH+(s2.r-.5)*500.)*.85);c=mix(c,vec3(.36,.325,.25),smoothstep(.5,.9,plz));
+ // hribi od 500 m do 10 km: grape, skalne stene, grmicevje in kamenje. Barva posnetka ostane osnova, vzorec jo samo svetli in temni.
+ // Vse gre skozi textureGrad: ko je vzorec manjsi od pike, ga mipmape same zgladijo in ne migota. Merila si niso veckratniki in so zasukana, zato se ne ponavlja.
+ {float sr=smoothstep(350.,1000.,r)*(1.-smoothstep(9000.,14000.,r))*smoothstep(1.,14.,vH)*(1.-pk.a*.85)*(1.-pk.g*(1.-pk.b)*.75);if(sr>.01){
+  vec2 pz=vA+(s1.rg-.5)*260.;const mat2 Z1=mat2(.819,.574,-.574,.819);vec2 x1=Z1*dx,y1=Z1*dy;
+  float ze=smoothstep(.02,.20,(c.g-.5*(c.r+c.b))/max(c.g,.01)),st=smoothstep(.10,.30,str),sk=clamp(st*(1.-ze*.65)+skala*.3,0.,1.);
+  vec4 b1=textureGrad(sum,Z1*pz/211.,x1/211.,y1/211.),b0=textureGrad(sum,Z1*(pz+sonce.xz*11.)/211.,x1/211.,y1/211.),b2=vec4(.5);float bz=1.-smoothstep(3500.,6500.,r);if(bz>0.)b2=mix(b2,textureGrad(sum,pz/67.,dx/67.,dy/67.),bz);
+  float m=1.+(b1.g-b0.g)*(1.6+2.2*st);
+  // grape tecejo po strmini: stiri stalne smeri, uteznjene po padnici, da se vzorec ne lomi
+  float gs=smoothstep(.02,.10,str);if(gs>0.){vec2 fa=nn/max(length(nn),1e-3);vec2 e=abs(fa.x)>abs(fa.y)?vec2(1.,0.):vec2(0.,1.),e2=fa.x*fa.y>0.?vec2(.7071,.7071):vec2(.7071,-.7071);float wa=pow(abs(dot(fa,e)),8.),wb=pow(abs(dot(fa,e2)),8.);
+   mat2 A=transpose(mat2(vec2(-e.y,e.x)/790.,e/3700.)),B=transpose(mat2(vec2(-e2.y,e2.x)/730.,e2/3300.));
+   float ga=textureGrad(sum,A*pz,A*dx,A*dy).g,gb=textureGrad(sum,B*pz,B*dx,B*dy).g,gr=((ga-.5)*wa+(gb-.5)*wb)/(wa+wb);m*=1.+clamp(gr*3.4,-.5,.42)*gs;}
+  // skalne stene: vodoravni skladi apnenca po visini
+  float ste=smoothstep(.17,.36,str)*(1.-ze*.6);if(ste>0.){float hx=pa.y,hy=pb.y,q=abs(nn.x)>abs(nn.y)?vA.y:vA.x;vec2 qx=abs(nn.x)>abs(nn.y)?vec2(dx.y,hx):vec2(dx.x,hx),qy=abs(nn.x)>abs(nn.y)?vec2(dy.y,hy):vec2(dy.x,hy),sm=vec2(1./830.,1./97.);float sl=textureGrad(sum,vec2(q,vH+(s2.g-.5)*70.+(s1.r-.5)*160.)*sm,qx*sm,qy*sm).g;m*=1.+clamp((sl-.5)*3.2,-.5,.4)*ste*smoothstep(.36,.62,s2.r*.6+b1.r*.4)*1.15;}
+  // grmicevje in kamenje
+  float gm=smoothstep(.49,.61,b1.g*.55+s2.r*.3+b2.g*.15+(s1.g-.5)*.3)*(1.-sk*.6),kn=(b2.r-.5)*(.35+.75*sk);
+  vec3 h=c*m*(1.+kn);h=mix(h,h*vec3(.42,.53,.36),gm*.78);
+  if(bz>0.&&mF>0.)h*=mix(vec3(1.),mat(pz/139.,sk>.5?6.:9.,dx/139.,dy/139.).rgb,.55*mF*bz*min(1.,abs(sk-.5)*3.));
+  c=mix(c,h,sr);}}
  float mw=mF*exp(-r/520.)*step(r,1900.),hh=0.,bmp=0.;c*=mix(1.,.30+1.4*smoothstep(.25,.72,dr*.55+s2.r*.45),(.30+.55*bl)*(1.-sw*(1.-.5*bl2)));
  if(mw>.02){float sk2=skala*(1.-pk.a),l=pk.r+(s2.r-.5)*.5>.5?8.:9.;if(pk.g*(1.-pk.b)+(s2.g-.5)*.4>.45)l=s1.g>.52?11.:10.;if(sk2+(s3.g-.5)*.5>.5)l=str>.25?5.:6.;if(pk.a>.55)l=s2.g>.6?10.:13.;if(vH<1.+s2.g*1.2)l=5.;if(plz>.4)l=7.;
   float sz=l==6.?14.:l==5.?6.:l==7.?2.5:l==14.?5.:3.;vec2 w=vR.xz+kM,u=w/sz;vec2 ux=dx/sz,uy=dy/sz;vec4 m=mat(u,l,ux,uy);float dl=mF*exp(-r/1500.);
