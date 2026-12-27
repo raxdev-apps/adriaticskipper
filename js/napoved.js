@@ -43,7 +43,7 @@ export class Napoved{
   const niha=(a,f)=>Math.sin(u*f+a)*.6+Math.sin(u*f*2.3+a*1.7)*.4;
   return(lo,la)=>{const[q,e]=lega(lo,la),x=lo*KM*.72,y=la*KM;let J=0,B=0;
    for(const m of M){if(m.J)J=Math.max(J,m.J.p*env(m.J,(.6-q)*7)*Math.exp(-(((q-m.J.c)/m.J.s)**2))*(.82+.22*e));if(m.B){let g=.62+.26*e;for(const[a,b,c]of VRZ)g+=c*Math.exp(-(((lo-a)*KM*.72)**2+((la-b)*KM)**2)/3600);B=Math.max(B,m.B.p*.80*env(m.B,q*9+(1-e)*1.5)*Math.exp(-(((q-m.B.c)/m.B.s)**2))*g)}}
-   J*=1+.10*niha(q*5+dn.sm*6,1.1);B*=1+.13*niha(q*7+e*2,1.5);const mir=1-.9*gl(.18,.6,Math.max(J,B)),j=27*J,b=39*B,kr=1+.16*Math.sin(x/47+y/61+dn.sm*9)+.10*Math.sin(x/23-y/31+dn.sm*5);
+   {const o=this.odp?this.odp(lo,la):.5;J*=.84+.34*o;B*=.90+.22*o}J*=1+.10*niha(q*5+dn.sm*6,1.1);B*=1+.13*niha(q*7+e*2,1.5);const mir=1-.9*gl(.18,.6,Math.max(J,B)),j=27*J,b=39*B,kr=1+.16*Math.sin(x/47+y/61+dn.sm*9)+.10*Math.sin(x/23-y/31+dn.sm*5);
    let t=17*dn.mae*T*(.68+.42*q*(.4+.6*e)+.12*e)*kr*mir,n=dn.noc*nb*(.5+.5*e)*kr*mir;
    // pozimi podnevi namesto maestrala vecinoma lahna burja ali jugo
    let jl=0,bl=0;if(dn.ob>.30){const l=t*(1.15+.4*dn.sm)+3*T*mir;if(dn.ob<.68)bl=l;else jl=l;t*=.15}
