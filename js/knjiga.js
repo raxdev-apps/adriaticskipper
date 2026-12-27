@@ -71,6 +71,8 @@ export function knjiga(A){
  $('knGo').onclick=()=>{prof={v:1,...(prof||{}),ime:I.value.trim().replace(/\s+/g,' ').slice(0,14)||'Skiper'};zapisiP();$('knP').hidden=true;const f=po;po=null;f?f():$('knj').hidden||risi()};
  $('mnS').onclick=odpri;
  return{korak,odpri,tocke,akt,get ime(){return prof?.ime||null},
+  // glavna stran: epoleta, ime, raven; knjizica se odpre, nov igralec najprej dobi platnico
+  naDom(){const n=zadnja(),r=n?raven(tocke(n)):1;return{e:epoleta(r),i:prof?.ime||'Tvoja knjižica',o:n||prof?`Raven ${r}, ${RAVNI[r-1][0].toLowerCase()}`:'Vpiši se in začni'}},odpriD(f){if(zadnja())odpri();else platnica(f,prof?1:0)},
   // pred novo ali nadaljevano kariero: ce profila se ni, najprej platnica
   profil:f=>prof?f():platnica(f),
   vMeni(){const n=zadnja(),b=$('mnS');b.hidden=!n;if(!n)return;const t=tocke(n),r=raven(t);b.querySelector('small').textContent=prof?.ime||'Mornarska knjižica';b.querySelector('b').textContent=`Raven ${r}: ${RAVNI[r-1][0]}`;b.querySelector('u').style.width=Math.max(3,Math.min(100,(r<10?(t-MEJE[r-1])/(MEJE[r]-MEJE[r-1]):1)*100))+'%'}}}
