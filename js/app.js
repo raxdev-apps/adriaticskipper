@@ -11,7 +11,7 @@ import {Drevje} from './sencilniki.js';
 import {Jadrnica,PLOVILA} from './jadrnica.js';
 import {Pristan} from './pristan.js';
 import {Nevihta,Leca,LuciObale} from './nevihta.js';
-import {NavKarta,znak,znakMis} from './navkarta.js';import {MiniKarta} from './minikarta.js';import {Megla} from './megla.js';import {Ljudje} from './ljudje.js';
+import {NavKarta,znak,znakMis,znakCilj} from './navkarta.js';import {MiniKarta} from './minikarta.js';import {Megla} from './megla.js';import {Ljudje} from './ljudje.js';
 import {Veter} from './veter.js';
 import {Valovanje} from './valovanje.js';
 import {Napoved,uraB} from './napoved.js';
@@ -66,7 +66,7 @@ const pokaziOb=c=>{const E=$('opoz'),z=performance.now()/1000;let t='',nev=0,T=0
  if(!t&&opoziloT.t>0){t=opoziloT.b;T=0;if(razrez(t).length>1)T=(opoziloT.c=(opoziloT.k===t?(opoziloT.c||0)+.25:0));opoziloT.k=t}
  if(!t){if(!cur&&VR.length&&!uvod){cur=VR.shift();curT=0;if(LOG[0]!==cur)LOG.unshift(cur);LOG.length=Math.min(LOG.length,8)}if(cur){t=cur;T=curT;curT+=.25;if(curT>=dolz(cur))cur=''}}if(uvod)cur='';
  if(!t&&(t=$('nasvet').textContent)){const L=dolz(t);T=z%L}
- const okno=nk?.odprta||!!document.querySelector('.plast:not([hidden])'),dom=okno?document.body:$('hud');if(E.parentNode!==dom)dom.append(E);const v=t?okno?t:del(t,T):'';if(E.textContent!==v){E.textContent=v;if(v&&!okno){E.style.animation='none';void E.offsetWidth;E.style.animation=''}}const n=t?nev:0;if(E.dataset.n!=n)E.dataset.n=n;$('hud').classList.toggle('spo',!!v&&!okno)};
+ if(nk?.odprta&&t&&$('nkI').textContent.startsWith(t.slice(0,18)))t='';const okno=nk?.odprta||!!document.querySelector('.plast:not([hidden])'),dom=okno?document.body:$('hud');if(E.parentNode!==dom)dom.append(E);const v=t?okno?t:del(t,T):'';if(E.textContent!==v){E.textContent=v;if(v&&!okno){E.style.animation='none';void E.offsetWidth;E.style.animation=''}}const n=t?nev:0;if(E.dataset.n!=n)E.dataset.n=n;$('hud').classList.toggle('spo',!!v&&!okno)};
 $('opoz').onclick=e=>{e.stopPropagation();cur='';opoziloT.t=0;$('opoz').textContent='';$('hud').classList.remove('spo')};
 const ladjaZa=()=>{const b=jad.s,q=svet.vt.zd;if(!plove)return{x:p.x,z:p.z,h:p.s*r,wx:q.x,wz:q.z,pogled:1,d:p.d};return{x:b.x,z:b.z,h:b.h,wx:q.x,wz:q.z}};
 const nastaviAvto=v=>{avto=v&&!!nk.cilj;if(v&&!nk.cilj)sporoci('Najprej na karti izberi cilj.');for(const i of['bAvto','nkAvto'])$(i).setAttribute('aria-pressed',avto);jad.avto=avto;if(!avto)jad.uk.kr=0};
@@ -217,7 +217,7 @@ function konec(){const f=test.f.sort((a,b)=>a-b),n=f.length,po=1000*n/f.reduce((
  $('izN').textContent=po>=57?'Gladko':po>=45?'Skoraj gladko':'Treba bo pospešiti';
  const v=[['Povprečje',po.toFixed(1)+' sličic/s'],['Najslabši 1 %',p1.toFixed(1)+' sličic/s'],['Zatiki nad 50 ms',zat],...(zat?[['Vzroki',test.z.slice(0,6).map(q=>q[1]+' '+q[0]+' ms').join(', ')]]:[]),['Ločljivost',Math.round(W*mera)+' × '+Math.round(H*mera)],['Do prve slike',(zagon/1000).toFixed(1)+' s'],['Preneseno',(karta.bajti/1e6).toFixed(1)+' MB'],['Največ trikotnikov',Math.round(test.tri/1000)+' tisoč'],['Izrisnih klicev',test.klici],['Kakovost',G.ime],['Teren',(karta.popravki?'popravljen '+karta.popravki+'×':'v redu')],['Robovi',g.getContextAttributes().antialias?'glajeni':'neglajeni'],['Napaka grafike',g.getError()||'ne'],['Grafika',gpu]];
  $('izP').replaceChildren(...v.map(([a,b])=>{const d=document.createElement('div'),x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;d.append(x,y);return d}));
- $('izid').dataset.t='Adriatic Skipper, Korak 23.25, '+O.ime+': '+v.map(q=>q.join(' ')).join(' · ');$('izid').hidden=false;besedilo('bTest','Test hitrosti');test=null;zakleni(false);if(prej){vreme(prej.cas,prej.vetr);if(prej.auto)samodejno(true,true);if(prej.krov)$('bKrov').click();let_=null;Object.assign(p,prej.p);omeji();prej=null}}
+ $('izid').dataset.t='Adriatic Skipper, Korak 23.26, '+O.ime+': '+v.map(q=>q.join(' ')).join(' · ');$('izid').hidden=false;besedilo('bTest','Test hitrosti');test=null;zakleni(false);if(prej){vreme(prej.cas,prej.vetr);if(prej.auto)samodejno(true,true);if(prej.krov)$('bKrov').click();let_=null;Object.assign(p,prej.p);omeji();prej=null}}
 $('bZap').onclick=()=>$('izid').hidden=true;$('bKop').onclick=async()=>{try{await navigator.clipboard.writeText($('izid').dataset.t);$('bKop').textContent='Kopirano'}catch{$('bKop').textContent='Označi in kopiraj ročno'}setTimeout(()=>$('bKop').textContent='Kopiraj rezultat',2000)};
 // oznake: imena cele obale (skupna) in podrobna imena nalozenega obmocja; od dalec velja rang, blizu razdalja
 const DOM=Array.from({length:34},()=>{const s=document.createElement('span');s.style.visibility='hidden';$('oznake').append(s);return{s,o:null}}),v4=new THREE.Vector4();let izbor=[],izT=-9,ozS=[],ozN=0;
@@ -285,7 +285,7 @@ try{await karta.zacni(q=>{const n=Math.min(99,Math.round(q*100));$('nT').textCon
   tema:()=>{const u=nap.ura%24,[a,b]=nap.sonce;return u>=b+1||u<a-1?.5:u>=b||u<a?.28:0},
   obmocje:()=>{const q=nk.misT();return q?.R?q:null},
   cilj:()=>{const T=nk.crta,q=nk.misT(),a=T?.length?T[T.length-1]:nk.cilj?[nk.cilj.x,nk.cilj.z]:null;if(!a)return null;const m=kar.akt&&kar.mi.akt();return{x:a[0],z:a[1],t:m&&kar.K.kurz===kar.mi.kurz()?m.gl?'g':'s':''}},
-  znakC:(x,a,b,C)=>{if(C.t){x.save();x.translate(a,b);x.scale(.86,.86);znakMis(x,0,0,C.t);x.restore();return}x.beginPath();x.arc(a,b,6.5,0,7);x.fillStyle='#ff7a35';x.strokeStyle='#fff';x.lineWidth=2.4;x.fill();x.stroke()}});$('nkMis').onclick=()=>{nk.odpri(false);kar.mi.odpri()};nk.lovisca=()=>kar.lovisca();nk.policija=()=>kar.akt?kar.pol.P:pst?.pol.P;{const f=nk.obBrisi;nk.obBrisi=()=>{f();kar.prekini()}}
+  znakC:(x,a,b,C)=>{if(C.t){x.save();x.translate(a,b);x.scale(.86,.86);znakMis(x,0,0,C.t);x.restore();return}znakCilj(x,a,b,.56)}});nk.ugrez=()=>plove?(jad.T.plitvo||0):0;nk.vMis=()=>{$('nkMis').hidden=!kar.akt};$('nkMis').onclick=()=>{nk.odpri(false);kar.mi.odpri()};nk.lovisca=()=>kar.lovisca();nk.policija=()=>kar.akt?kar.pol.P:pst?.pol.P;{const f=nk.obBrisi;nk.obBrisi=()=>{f();kar.prekini()}}
  prh=prihod({});mari=new Marina(svet,karta,jad);mari.prosto=()=>!kar.akt&&!uvod&&!prl?.tece;mari.naRibo=r=>zvok&&zvOn&&r<22&&zvok.psst(zvok.c.currentTime+.85,{f0:2600,f1:700,q:.6,a:.01,d:.35,g:.07*(1-r/26),st:0});
  gov=pogovor({K:()=>kar.akt?kar.K:null,jad,karta,nap,zvok:()=>zvOn&&!document.hidden,glasnost:()=>Math.min(1,zvG*1.25),radio:()=>vm?.radio,prolog:()=>!!prl?.tece,moti:()=>!kar.akt||prh.tece||uvod||!!test||!!kar.K?.tu||nk.odprta||!$('prizor').hidden||!!document.querySelector('.plast:not([hidden])')||document.body.classList.contains('lovi')||!!$('hud').dataset.v||!!kar.mi.rocno()||jad.s.tone>0||kar.pol.P?.m==='lov'});
  {const b=$('glB'),v=()=>{b.setAttribute('aria-pressed',gov.on);b.textContent=gov.on?'Pogovori in petje na krovu so vključeni':'Pogovori in petje na krovu so izključeni'};v();b.onclick=()=>{gov.nastavi(!gov.on);v()}}
