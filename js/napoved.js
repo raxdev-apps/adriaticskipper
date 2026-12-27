@@ -25,14 +25,14 @@ export class Napoved{
  // [zrak, obcutek, morje]
  temp(u=this.ura){let i=0;while(this.V[i+1]&&this.V[i+1].od<=u)i++;const z=this.V[i],d=this.dl(u),T=zrakT(d,((u%24)+24)%24,this.V,i,u,this.juz||0,VETROVI[z.v].siv);return[T,obcutek(T,VETROVI[z.v].vozli*z.m),morjeT(d,this.juz||0)]}
  // motnja v obdobju k: jugo in za njim burja (ciklon), samo burja ali samo jugo; vecina je zmernih, mocne so redke
- motnja(k){const r=kose(k,11,0,this.sm),t0=k*REZ+r()*40,w=zima(this.dl(t0)),je=r()<.42+.44*w,vr=r(),p=(.46+.94*r()**1.8)*(.78+.30*w),q=(.44+.92*r()**1.8)*(.72+.34*w);if(!je)return null;const M={t0,w};
+ motnja(k){const r=kose(k,11,0,this.sm),t0=k*REZ+r()*40,w=zima(this.dl(t0)),je=r()<.30+.64*w,vr=r(),p=(.46+.94*r()**(2.4-w))*(.92+.24*w),q=(.44+.92*r()**(2.4-w))*(.88+.32*w);if(!je)return null;const M={t0,w};
   const J=vr<.62?{c:.25+.8*r(),s:.38+.6*r(),p,a:t0,n:9+r()*9,d:t0+16+r()*(16+18*w),k:5+r()*6}:null,tf=J?J.d:t0,B=vr>.62||vr<.40?{c:.05+.55*r(),s:.30+.55*r(),p:q,a:tf+(J?1:0),n:3+r()*4,d:tf+10+r()*(12+20*w),k:8+r()*8}:null;M.J=J;M.B=B;
   // ob prehodu fronte nekaj neviht, vsaka na svojem kraju
   M.C=[];if(J&&B&&p>.55)for(let i=0,n=2+r()*5|0;i<n;i++)M.C.push(this.celica(r,tf-1+r()*2,.10));return M}
  // nevihta: sredisce potuje proti vzhodu, premer 25 do 60 km
- celica(r,a,dl){const q=r(),la=45.6-4.3*q,E=VZH.find((v,i)=>la<=v[0]&&la>=(VZH[i+1]?.[0]??0))||VZH[0],lo=E[1]-r()*2.6+.25;return{a:a+(lo-13)*dl*8,t:1.2+r()*1.8,lo,la,R:16+r()*20,m:.50+.48*r()**1.4,nen:r()<.28?1:0}}
+ celica(r,a,dl){const q=r(),la=45.6-4.3*q,E=VZH.find((v,i)=>la<=v[0]&&la>=(VZH[i+1]?.[0]??0))||VZH[0],lo=E[1]-r()*2.6+.25;return{a:a+(lo-13)*dl*8,t:1.2+r()*1.8,lo,la,R:16+r()*20,m:.66+.60*r()**1.3,nen:r()<.28?1:0}}
  // dan D: moc maestrala, nocni veter, megla in popoldanske nevihte
- dan(D){const r=kose(D,29,0,this.sm),w=zima(this.dl(D*24+12)),q={w,mae:(.62+.62*r())*(1-.60*w),noc:2+3.6*r(),ob:w>.5?r():0,sm:r(),C:[]};q.meg=r()<.07+.14*w?{la:45.6-r()*r()*3.6,a:3+r()*2,d:7+r()*2.5}:null;for(let i=0,n=r()*(13*(1-w)+1.2)|0;i<n;i++)q.C.push(this.celica(r,D*24+13+r()*6,0));return q}
+ dan(D){const r=kose(D,29,0,this.sm),w=zima(this.dl(D*24+12)),q={w,mae:(.62+.62*r())*(1-.60*w),noc:2+3.6*r(),ob:w>.5?r():0,sm:r(),C:[]};q.meg=r()<.07+.14*w?{la:45.6-r()*r()*3.6,a:3+r()*2,d:7+r()*2.5}:null;for(let i=0,n=r()*(7.5*(1-w)+1.2)|0;i<n;i++)q.C.push(this.celica(r,D*24+13+r()*6,0));return q}
  shr(k,f){const kl=k+'|'+this.sm+'|'+(this.kol?'k':this.dns||0);let q=this.H.get(kl);if(q===undefined){if(this.H.size>90)this.H.clear();this.H.set(kl,q=f())}return q}
  // polje ob uri u: vrne funkcijo (dolzina, sirina) -> {u,w vektor v vozlih, vz, v, m, meg}; vid = ura, od katere so nenapovedane nevihte skrite
  polje(u,vid){this.dns||=danes();const D=Math.floor(u/24),h=u-D*24,K=Math.floor(u/REZ),dn=this.shr('d'+D,()=>this.dan(D)),M=[K-1,K].map(k=>this.shr('m'+k,()=>this.motnja(k))).filter(Boolean),C=[];
@@ -42,7 +42,7 @@ export class Napoved{
   const suN=k=>this.shr('s'+k,()=>kose(k,53,0,this.sm)()*2-1),osn=q=>{const x=u/21-q*.8,i=Math.floor(x),f=gl(0,1,x-i);return suN(i)+(suN(i+1)-suN(i))*f};
   const niha=(a,f)=>Math.sin(u*f+a)*.6+Math.sin(u*f*2.3+a*1.7)*.4;
   return(lo,la)=>{const[q,e]=lega(lo,la),x=lo*KM*.72,y=la*KM;let J=0,B=0;
-   for(const m of M){if(m.J)J=Math.max(J,m.J.p*env(m.J,(.6-q)*7)*Math.exp(-(((q-m.J.c)/m.J.s)**2))*(.82+.22*e));if(m.B){let g=.62+.26*e;for(const[a,b,c]of VRZ)g+=c*Math.exp(-(((lo-a)*KM*.72)**2+((la-b)*KM)**2)/3600);B=Math.max(B,m.B.p*.80*env(m.B,q*9+(1-e)*1.5)*Math.exp(-(((q-m.B.c)/m.B.s)**2))*g)}}
+   for(const m of M){if(m.J)J=Math.max(J,m.J.p*env(m.J,(.6-q)*7)*Math.exp(-(((q-m.J.c)/m.J.s)**2))*(.96+.10*e));if(m.B){let g=.62+.26*e;for(const[a,b,c]of VRZ)g+=c*Math.exp(-(((lo-a)*KM*.72)**2+((la-b)*KM)**2)/3600);B=Math.max(B,m.B.p*.80*env(m.B,q*9+(1-e)*1.5)*Math.exp(-(((q-m.B.c)/m.B.s)**2))*g)}}
    {const o=this.odp?this.odp(lo,la):.5;J*=.84+.34*o;B*=.90+.22*o}J*=1+.10*niha(q*5+dn.sm*6,1.1);B*=1+.13*niha(q*7+e*2,1.5);const mir=1-.9*gl(.18,.6,Math.max(J,B)),j=27*J,b=39*B,kr=1+.16*Math.sin(x/47+y/61+dn.sm*9)+.10*Math.sin(x/23-y/31+dn.sm*5);
    let t=17*dn.mae*T*(.68+.42*q*(.4+.6*e)+.12*e)*kr*mir,n=dn.noc*nb*(.5+.5*e)*kr*mir;
    // pozimi podnevi namesto maestrala vecinoma lahna burja ali jugo
