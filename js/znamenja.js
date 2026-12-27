@@ -144,6 +144,8 @@ export class Znamenja{
  constructor(svet,karta){this.s=svet;this.k=karta;this.L=[];for(const[i,x,z,a,m,d,o={}]of D[OBM]||[])this.L.push({i,x,z,a:a*PI/180,m,d,o,st:0});this.B=this.L.filter(q=>q.o.b).concat(Object.values(RIVE).map(q=>({x:q[0],z:q[1],a:q[2]*PI/180,o:{b:(x,z)=>x>-8&&x<q[3]+1&&Math.abs(z)<q[4]/2+1}})));this.cak=0}
  // ali je na tem mestu stavba iz podatkov, ki jo nadomesti model
  brisi(x,z){for(const q of this.B){const X=x-q.x,Z=z-q.z;if(Math.abs(X)<240&&Math.abs(Z)<240){const c=Math.cos(q.a),s=Math.sin(q.a);if(q.o.b(X*c+Z*s,Z*c-X*s))return true}}return false}
+ // hitra razlicica za eno mestno plosco: samo bliznji modeli, kot izracunan enkrat
+ brisec(x,z){const L=this.B.filter(q=>Math.abs(x-q.x)<900&&Math.abs(z-q.z)<900).map(q=>({x:q.x,z:q.z,c:Math.cos(q.a),s:Math.sin(q.a),b:q.o.b}));return L.length?(x,z)=>{for(let i=0;i<L.length;i++){const q=L[i],X=x-q.x,Z=z-q.z;if(X<240&&X>-240&&Z<240&&Z>-240&&q.b(X*q.c+Z*q.s,Z*q.c-X*q.s))return true}return false}:null}
  blizu(x,z){return this.B.some(q=>Math.abs(x-q.x)<1900&&Math.abs(z-q.z)<1900)}
  // kraji brez natancnih koordinat: poisce primerno pobocje oziroma obalo v karti
  lega(q){const h=(x,z)=>this.k.h(x,z);if(!q.o.iz)return;if(q.o.iz==='jama'){const x0=140164,z0=101712;let n=null,m=1e9;for(let a=0;a<48;a++)for(let r=20;r<420;r+=8){const f=a/48*2*PI,x=x0+Math.sin(f)*r,z=z0+Math.cos(f)*r;if(h(x,z)>1.5){const y=h(x+Math.sin(f)*60,z+Math.cos(f)*60),s=r-Math.min(40,y)*2.2;if(y>9&&s<m){m=s;n=[x,z,f]}break}}if(n){let R=0;while(R<440&&h(x0+Math.sin(n[2])*R,z0+Math.cos(n[2])*R)<.1)R+=2;R+=5;q.x=x0+Math.sin(n[2])*R;q.z=z0+Math.cos(n[2])*R;q.a=-n[2]+PI}}
