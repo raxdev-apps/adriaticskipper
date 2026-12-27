@@ -39,7 +39,7 @@ export function knjiga(A){
   else if(t==='priv'&&v>(q.pr||0)){q.pr=+v.toFixed(1)}};
  // vsake cetrt sekunde
  let zadS=0;const korak=()=>{const n=akt();if(!n||A.test())return;const q=kn(n),K=KK(n),b=A.jad.s,pris=A.jad.pris;if(A.plove()&&!pris?.vez&&!b.tone){const v=Math.hypot(b.u,b.v);if(v>.3)q.nm+=v*A.jad.posp*.25/1852}
-  if(++zadS%4)return;for(const k of kraji(n))if(q.zig[k]===undefined){q.zig[k]=dan();const i=ime(k);if(i&&Object.keys(q.zig).length>1)pokazi('b-zig','Nov žig v knjižici',i)}
+  if(++zadS%4)return;for(const k of kraji(n))if(q.zig[k]===undefined){q.zig[k]=dan();const i=ime(k);if(i&&Object.keys(q.zig).length>1)A.sporoci('Nov žig v knjižici: '+i+'.')}
   if((K.st||0)>0)enkrat(n,'st','b-zaboj','Prva dostava');if(rib(K)>0)enkrat(n,'rib','b-riba','Prva riba');for(const m of[100,500,1000])if(q.nm>=m)enkrat(n,'m'+m,'i-krmilo',m+' milj na morju');
   const r=raven(tocke(n));if(r>(q.r||1)){q.r=r;spomin(n,'i-krmilo','Raven '+r+': '+RAVNI[r-1][0]);pokazi(r,'Nova raven: '+RAVNI[r-1][0],SL(n,r)?'Usposobljen si za: '+RAVNI[r-1][1]:'Vedno bolj si domač na morju');A.fanfara();navigator.vibrate?.([40,60,40,60,120])}};
  const SL=(n,r)=>{const s=SLUZBE.find(s=>s[2]===r);return r===10||!s||s[n===2?4:3]};
