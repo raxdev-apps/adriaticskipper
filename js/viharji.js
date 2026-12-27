@@ -1,7 +1,7 @@
 import {zabelezi} from './knjiga.js';
 // Vreme na poti: kratki viharji in megla ujamejo igralca veckrat skozi celo zgodbo (vih v napovedi), iskanje zavetja in borba na odprtem.
 // Meja za coln je v radar.js; moc viharja je po colnu, da je nevaren, a prezivljiv. Zavetje je zaliv, kjer veter nima prostora za valove.
-import {VETROVI} from './svet.js';
+import {VETROVI} from './svet.js';import {PLOVILA} from './jadrnica.js';
 import {meja} from './radar.js';
 import {HV} from './trg.js';
 import {ikona} from './vmesnik.js';
@@ -70,3 +70,47 @@ export function viharji(A,H){
  // ali naj cas tece normalno: samo med viharjem, ki ga je sprozila pot, in ne v zavetju
  const divja=()=>{const n=A.nap.zdaj;return!!n?.vih&&!n.meg&&!H.tu()&&A.svet.hs>.55};
  return{korak,sprozi,divja,isci,razgon,zaprtost,skrij,toc:()=>zav?{x:zav.x,z:zav.z,i:'Zavetje'}:null,prisel(){A.sporoci('V zavetju si: '+(zav?.i||'zaliv')+'. Spusti sidro in počakaj.')},get zav(){return zav},nevaren}}
+
+// --- resevanje na morju (Realno in Sprosceno): klic po radiu, pot do colna, pomoc ob njem in vleka v pristan
+// kraji s kapetanijo, kjer dezurni pove, kdo v okolici potrebuje pomoc
+export const RESP=new Set('trst koper porec pulj cres mlosinj zadar sibenik split makarska vis korcula dubrovnik'.split(' '));
+const KLIC={motor:{i:'Čoln brez motorja',o:'Motor je odpovedal in tok ga nosi. Odvleci ga v pristan.',e:70,nm:24},gorivo:{i:'Čoln brez goriva',o:'Ostal je brez goriva. Daj mu 6 litrov svojega.',e:60,nm:9},voda:{i:'Čoln pušča',o:'V čoln vdira voda. Pohiti, izčrpaj ga in ga odvleci v pristan.',e:130,nm:30}},
+ LAD={pasara:'Pasara',coln:'Mini čoln',gumenjak:'Gumenjak',ribic:'Ribiški čoln',strela:'Športni čoln',barka:'Lesena barka'};
+export function resevanje(A,H){
+ const D=()=>H.D(),b=()=>A.jad.s,ura=()=>A.nap.ura,q=()=>D().sos,T=()=>A.jad.T,NMi=d=>(d/NM).toFixed(1).replace('.',',')+' NM';let tr=0,vid=0,crpa=0,gT=0,rac=0;
+ const moc=()=>!T().vesla,zaseden=()=>!!D().tov||H.tihi()||H.lov();
+ const skrij=()=>{if(vid){A.jad.sidrana(null);vid=0}A.jad.pris.vlec=null;$('bSos').hidden=true};
+ const konec=()=>{skrij();D().sos=null;D().sosN=ura()+3+Math.random()*5;H.shrani()};
+ // mesto na odprti vodi, do katerega se da pripluti
+ const mesto=()=>{const s=b(),g=Math.max(8,(T().ug||1)+5);let pot=0;for(let i=0;i<90&&pot<5;i++){const a=Math.random()*6.283,r=2200+Math.random()*7800,x=s.x+Math.sin(a)*r,z=s.z-Math.cos(a)*r;if(H.h(x,z)>-g)continue;let ok=1;for(let k=0;k<8&&ok;k++)if(H.h(x+Math.sin(k*.785)*170,z-Math.cos(k*.785)*170)>-g*.7)ok=0;if(!ok||H.post.some(p=>{const m=H.mesto(p);return Math.hypot(m.x-x,m.z-z)<900}))continue;pot++;const L=H.pot(s.x,s.z,x,z);if(L&&L<r*2.2)return{x,z,L}}return null};
+ // nov klic; vrne true, ce je kdo v tezavah
+ const nov=()=>{if(!moc())return false;const m=mesto();if(!m)return false;const[lo,la]=A.karta.vLL(m.x,m.z),w=A.nap.akt?A.nap.polje(ura())(lo,la):{vz:8},r=Math.random(),v=w.vz>19?(r<.6?'voda':'motor'):r<.5?'motor':r<.8&&T().gor?'gorivo':'voda';if(w.vz>meja(H.plov())[1])return false;
+  const L=Object.keys(LAD).filter(t=>PLOVILA[t].m<=T().m*2.2),t=L[Math.floor(Math.random()*L.length)]||'pasara';let c=null,cd=1e9;for(const p of H.post){const e=H.mesto(p),d=Math.hypot(e.x-m.x,e.z-m.z)*(RESP.has(p.k)?.65:1);if(d<cd){cd=d;c=p}}const e0=H.mesto(c),k=KLIC[v],hv=HV[H.plov()]||8;
+  D().sos={v,t,x:m.x,z:m.z,h:Math.random()*6.283,c:c.k,e:Math.round((k.e+k.nm*(v==='gorivo'?m.L:Math.hypot(e0.x-m.x,e0.z-m.z)*1.2)/NM)*(w.vz>19?1.6:w.vz>13?1.25:1)/5)*5,st:0,pon:ura()+1.5,rok:v==='voda'?+(ura()+Math.max(.5,m.L/NM/hv*2+.35)).toFixed(2):0,o:H.obm};H.shrani();return true};
+ const cilj=()=>{const s=q(),o=26+(T().od||3)*1.4;return{x:s.x+Math.cos(s.h)*o,z:s.z+Math.sin(s.h)*o,i:KLIC[s.v].i}};
+ const sprejmi=()=>{const s=q();if(!s||s.st)return;s.st=1;$('bSos').hidden=true;H.shrani();H.naTocko(cilj())};
+ const ime=s=>LAD[s.t],kje=s=>Math.hypot(s.x-b().x,s.z-b().z);
+ const opis=()=>{const s=q(),k=KLIC[s.v];return s.st===3?`Vlečeš: ${ime(s).toLowerCase()}. Cilj je ${H.najdi(s.c).i}.`:`${ime(s)}, ${NMi(kje(s)*1.15)}. ${k.o}`+(s.rok?` Še ${Math.max(1,Math.round((s.rok-ura())*60))} min.`:'')};
+ const pokaziC=()=>{const s=q();A.jad.sidrana(s.t,s.x,s.z,s.h);vid=1};
+ const placa=()=>{const s=q();zabelezi('resi');H.placaj(s.e);A.fanfara?.();return s.e};
+ // vsake cetrt sekunde
+ const korakH=(v)=>{const s=q();
+  if(!s){if(vid)skrij();const n=D();if(!n.sosN||n.sosN>ura()+30)n.sosN=ura()+1.2+Math.random()*3;if(ura()<n.sosN||v<1||rac)return;n.sosN=ura()+3+Math.random()*6*(1+.6*(A.nap.zimska?.()??0));if(zaseden()||!moc()||A.jad.pris.vez||A.nk().odprta)return;rac=1;setTimeout(()=>{rac=0;if(!H.prosto()||q()||!nov())return;const n=q();gT=30;A.umiri();A.sporoci(`Radio, kanal 16: ${ime(n).toLowerCase()} potrebuje pomoč, ${NMi(kje(n)*1.15)} od tebe.`);navigator.vibrate?.([50,70,50])},30);return}
+  if(s.o!==H.obm)return konec();
+  if(s.st===0){const B=$('bSos');gT-=.25;const on=gT>0&&!A.jad.pris.vez;if(B.hidden===on)B.hidden=!on;if(on){const t='Pomagaj · '+NMi(kje(s)*1.15);if($('sosT').textContent!==t)$('sosT').textContent=t}if(ura()>s.pon||zaseden())konec();return}
+  if(s.rok&&s.st===1&&ura()>s.rok){A.sporoci('Prepozno. Posadko je rešil drug čoln, ljudje so na varnem.');H.ustavi();return konec()}
+  const d=kje(s),bl=42+(T().od||3)*1.4;
+  if(s.st===1){if(!vid&&d<2600)pokaziC();if(vid&&d>3400){A.jad.sidrana(null);vid=0}if(d>260)tr=0;else if(!tr&&d<220){tr=1;A.umiri();A.sporoci('Vidiš ga? Zapelji ob čoln in ustavi.')}
+   if(d<bl&&v<1.6){if(s.v==='gorivo'){if(b().gor<9){if(tr!==2){tr=2;A.sporoci('Tudi ti nimaš dovolj goriva. Potrebuješ vsaj 9 litrov.')}return}b().gor-=6;s.st=4;s.kon=ura()+.4;const e=placa();A.sporoci('Motor spet teče! Hvala, skiper.'+(e&&H.denar()?` Zaslužek: ${H.eur(e)}.`:''));H.ustavi();H.shrani()}
+    else if(s.v==='voda'&&crpa<7){if(!crpa)A.sporoci('Črpaš vodo iz čolna. Ostani ob njem.');crpa+=.25}else{crpa=0;s.st=3;s.rok=0;H.shrani();const c=H.najdi(s.c);A.sporoci(`${ime(s)} je privezan. Zdaj počasi proti kraju ${c.i}.`);setTimeout(()=>H.pelji(c),900)}}else if(crpa&&d>bl+12)crpa=0;return}
+  if(s.st===3&&!vid){const o=(T().od||4)+13;s.x=b().x-Math.sin(b().h)*o;s.z=b().z+Math.cos(b().h)*o;s.h=b().h;pokaziC()}
+  if(s.st===4&&(ura()>s.kon||d>900))konec()};
+ // vsako slicico: vleceni coln sledi vrvi, hitrost je omejena, voda med colnoma se pozna
+ const korak=dt=>{const s=q();if(!s||s.st!==3||!vid){if(A.jad.pris.vlec)A.jad.pris.vlec=null;return}const p=A.jad.posp||1,B=b(),L=A.jad.druL;if(!L)return;const lv=PLOVILA[s.t].od||3,o=(T().od||4)+lv+9,D0=Math.hypot(B.x-s.x,B.z-s.z),a=Math.atan2(B.x-s.x,-(B.z-s.z));if(D0>o*3){s.x=B.x-Math.sin(B.h)*o;s.z=B.z+Math.cos(B.h)*o}else if(D0>o){const k=D0-o;s.x+=Math.sin(a)*k;s.z-=Math.cos(a)*k}if(D0>o*.8)s.h+=Math.atan2(Math.sin(a-s.h),Math.cos(a-s.h))*Math.min(1,dt*p*.9);L.x=s.x;L.z=s.z;L.h=s.h;
+  const m=Math.max(1.6,(HV[H.plov()]||8)*.514*om(1.02-.34*PLOVILA[s.t].m/T().m,.34,.8));if(B.u>m)B.u=Math.max(m,B.u-dt*p*1.1);A.jad.pris.vlec={x:s.x+Math.sin(s.h)*lv*.9,z:s.z-Math.cos(s.h)*lv*.9,t:om((D0/o-.8)*5,0,1)};if(B.tone)konec()};
+ // prihod v pristan
+ const pristal=()=>{const s=q();if(!s||s.st!==3)return;const e=placa();A.sporoci(`${ime(s)} je na varnem. Vsi so ti hvaležni.`+(H.denar()?` Zaslužek: ${H.eur(e)}.`:''));konec()};
+ $('bSos').onclick=()=>sprejmi();
+ const this_={korakH,korak,pristal,sprejmi,opis,naslov:()=>KLIC[q().v].i,konec,nov,skrij,ima:()=>!!q(),aktiven:()=>!!q()&&q().st>0&&q().st<4,get s(){return q()},pelji:()=>q().st===3?H.pelji(H.najdi(q().c)):H.naTocko(cilj()),moc,
+  opusti(){A.sporoci('Klic je opuščen. Prevzela ga je obalna straža.');H.ustavi();konec()},
+  naKarti:()=>{const s=q();return s&&s.st<3?[{t:'H',i:KLIC[s.v].i,x:s.x,z:s.z,k:0,o:opis()+(H.denar()?` Dobiš ${H.eur(s.e)}.`:''),g:s.st?[['Pelji tja',()=>{A.nk().odpri(false);H.naTocko(cilj())},1],['Opusti',()=>{A.nk().kartica(null);this_.opusti()}]]:[['Pomagaj',()=>{A.nk().odpri(false);sprejmi()},1]]}]:[]}};return this_}

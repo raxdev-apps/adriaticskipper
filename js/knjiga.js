@@ -11,7 +11,7 @@ export const MEJE=[0,80,220,450,800,1300,2000,3000,4400,6200];
 // naziv, kaj odpre
 export const RAVNI=[['Mornar','pomoč na pomolu'],['Ribič','ulov in vrše'],['Krmar','nujne dostave'],['Vodni taksist','prevoz potnikov'],['Skiper','izleti z gosti'],['Nočni skiper','nočni ulov'],['Reševalec','reševanje na morju'],['Kapitan','jahte'],['Pomorski policist','lov na tihotapce'],['Morski volk','najbolje plačana dela']];
 // ikona, ime, raven, je delo ze v zgodbi, je delo ze v Realno
-const SLUZBE=[['b-vrv','Pomoč na pomolu',1,1,1],['b-riba','Ribolov',2,1,1],['b-zaboj','Nujne dostave',3,1,0],['b-mornar','Vodni taksi',4,1,0],['b-pivo','Izleti z gosti',5,1,0],['b-lucka','Nočni ulov',6,1,0],['b-crpalka','Reševanje na morju',7,0,0],['b-trup','Kapitan jahte',8,1,0],['b-pol','Pomorska policija',9,0,0]];
+const SLUZBE=[['b-vrv','Pomoč na pomolu',1,1,1],['b-riba','Ribolov',2,1,1],['b-zaboj','Nujne dostave',3,1,0],['b-mornar','Vodni taksi',4,1,0],['b-pivo','Izleti z gosti',5,1,0],['b-lucka','Nočni ulov',6,1,0],['b-obroc','Reševanje na morju',7,0,1],['b-trup','Kapitan jahte',8,1,0],['b-pol','Pomorska policija',9,0,0]];
 const rod=d=>{const[u,m]=d.split('. '),i=MES.indexOf(m);return u+'. '+['januarja','februarja','marca','aprila','maja','junija','julija','avgusta','septembra','oktobra','novembra','decembra'][i]};
 let J=null;export const zabelezi=(t,v)=>{try{J?.(t,v)}catch(e){console.warn('knjiga',e)}};
 const mnoz=(n,a,b,c,d)=>{const q=Math.abs(n)%100;return n+' '+(q===1?a:q===2?b:q===3||q===4?c:d)};
@@ -28,12 +28,13 @@ export function knjiga(A){
  const dan=()=>datum(A.nap.dl()).b;
  const kn=n=>{const K=KK(n);if(K.kn)return K.kn;const L=kraji(n),q=K.kn={v:1,nm:n===2?D(2).nm||0:0,dela:0,vih:0,zig:{},sp:[],od:null,r:0},stara=(K.st||0)>0||q.nm>2||L.length>1;for(const k of L)q.zig[k]=stara?'':dan();q.od=stara?'':dan();q.r=raven(tocke(n));return q};
  const rib=K=>Object.values(K.alb||{}).reduce((a,q)=>a+(q.n||0),0);
- const tocke=n=>{const K=KK(n),q=K.kn||{nm:0,dela:0,vih:0};return Math.floor(q.nm*2+kraji(n).length*20+(K.st||0)*15+q.dela*8+14*Math.sqrt(rib(K))+q.vih*50+(n===1?(K.zg?.k||0)*12:0))};
+ const tocke=n=>{const K=KK(n),q=K.kn||{nm:0,dela:0,vih:0};return Math.floor(q.nm*2+kraji(n).length*20+(K.st||0)*15+q.dela*8+14*Math.sqrt(rib(K))+q.vih*50+(q.res||0)*40+(n===1?(K.zg?.k||0)*12:0))};
  const ime=k=>POST.find(q=>q.k===k)?.i||KON.find(q=>q.k===k)?.i||LUKE[k]?.i||null;
  const spomin=(n,i,t)=>{const q=kn(n);q.sp.unshift([i,t,dan()]);if(q.sp.length>30)q.sp.length=30};
  const enkrat=(n,z,i,t)=>{const q=kn(n);q.en||={};if(q.en[z])return;q.en[z]=1;spomin(n,i,t)};
  J=(t,v)=>{const n=akt();if(!n)return;const q=kn(n);
   if(t==='dela'){q.dela++;enkrat(n,'dela','b-vrv','Prvo delo na pomolu')}
+  else if(t==='resi'){q.res=(q.res||0)+1;enkrat(n,'resi','b-obroc','Prvo reševanje na morju')}
   else if(t==='vih'){q.vih++;enkrat(n,'vih','i-val','Prvi prebiti vihar')}
   else if(t==='dost'){if(n===2)KK(2).st=(KK(2).st||0)+1}
   else if(t==='priv'&&v>(q.pr||0)){q.pr=+v.toFixed(1)}};
