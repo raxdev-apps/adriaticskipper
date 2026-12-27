@@ -44,3 +44,50 @@ export function postaja(G,z,X=0,W=13){const{sk,val,crta,kv}=G,a=X+1.1,b=X+6.4,H=
  const cx=(x0+x1)/2,cy=Y+3.55;val(cx,z-2.6,.62,cy,cy+1.9,0,RDEC,14,.86);val(cx,z-2.6,.64,cy+.55,cy+1.1,5,[1,.92,.80],14,.75);val(cx,z-2.6,.92,cy+1.9,cy+2.06,0,BEL,14);crta([cx,cy+2,z-2.6],[cx+.25,cy+3.2,z-2.2],.07,5,[1,.5,.2]);
  // steber ob vodi z zarecimi obroci in puscico
  const tz=z+(5.6);val(X+.7,tz,.10,Y,Y+7.2,0,BEL,8);for(let i=0;i<4;i++)val(X+.7,tz,.42-.06*i,Y+4.4+i*.62,Y+4.56+i*.62,5,i%2?[1,.45,.12]:[.15,.95,.95],16);val(X+.7,tz,.36,Y+7.1,Y+7.75,5,[1,.85,.5],10,.12)}
+
+// prave razbitine: kljuc, ime, dolzina, sirina, globina od-do, leto, vrsta slike, zgodba. pr:1 = lega je priblizna
+export const RAZB=[
+ ['coriolanus','Coriolanus',13.3895,45.3197,15,30,1945,'v','Britanska vojaška ladja. Tik pred koncem vojne je pred Novigradom naletela na mino. Danes na njej živijo jastogi in ugorji.'],
+ ['gautsch','Baron Gautsch',13.5778,44.9403,28,40,1914,'p','Avstrijski potniški parnik, dolg 85 metrov. Avgusta 1914 je zaplul na mine lastne vojske. Pokončen stoji na pesku in je spomenik.'],
+ ['istvan','Szent István',14.4505,44.2059,45,66,1918,'b','Bojna ladja, dolga 152 metrov. Potopil jo je majhen italijanski čoln s torpedi. Leži obrnjena na glavo.',1],
+ ['rimini','Francesca da Rimini',15.695,43.700,40,55,1944,'p','Tovorna ladja, zasidrana ob Kaprijah zaradi okvare motorja. Našla so jo zavezniška letala.',1],
+ ['teti','Teti',16.030,43.056,8,31,1930,'p','Parnik, ki je v slabem vremenu nasedel na otoček pred Komižo. Premec je plitvo, zato je primeren tudi za začetnike.',1],
+ ['vassilios','Vassilios',16.0664,43.0068,22,53,1939,'p','Grška ladja, dolga 105 metrov. Peljala je premog v Benetke, ko ji je odpovedalo krmilo. Leži na levem boku.'],
+ ['b17','Letalo B-17',16.222,43.005,65,72,1944,'l','Ameriški bombnik je po zadetku pristal na morju ob Visu. Na dnu je skoraj cel, s krili in propelerji.',1],
+ ['brioni','Brioni',16.243,43.012,45,61,1930,'p','Potniški parnik, ki je februarja 1930 v slabem vremenu zadel otoček Ravnik. Porasel je z rumenimi spužvami.',1],
+ ['ssdubrovnik','Dubrovnik',17.0667,43.0833,48,56,1916,'p','Parnik med Hvarom in Pelješcem. Maja 1916 ga je potopila francoska podmornica. Leži v dveh delih.'],
+ ['s57','S 57',17.500,42.8533,20,38,1944,'v','Nemški torpedni čoln. Po nočnem boju ga je potopila lastna posadka, 50 metrov od obale Pelješca.'],
+ ['taranto','Taranto',18.050,42.652,23,53,1943,'p','Italijanska ladja z moko in traktorji. Pred Dubrovnikom je zadela mino. Traktorji so še vedno v skladišču.',1]]
+ .map(([k,i,lo,la,a,b,l,v,o,pr])=>({k:'r:'+k,i,lo,la,a,b,l,v,o,pr,raz:1}));
+// razgledi z morja: kljuc, ime, dolzina, sirina znamenitosti, opis
+export const RAZG=[
+ ['miramar','Grad Miramar',13.7123,45.7025,'Beli grad na skali je dal zgraditi avstrijski nadvojvoda Maksimilijan.'],
+ ['strunjan','Strunjanski klif',13.6060,45.5400,'Najvišji klif ob Jadranu, visok do 80 metrov. Pod njim je Mesečev zaliv.'],
+ ['punta','Piranska Punta',13.5640,45.5297,'Svetilnik in cerkvica na koncu polotoka. Od tu je Piran najlepši.'],
+ ['savudrija','Svetilnik Savudrija',13.4908,45.4903,'Najstarejši delujoči svetilnik na Jadranu, prižgan leta 1818.'],
+ ['lim','Limski kanal',13.6250,45.1300,'Ozek zaliv med strmimi bregovi, podoben fjordu. Tu gojijo školjke.'],
+ ['ivan','Sveti Ivan na pučini',13.6170,45.0430,'Svetilnik na samotni skali pred Rovinjem.'],
+ ['verige','Brijuni, zaliv Verige',13.7780,44.9130,'Ob vodi so ostanki rimske vile izpred dva tisoč let.'],
+ ['porer','Svetilnik Porer',13.8920,44.7580,'Stolp na otočku, ki je komaj večji od njega. Znan je po sončnih zahodih.'],
+ ['susak','Susak',14.3130,44.5130,'Edini jadranski otok iz peska in puhlice, poln trsov in trstičja.'],
+ ['velirat','Svetilnik Veli Rat',14.8210,44.1520,'42 metrov visok stolp. Pravijo, da so v malto zamešali sto tisoč rumenjakov.'],
+ ['sakarun','Sakarun',14.8700,44.1290,'Bel pesek in plitva turkizna voda na Dugem otoku.'],
+ ['orgle','Morske orgle, Zadar',15.2195,44.1173,'Valovi pihajo skozi cevi v stopnicah in morje igra samo.'],
+ ['stene','Stene Telašćice',15.1600,43.8850,'Navpične stene Dugega otoka padajo več kot sto metrov v morje.'],
+ ['mana','Otok Mana',15.2650,43.8030,'Kornatske stene in razvaline, ki so jih postavili za film leta 1959.'],
+ ['nikola','Trdnjava svetega Nikole',15.8545,43.7215,'Beneška trdnjava v obliki trikotnika varuje vhod v Šibenik.'],
+ ['jabuka','Jabuka',15.4600,43.0920,'Črna vulkanska skala sredi odprtega morja. Kompas ob njej zmede železo v kamnu.'],
+ ['modra','Modra špilja, Biševo',16.0220,42.9820,'Sonce sveti skozi vodo in jama se obarva modro. Najlepša je okoli poldneva.'],
+ ['stiniva','Stiniva',16.1715,43.0200,'Zaliv, skrit za skalnimi vrati, širokimi le nekaj metrov.'],
+ ['zlatnirat','Zlatni rat, Bol',16.6340,43.2560,'Prodnat rt, ki ga valovi in tok vsako zimo malo premaknejo.'],
+ ['palaca','Dioklecijanova palača',16.4390,43.5070,'Rimski cesar si je tu zgradil dom za starost. V njem še vedno živijo ljudje.'],
+ ['struga','Svetilnik Struga, Lastovo',16.8880,42.7240,'Bel svetilnik na robu previsne stene na jugu Lastova.'],
+ ['susac','Sušac',16.4950,42.7550,'Samoten otok s svetilnikom, daleč od vseh poti.'],
+ ['palagruza','Palagruža',16.2590,42.3920,'Najbolj oddaljen hrvaški otok, skoraj na sredi Jadrana.'],
+ ['odisej','Odisejeva jama, Mljet',17.5250,42.7230,'Zgodba pravi, da se je Odisej tu rešil iz viharja in ostal sedem let.'],
+ ['rimpolace','Rimska palača, Polače',17.3760,42.7890,'Visoki zidovi iz petega stoletja stojijo tik ob vodi.'],
+ ['lokrum','Lokrum',18.1210,42.6260,'Otok pavov in botaničnega vrta. Legenda pravi, da je preklet.'],
+ ['obzidje','Dubrovniško obzidje',18.1110,42.6395,'Skoraj dva kilometra zidov nad morjem. Cilj vsakega skiperja.']]
+ .map(([k,i,lo,la,o])=>({k:'g:'+k,i,lo,la,o,rag:1}));
+// mesta s pravo ribarnico, odprta zjutraj
+export const RIBAR=new Set('trst koper izola umag porec rovinj pulj cres mlosinj zadar sibenik trogir split makarska hvar dubrovnik'.split(' '));

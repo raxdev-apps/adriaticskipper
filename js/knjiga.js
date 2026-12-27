@@ -1,6 +1,6 @@
 // Mornarska knjizica: profil skiperja, raven 1 do 10, zigi krajev, sluzbe in spomini. Velja v zgodbi in v Realno (vsaka kariera ima svojo).
 // Tocke se vedno znova izracunajo iz stevcev, zato se nic ne steje dvakrat in stari igralci takoj dobijo pravo raven. Stevci: K.kn.
-import {POST,KON} from './postaje.js';
+import {POST,KON,RAZB,RAZG} from './postaje.js';
 import {LUKE} from './kariera.js';
 import {VRSTE} from './ribolov.js';
 import {ikona} from './vmesnik.js';
@@ -28,12 +28,14 @@ export function knjiga(A){
  const dan=()=>datum(A.nap.dl()).b;
  const kn=n=>{const K=KK(n);if(K.kn)return K.kn;const L=kraji(n),q=K.kn={v:1,nm:n===2?D(2).nm||0:0,dela:0,vih:0,zig:{},sp:[],od:null,r:0},stara=(K.st||0)>0||q.nm>2||L.length>1;for(const k of L)q.zig[k]=stara?'':dan();q.od=stara?'':dan();q.r=raven(tocke(n));return q};
  const rib=K=>Object.values(K.alb||{}).reduce((a,q)=>a+(q.n||0),0);
- const tocke=n=>{const K=KK(n),q=K.kn||{nm:0,dela:0,vih:0};return Math.floor(q.nm*2+kraji(n).length*20+(K.st||0)*15+q.dela*8+14*Math.sqrt(rib(K))+q.vih*50+(q.res||0)*40+(n===1?(K.zg?.k||0)*12:0))};
+ const tocke=n=>{const K=KK(n),q=K.kn||{nm:0,dela:0,vih:0};return Math.floor(q.nm*2+kraji(n).length*20+(K.st||0)*15+q.dela*8+14*Math.sqrt(rib(K))+q.vih*50+(q.res||0)*40+(q.raz||0)*30+(q.rag||0)*15+(n===1?(K.zg?.k||0)*12:0))};
  const ime=k=>POST.find(q=>q.k===k)?.i||KON.find(q=>q.k===k)?.i||LUKE[k]?.i||null;
  const spomin=(n,i,t)=>{const q=kn(n);q.sp.unshift([i,t,dan()]);if(q.sp.length>30)q.sp.length=30};
  const enkrat=(n,z,i,t)=>{const q=kn(n);q.en||={};if(q.en[z])return;q.en[z]=1;spomin(n,i,t)};
  J=(t,v)=>{const n=akt();if(!n)return;const q=kn(n);
   if(t==='dela'){q.dela++;enkrat(n,'dela','b-vrv','Prvo delo na pomolu')}
+  else if(t==='raz'){q.raz=(q.raz||0)+1;enkrat(n,'raz','b-potop','Prvi potop: '+v)}
+  else if(t==='rag'){q.rag=(q.rag||0)+1;enkrat(n,'rag','b-foto','Prvi razgled: '+v)}
   else if(t==='resi'){q.res=(q.res||0)+1;enkrat(n,'resi','b-obroc','Prvo reševanje na morju')}
   else if(t==='vih'){q.vih++;enkrat(n,'vih','i-val','Prvi prebiti vihar')}
   else if(t==='dost'){if(n===2)KK(2).st=(KK(2).st||0)+1}
@@ -61,7 +63,7 @@ export function knjiga(A){
   V.replaceChildren(h,Z,el('p','knP','Žig dobiš, ko v kraju prvič pristaneš.'))};
  const sluzbe=()=>{const n=za,t=tocke(n),r=raven(t),O=[];for(const s of SLUZBE){const je=s[n===2?4:3],u=r>=s[2],nas=s[2]===r+1,e=el('div','knD'+(u?' da':nas?' nas':'')),d=el('div'),z=el('em');d.append(el('b',0,s[1]),el('span',0,(u?je?'Usposobljen si':'Usposobljen si, delo še pripravljamo':nas?`Raven ${s[2]} · še ${mnoz(MEJE[r]-t,'točka','točki','točke','točk')}`:'Raven '+s[2])));z.append(ikona(u?'kljukica':nas?'naprej':'kljucavnica'));e.append(bi(s[0]),d,z);O.push(e)}
   V.replaceChildren(...O,el('p','knP',n===2?'Službe najdeš v oknu mesta pod Delo. Na klice na pomoč se lahko odzoveš na vsaki ravni. Vsaka raven prinese 5 % boljše plačilo za prevoze.':'Dela, ki jih že opravljaš, ostanejo odprta na vsaki ravni.'))};
- const spomini=()=>{const n=za,q=kn(n),K=KK(n),O=[];let m=null;for(const v in K.alb||{})if(VRSTE[v]&&K.alb[v].m>(m?.[1]||0))m=[v,K.alb[v].m];const R=el('div','knM'),re=(i,a,b)=>{const e=el('div');e.append(i[1]==='-'?bi(i):ikona(i),el('small',0,a),el('b',0,b));R.append(e)};re('b-riba','Največja riba',m?`${VRSTE[m[0]].i}, ${String(m[1].toFixed(1)).replace('.',',')} kg`:'Še čaka nate');re('privez','Najlepši privez',q.pr?String(q.pr.toFixed(1)).replace('.',',')+' od 10':'Še čaka nate');O.push(R);
+ const spomini=()=>{const n=za,q=kn(n),K=KK(n),O=[];let m=null;for(const v in K.alb||{})if(VRSTE[v]&&K.alb[v].m>(m?.[1]||0))m=[v,K.alb[v].m];const R=el('div','knM'),re=(i,a,b)=>{const e=el('div');e.append(i[1]==='-'?bi(i):ikona(i),el('small',0,a),el('b',0,b));R.append(e)};re('b-riba','Največja riba',m?`${VRSTE[m[0]].i}, ${String(m[1].toFixed(1)).replace('.',',')} kg`:'Še čaka nate');re('privez','Najlepši privez',q.pr?String(q.pr.toFixed(1)).replace('.',',')+' od 10':'Še čaka nate');if(n===2){re('b-potop','Razbitine',`${q.raz||0} od ${RAZB.length}`);re('b-foto','Razgledi',`${q.rag||0} od ${RAZG.length}`)}O.push(R);
   if(q.sp.length)for(const[i,t,d]of q.sp){const e=el('div','knE');e.append(i[1]==='-'&&i[0]==='b'?bi(i):ikona(i.replace('i-','')),el('b',0,t),el('span',0,d));O.push(e)}else O.push(el('p','knP','Tu se bodo zbirali tvoji mejniki: prva dostava, prvi vihar, prvih sto milj.'));V.replaceChildren(...O)};
  const risi=()=>{for(const b of $('knT').children)b.setAttribute('aria-pressed',b.dataset.s===str);({s:skiper,k:krajiS,d:sluzbe,p:spomini})[str]();$('knj').scrollTop=0};for(const b of $('knT').children)b.onclick=()=>{str=b.dataset.s;risi()};
  const odpri=()=>{za=zadnja();if(!za)return;const f=()=>{str='s';risi();A.vm().odpri('knj')};prof?f():platnica(f)};
