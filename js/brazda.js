@@ -2,7 +2,7 @@
 import * as THREE from './three.min.js';
 const MAKS=36;
 export class Brazda{
- constructor(rend,U){this.r=rend;this.U=U;this.N=512;this.D=288;this.dx=this.D/this.N;this.ox=0;this.oz=0;this.akt=false;this.n=0;
+ constructor(rend,U,N){this.r=rend;this.U=U;this.N=N||448;this.D=288;this.dx=this.D/this.N;this.ox=0;this.oz=0;this.akt=false;this.n=0;
   const mk=()=>new THREE.WebGLRenderTarget(this.N,this.N,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,generateMipmaps:false});this.a=mk();this.b=mk();
   this.kam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
   const R=(v,f,u,o)=>new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:'precision highp float;'+v,fragmentShader:'precision highp float;out vec4 o;'+f,uniforms:u,depthTest:false,depthWrite:false,...o});
