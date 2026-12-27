@@ -1,6 +1,6 @@
 // Mornarska knjizica: profil skiperja, raven 1 do 10, zigi krajev, sluzbe in spomini. Velja v zgodbi in v Realno (vsaka kariera ima svojo).
 // Tocke se vedno znova izracunajo iz stevcev, zato se nic ne steje dvakrat in stari igralci takoj dobijo pravo raven. Stevci: K.kn.
-import {POST} from './postaje.js';
+import {POST,KON} from './postaje.js';
 import {LUKE} from './kariera.js';
 import {VRSTE} from './ribolov.js';
 import {ikona} from './vmesnik.js';
@@ -24,12 +24,12 @@ export function knjiga(A){
  const zapisiP=()=>{try{localStorage.setItem(KLP,JSON.stringify(prof))}catch{}};
  // katera kariera je odprta: 1 zgodba, 2 Realno, 0 nobena
  const akt=()=>{const k=A.kar(),p=A.pst();if(k?.akt)return 1;if(p?.jeI()===2&&p.prosto())return 2;return 0},zadnja=()=>{const a=akt();if(a)return a;if(!A.uvod())return 0;const p=A.pst(),r=!!p?.DR?.poz;let n=null;try{n=localStorage.getItem('as-nacin')}catch{}return r&&(n==='2'||!A.kar()?.K)?2:A.kar()?.K?1:0};
- const D=n=>n===2?A.pst().DR:A.kar().K,KK=n=>n===2?D(2).k:D(1),kraji=n=>{const d=D(n);return n===2?d.ob.slice():Object.keys(d.obi||{}).filter(k=>d.obi[k])};
+ const D=n=>n===2?A.pst().DR:A.kar().K,KK=n=>n===2?D(2).k:D(1),kraji=n=>{const d=D(n);return n===2?d.ob.concat(d.kon||[]):Object.keys(d.obi||{}).filter(k=>d.obi[k])};
  const dan=()=>datum(A.nap.dl()).b;
  const kn=n=>{const K=KK(n);if(K.kn)return K.kn;const L=kraji(n),q=K.kn={v:1,nm:n===2?D(2).nm||0:0,dela:0,vih:0,zig:{},sp:[],od:null,r:0},stara=(K.st||0)>0||q.nm>2||L.length>1;for(const k of L)q.zig[k]=stara?'':dan();q.od=stara?'':dan();q.r=raven(tocke(n));return q};
  const rib=K=>Object.values(K.alb||{}).reduce((a,q)=>a+(q.n||0),0);
  const tocke=n=>{const K=KK(n),q=K.kn||{nm:0,dela:0,vih:0};return Math.floor(q.nm*2+kraji(n).length*20+(K.st||0)*15+q.dela*8+14*Math.sqrt(rib(K))+q.vih*50+(n===1?(K.zg?.k||0)*12:0))};
- const ime=k=>POST.find(q=>q.k===k)?.i||LUKE[k]?.i||null;
+ const ime=k=>POST.find(q=>q.k===k)?.i||KON.find(q=>q.k===k)?.i||LUKE[k]?.i||null;
  const spomin=(n,i,t)=>{const q=kn(n);q.sp.unshift([i,t,dan()]);if(q.sp.length>30)q.sp.length=30};
  const enkrat=(n,z,i,t)=>{const q=kn(n);q.en||={};if(q.en[z])return;q.en[z]=1;spomin(n,i,t)};
  J=(t,v)=>{const n=akt();if(!n)return;const q=kn(n);

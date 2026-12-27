@@ -7,6 +7,12 @@ export const POST=[['sever','trst','Trst'],['sever','koper','Koper'],['sever','i
  ['zadar','mlosinj','Mali Lošinj'],['zadar','silba','Silba'],['zadar','zadar','Zadar'],['zadar','sali','Sali'],['zadar','biograd','Biograd'],['zadar','murter','Murter'],['zadar','vodice','Vodice'],['zadar','sibenik','Šibenik'],
  ['dalm','trogir','Trogir'],['dalm','split','Split'],['dalm','bmilna','Milna na Braču'],['dalm','makarska','Makarska'],['dalm','hvar','Hvar'],['dalm','komiza','Komiža'],['dalm','vis','Vis'],['dalm','velaluka','Vela Luka'],['dalm','korcula','Korčula'],['dalm','skrivena','Skrivena Luka'],['dalm','sobra','Sobra'],['dalm','dubrovnik','Dubrovnik'],['dalm','cavtat','Cavtat']]
  .map(([o,k,i],n)=>({o,k,i,n}));
+// konobe v malih krajih: rive, mize in napisi ze stojijo (rive.js); ime konobe je z napisa
+const LAST='VILIJU ANTETU TONČIJU RITA TOMA ZADROM PERINI JAKICI DINKU GRANDOVAC KAPER'.split(' '),lepo=n=>n.split(' ').map((w,i)=>i&&!LAST.includes(w)?w.toLowerCase():w[0]+w.slice(1).toLowerCase()).join(' ');
+export const KON=Object.entries({sever:'ankaran:Ankaran strunjan:Strunjan milje:Milje savudrija:Savudrija vrsar:Vrsar fazana:Fažana medulin:Medulin martinscica:Martinšćica valun:Valun osor:Osor',
+ zadar:'osor:Osor nerezine:Nerezine susak:Susak vlosinj:Veli_Lošinj ilovik:Ilovik olib:Olib premuda:Premuda ist:Ist molat:Molat bozava:Božava veliiz:Veli_Iž preko:Preko kukljica:Kukljica vrulje:Vrulje prvic:Prvić_Luka zlarin:Zlarin kaprije:Kaprije',
+ dalm:'stonca:Stonca grandovac:Grandovac rogacic:Rogačić milna:Milna_na_Visu rukavac:Rukavac mezuporat:Mezuporat porat:Porat maslinica:Maslinica stomorska:Stomorska supetar:Supetar pucisca:Pučišća bol:Bol starigrad:Stari_Grad jelsa:Jelsa lumbarda:Lumbarda zaklopatica:Zaklopatica pomena:Pomena polace:Polače sipan:Šipanska_Luka lopud:Lopud'})
+ .flatMap(([o,t])=>t.split(' ').map(q=>{const[k,i]=q.split(':');return{o,k,i:i.replaceAll('_',' '),n:lepo(RIVEV[o][k][6].n),kon:1}}));
 const KOPER=[29262-3.6,28118,0,13,56],LEGA={koper:-25.5,rovinj:-1,izola:-1,umag:-1,zadar:29};
 const riva=q=>q.k==='koper'?KOPER:RIVEV[q.o]?.[q.k];
 // z postaje vzdolz rive
