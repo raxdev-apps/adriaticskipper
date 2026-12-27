@@ -1,5 +1,7 @@
 // Prosta plovba: kaj je odprto. Zastonj so prvi colni in ladje, ki jih ima igralec v zgodbi; ostale odklene lastnikov PIN (v kodi je le zgoscena vrednost).
 const KL='as-kljuc',Z='f8353bbe963e1ccb0828bcdb335ec156',SOL='adriatic-skipper/prosta',$=i=>document.getElementById(i);
+// posebna plovila: samo za diamante (cena in nakup se nista dolocena)
+export const DIAM=['blisk'];
 export const PROSTE=['veslo','veslom','pasara','coln','jadrnica'];
 let vse=false;try{vse=localStorage.getItem(KL)===Z}catch{}
 export const odprto=()=>vse;

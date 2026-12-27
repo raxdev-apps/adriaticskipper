@@ -1,7 +1,7 @@
 import './oblak.js';
 import {sezona} from './koledar.js';
 import {Znamenja} from './znamenja.js';let zna=null;
-import {gostota} from './viharji.js';import {pogovor} from './pogovor.js';import {prolog} from './prolog.js';import {prihod} from './prihod.js';import {Marina,PRISTAN} from './marina.js';let prh=null,mari=null,ogZ=0;let gov=null,prl=null;
+import {gostota} from './viharji.js';import {pogovor} from './pogovor.js';import {prolog,prihod} from './prolog.js';import {Marina,PRISTAN} from './marina.js';let prh=null,mari=null,ogZ=0;let gov=null,prl=null;
 import {O,OBM,OBMOCJA,CX,CZ,vObmocje,boljse,vDrugo} from './obmocje.js';
 import * as THREE from './three.min.js';
 import {Karta} from './karta.js';
@@ -209,7 +209,7 @@ function konec(){const f=test.f.sort((a,b)=>a-b),n=f.length,po=1000*n/f.reduce((
  $('izN').textContent=po>=57?'Gladko':po>=45?'Skoraj gladko':'Treba bo pospešiti';
  const v=[['Povprečje',po.toFixed(1)+' sličic/s'],['Najslabši 1 %',p1.toFixed(1)+' sličic/s'],['Zatiki nad 50 ms',zat],...(zat?[['Vzroki',test.z.slice(0,6).map(q=>q[1]+' '+q[0]+' ms').join(', ')]]:[]),['Ločljivost',Math.round(W*mera)+' × '+Math.round(H*mera)],['Do prve slike',(zagon/1000).toFixed(1)+' s'],['Preneseno',(karta.bajti/1e6).toFixed(1)+' MB'],['Največ trikotnikov',Math.round(test.tri/1000)+' tisoč'],['Izrisnih klicev',test.klici],['Kakovost',G.ime],['Teren',(karta.popravki?'popravljen '+karta.popravki+'×':'v redu')],['Robovi',g.getContextAttributes().antialias?'glajeni':'neglajeni'],['Napaka grafike',g.getError()||'ne'],['Grafika',gpu]];
  $('izP').replaceChildren(...v.map(([a,b])=>{const d=document.createElement('div'),x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;d.append(x,y);return d}));
- $('izid').dataset.t='Adriatic Skipper, Korak 23.20, '+O.ime+': '+v.map(q=>q.join(' ')).join(' · ');$('izid').hidden=false;besedilo('bTest','Test hitrosti');test=null;zakleni(false);if(prej){vreme(prej.cas,prej.vetr);if(prej.auto)samodejno(true,true);if(prej.krov)$('bKrov').click();let_=null;Object.assign(p,prej.p);omeji();prej=null}}
+ $('izid').dataset.t='Adriatic Skipper, Korak 23.21, '+O.ime+': '+v.map(q=>q.join(' ')).join(' · ');$('izid').hidden=false;besedilo('bTest','Test hitrosti');test=null;zakleni(false);if(prej){vreme(prej.cas,prej.vetr);if(prej.auto)samodejno(true,true);if(prej.krov)$('bKrov').click();let_=null;Object.assign(p,prej.p);omeji();prej=null}}
 $('bZap').onclick=()=>$('izid').hidden=true;$('bKop').onclick=async()=>{try{await navigator.clipboard.writeText($('izid').dataset.t);$('bKop').textContent='Kopirano'}catch{$('bKop').textContent='Označi in kopiraj ročno'}setTimeout(()=>$('bKop').textContent='Kopiraj rezultat',2000)};
 // oznake: imena cele obale (skupna) in podrobna imena nalozenega obmocja; od dalec velja rang, blizu razdalja
 const DOM=Array.from({length:34},()=>{const s=document.createElement('span');s.style.visibility='hidden';$('oznake').append(s);return{s,o:null}}),v4=new THREE.Vector4();let izbor=[],izT=-9,ozS=[],ozN=0;

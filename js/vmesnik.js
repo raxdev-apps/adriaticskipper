@@ -1,5 +1,5 @@
 import {O,OBM,OBMOCJA,izberiObmocje,vDrugo} from './obmocje.js';
-import {PROSTE,odprto,pin,skriti} from './kljuc.js';
+import {DIAM,PROSTE,odprto,pin,skriti} from './kljuc.js';
 // Vmesnik: predstran, glavni meni, izbira plovila in kraja, prehod z valom. Vse o igri dobi v A (glej klic v app.js).
 import {radio} from './radio.js';
 const $=i=>document.getElementById(i),el=(t,c,b)=>{const e=document.createElement(t);if(c)e.className=c;if(b!==undefined)e.textContent=b;return e};
@@ -20,7 +20,8 @@ export const P={
  kamen:{i:'Tovorna ladja Bračanka',k:'r',d:'23 m',g:'Dizel, 230 ton',vz:9,mor:4,vod:2,o:'Vozi beli kamen z Brača. Težka, mirna in nikoli v naglici.'},
  coln:{i:'Mini čoln',k:'m',d:'4,8 m',g:'15 KM',vz:13,mor:1,vod:5,o:'Hiter v mirnem morju, nevaren v valovih.'},
  gumenjak:{i:'Gumenjak Rak',k:'m',d:'3,9 m',g:'30 KM',vz:25,mor:2,vod:5,o:'Majhen in živahen. Pravi za zalive in plitvine.'},
- strela:{i:'Odprti čoln Strela',k:'m',d:'6,6 m',g:'150 KM',vz:32,mor:2,vod:4,o:'Najhitrejši od vseh. Veliko porabi in v burji hitro zajame vodo.'},
+ strela:{i:'Odprti čoln Strela',k:'m',d:'6,6 m',g:'150 KM',vz:32,mor:2,vod:4,o:'Lahek in zelo živahen. Veliko porabi in v burji hitro zajame vodo.'},
+ blisk:{i:'Hitri čoln Blisk',k:'m',d:'12,4 m',g:'3 x 400 KM',vz:60,mor:3,vod:2,o:'Najhitrejši na Jadranu. Trije motorji, dolga paluba in 60 vozlov, ko je morje mirno. V valovih popusti plin.'},
  orka:{i:'Športni čoln Orka',k:'m',d:'9,6 m',g:'Dva motorja',vz:31,mor:4,vod:3,o:'Kabina, dva motorja in veliko moči. Hiter in udoben.'},
  lastovka:{i:'Tradicionalna Lastovka',k:'m',d:'10,8 m',g:'Dizel',vz:15,mor:4,vod:3,o:'Mirna plovba pod modro senco na krmi.'},
  tramontana:{i:'Jahta Tramontana',k:'y',d:'16,4 m',g:'2 x 1000 KM',vz:32,mor:4,vod:3,o:'Nizka, temna in zelo hitra. Steklena kupola in lezišče na premcu.'},
@@ -67,10 +68,10 @@ export function vmesnik(A){
  const F=$('flota'),fN=F.querySelector('.naz'),fT=F.querySelector('h2'),VR={v:'Vsa',r:'Ribiški',m:'Motorni',y:'Jahte',j:'Jadra'};let izb=null,kraj=null,filt='v';
  const mreza=()=>{izb=null;fN.hidden=true;fT.textContent='Izberi plovilo';$('flF').hidden=$('flM').hidden=false;$('flP').hidden=true;F.scrollTop=0};
  for(const k in VR){const b=el('button',0,VR[k]);b.setAttribute('aria-pressed',k==='v');b.onclick=()=>{filt=k;for(const c of $('flF').children)c.setAttribute('aria-pressed',c===b);narisi()};$('flF').append(b)}
- const narisi=()=>$('flM').replaceChildren(...Object.keys(P).filter(t=>filt==='v'||P[t].k===filt).map((t,i)=>{const q=P[t],b=el('button','pl'+(zad?.t===t?' zad':'')+(moje(t)?'':' zak')),d=el('div');d.append(el('b',0,q.i),el('span',0,q.d+' · '+q.vz+' vozlov'));b.append(slika(sl(t),i>5),d);if(!moje(t)){const z=el('i','zk');z.append(ikona('kljucavnica'));b.append(z)}b.dataset.t=t;b.style.setProperty('--i',i);b.onclick=()=>podrobno(t);return b}));
+ const narisi=()=>$('flM').replaceChildren(...Object.keys(P).filter(t=>filt==='v'||P[t].k===filt).map((t,i)=>{const q=P[t],b=el('button','pl'+(zad?.t===t?' zad':'')+(moje(t)?'':' zak')),d=el('div');d.append(el('b',0,q.i),el('span',0,q.d+' · '+q.vz+' vozlov'));b.append(slika(sl(t),i>5),d);if(!moje(t)){const D=DIAM.includes(t),z=el('i','zk'+(D?' dia':''));z.append(ikona(D?'diamant':'kljucavnica'));b.append(z)}b.dataset.t=t;b.style.setProperty('--i',i);b.onclick=()=>podrobno(t);return b}));
  const vrsta=(n,v,t)=>{const d=el('div'),i=el('i'),u=el('u');u.style.width=Math.max(4,Math.min(100,v*100))+'%';i.append(u);d.append(el('dt',0,n),i,el('dd',0,t));return d};
  const OC=['','nizka','manjša','dobra','velika','odlična'];
- const podrobno=t=>{izb=t;const q=P[t],m=moje(t);$('flI').disabled=!m;besedilo('flI',m?'Izpluj':'Zaklenjeno');zamenjaj('flI',m?'ladja':'kljucavnica');$('flZ').hidden=m;fN.hidden=false;fT.textContent=q.i;$('flF').hidden=$('flM').hidden=true;$('flP').hidden=false;const im=$('flP').querySelector('img');im.src=sl(t);im.style.animation='none';im.offsetWidth;im.style.animation='';$('flO').textContent=q.o+' '+q.d+', '+q.g[0].toLowerCase()+q.g.slice(1)+'.';$('flS').replaceChildren(vrsta('Hitrost',q.vz/32,q.vz+' vozlov'),vrsta('Hudo morje',q.mor/5,OC[q.mor]),vrsta('Okretnost',q.vod/5,OC[q.vod]));
+ const podrobno=t=>{izb=t;const q=P[t],m=moje(t);$('flI').disabled=!m;const D=DIAM.includes(t);besedilo('flI',m?'Izpluj':D?'Kmalu za diamante':'Zaklenjeno');zamenjaj('flI',m?'ladja':D?'diamant':'kljucavnica');$('flZ').hidden=m;$('flZ').textContent=D?'Posebno plovilo. Odklenil ga boš z diamanti, nakup pripravljamo.':'To plovilo je zaklenjeno. Ko si ga prislužiš v zgodbi, je tvoje tudi tukaj. V realnem načinu ga lahko kupiš.';fN.hidden=false;fT.textContent=q.i;$('flF').hidden=$('flM').hidden=true;$('flP').hidden=false;const im=$('flP').querySelector('img');im.src=sl(t);im.style.animation='none';im.offsetWidth;im.style.animation='';$('flO').textContent=q.o+' '+q.d+', '+q.g[0].toLowerCase()+q.g.slice(1)+'.';$('flS').replaceChildren(vrsta('Hitrost',q.vz/60,q.vz+' vozlov'),vrsta('Hudo morje',q.mor/5,OC[q.mor]),vrsta('Okretnost',q.vod/5,OC[q.vod]));
   const tu=!A.uvod()&&!A.plove();kraj=tu?null:(kraj||zad?.k||MOR[0][0]);const K=$('flK');K.replaceChildren(...(tu?[['Tukaj']]:[]).concat(MOR).map(q=>{const b=kartica(q,(q,b)=>{kraj=q[0]==='Tukaj'?null:q[0];for(const c of K.children)c.setAttribute('aria-pressed',c===b)});if(q[0]==='Tukaj')b.querySelector('.ks').style.backgroundPosition=kl(A.KRAJI[0][0]);b.setAttribute('aria-pressed',(kraj||'Tukaj')===q[0]);return b}));K.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});F.scrollTop=0};
  fN.onclick=mreza;$('flI').onclick=()=>{const t=izb,k=kraj;if(!moje(t))return;prehod(()=>zacni(t,k))};
  const plovila=()=>{narisi();mreza();odpri('flota')};

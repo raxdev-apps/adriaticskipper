@@ -50,6 +50,31 @@ export function modelStrela(G,H){const{mreza,cev,kv,sk,vrt,konec}=G,{bok,rob,zz,
  for(const s of[-1,1])cev([[s*.60,.74,3.05],[s*.60,1.55,2.92],[s*.48,1.66,2.90],[0,1.66,2.90]],.020,21,0,7);cev([[0,1.66,2.90],[0,1.90,2.90]],.010,4,0,5);sk(-.03,.03,1.89,1.96,2.87,2.93,17,0,.01);cev([[.45,1.66,2.9],[.50,3.1,3.05]],.007,1,0,4);
  {const t=.10,b=bok(t);for(const q of[-1,1])sk(Math.min(q*(b-.07),q*(b-.01)),Math.max(q*(b-.07),q*(b-.01)),rob(t)+.02,rob(t)+.07,zz(t),zz(t)+.09,q<0?45:13,0,.01)}motor(G,0,.80,3.30,1.30,10,21);return konec()}
 
+// Hitri coln Blisk (12,4 m): dolga zaprta paluba, nizek vetrobran, stirje oprijemni sedezi, lezisce in trije motorji
+export function modelBlisk(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,zz,tz,pre}=H,ZK=6.2,TL=.40,ZD=-.55,M=88,cr=(x,z)=>{const t=om(tz(z)),b=bok(t);return rob(t)+.035+.20*om(1-t*1.1)*(1-(x/b)**2)};
+ trup(G,H,{ZK,TL,zun:M,not:1,rb:.022,t0:.44,u0:.40,deb:.16,mr:21});
+ // odbojna letev in stopnice na dnu
+ for(const s of[-1,1]){const L=[];for(let i=0;i<=34;i++){const t=i/34;L.push([s*(bok(t)+.012),rob(t)-.05,zz(t)])}cev(L,.030,21,0,7);for(const w of[.22,.33,.44]){const K=[];for(let i=0;i<=26;i++){const t=mx(.05,.99,i/26),q=pre(t,w);K.push([s*(q[0]+.004),q[1],zz(t)])}cev(K,.020,M,0,4)}}
+ // zaprta paluba do kokpita, ob kokpitu ozek rob
+ mreza((u,v)=>{const z=mx(-6.2,ZD,v),x=(u*2-1)*(bok(tz(z))-.004);return[x,cr(x,z),z]},18,34,M);
+ const kb=z=>bok(tz(z))-.24;for(const s of[-1,1]){mreza((u,v)=>{const z=mx(ZD,ZK,v),x=s*mx(kb(z),bok(tz(z))-.004,u);return[x,cr(x,z),z]},3,26,M);mreza((u,v)=>{const z=mx(ZD,4.35,v);return[s*kb(z),mx(TL,cr(kb(z),z),u),z]},2,20,1)}
+ mreza((u,v)=>{const z=mx(ZD,4.4,v);return[(u*2-1)*kb(z),TL,z]},2,12,2);
+ // armatura z zasloni, nizek ovit vetrobran
+ {const b=kb(ZD)+.02;mreza((u,v)=>{const x=(u*2-1)*b,q=v*PI*.5;return[x,mx(cr(x,ZD),1.02,1-Math.cos(q)),ZD+.52*Math.sin(q)]},12,8,21);kv([-b,TL,-.10],[b,TL,-.10],[b,1.04,-.04],[-b,1.04,-.04],21);for(const[a,c]of[[-.86,-.40],[.28,.62],[.66,1.0]])if(c<b)zaslon(G,a,c,1.06,1.26,.02,.10);
+  mreza((u,v)=>{const a=(u-.5)*2.5,r=b+.04;return[Math.sin(a)*r*mx(1,.90,v)/Math.sin(1.25),mx(cr(Math.sin(a)*r*.98,ZD-.2)-.03,1.60,v),ZD+.62-.95*Math.cos(a)*mx(1,.62,v)+.42*v]},22,6,37);cev(Array.from({length:23},(_,i)=>{const a=(i/22-.5)*2.5,r=b+.04;return[Math.sin(a)*r*.90/Math.sin(1.25),1.605,ZD+1.04-.589*Math.cos(a)]}),.014,21,0,6)}
+ volan(G,.46,1.08,.26,.18);sk(.80,.88,1.04,1.22,.06,.18,21,0,.015);krogla(G,.84,1.25,.12,.034,22);
+ // sedezi: skoljka z visokimi stranicami
+ const sed=(x,z)=>{sk(x-.15,x+.15,TL,.86,z-.10,z+.16,21,0,.03);blazina(G,x-.27,x+.27,.86,z-.26,z+.24,.12);sk(x-.31,x-.25,.88,1.18,z-.18,z+.30,88,0,.03);sk(x+.25,x+.31,.88,1.18,z-.18,z+.30,88,0,.03);sk(x-.29,x+.29,.90,1.68,z+.24,z+.34,88,0,.04);blazina(G,x-.23,x+.23,.98,z+.17,z+.26,.62)};
+ for(const z of[.98,2.35])for(const x of[-.46,.46])sed(x,z);clovek(G,.46,1.06,.90,{tla:TL,volan:[.46,1.08,.26,.18,.45]});
+ // klop zadaj in lezisce nad stroji
+ {const b=kb(3.6)-.02;sk(-b,b,TL,.72,3.10,3.62,1,0,.05);blazina(G,-b+.03,b-.03,.72,3.08,3.60,.11);blazina(G,-b+.03,b-.03,.84,3.58,3.70,.40);sk(-b,b,TL,1.10,3.66,5.62,M,0,.08);blazina(G,-b+.08,-.03,1.10,3.78,5.50,.11);blazina(G,.03,b-.08,1.10,3.78,5.50,.11);sk(-b,b,TL,.62,5.60,6.16,2,0,.03)}
+ // okna v palubi, zracniki, bitve, luci, sidro
+ for(const z of[-3.7,-2.2])mreza((u,v)=>{const x=(u-.5)*.46,q=z+(v-.5)*.5;return[x,cr(x,q)+.022,q]},4,4,60);for(const s of[-1,1]){
+  for(const z of[-4.6,1.4,5.4]){const x=s*(bok(tz(z))-.13),y=cr(x,z);cev([[x,y+.035,z-.10],[x,y+.035,z+.10]],.014,4,0,6);for(const q of[-.06,.06])cev([[x,y,z+q],[x,y+.035,z+q]],.011,4,0,5)}
+  const t=.12,b=bok(t);sk(Math.min(s*(b-.10),s*(b-.03)),Math.max(s*(b-.10),s*(b-.03)),rob(t)+.03,rob(t)+.075,zz(t),zz(t)+.10,s<0?45:13,0,.01);cev([[s*(kb(2)+.10),cr(kb(2),1.7)+.0,1.7],[s*(kb(2)+.10),cr(kb(2),1.7)+.10,1.85],[s*(kb(3)+.10),cr(kb(3),3.0)+.10,3.0],[s*(kb(3)+.10),cr(kb(3),3.1),3.15]],.014,4,0,6)}
+ cev([[0,cr(0,5)+.02,5.9],[0,1.95,5.75]],.012,4,0,5);sk(-.03,.03,1.94,2.01,5.72,5.78,17,0,.01);
+ const y=rob(1)-.02;motor(G,0,y,ZK,1.34,10,21);for(const s of[-1,1])motor(G,s*.66,y,ZK,1.34,18,21);return konec()}
+
 export function modelOrka(G,H){const{mreza,cev,kv,sk,vrt,konec}=G,{bok,rob,zz,tz,pre}=H,ZK=4.8,TL=.62;
  trup(G,H,{ZK,TL,zun:51,not:1,rb:.022,t0:.52,u0:.45,deb:.16,mr:21});
  for(const s of[-1,1]){const L=[];for(let i=0;i<=34;i++){const t=i/34;L.push([s*(bok(t)+.012),rob(t)-.015,zz(t)])}cev(L,.034,21,0,7);for(const w of[.32,.43]){const K=[];for(let i=0;i<=28;i++){const t=mx(.06,.99,i/28),q=pre(t,w);K.push([s*(q[0]+.004),q[1],zz(t)])}cev(K,.022,51,0,4)}mreza((u,v)=>{const z=mx(1.0,4.78,v),b=bok(tz(z));return[s*mx(b-.24,b-.01,u),rob(tz(z))+.012,z]},2,16,1);mreza((u,v)=>{const z=mx(1.0,4.78,v),b=bok(tz(z))-.24;return[s*b,mx(TL,rob(tz(z))+.012,u),z]},1,16,1)}
