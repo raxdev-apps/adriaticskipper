@@ -12,6 +12,13 @@ export const MEJE=[0,80,220,450,800,1300,2000,3000,4400,6200];
 export const RAVNI=[['Mornar','pomoč na pomolu'],['Ribič','ulov in vrše'],['Krmar','nujne dostave'],['Vodni taksist','prevoz potnikov'],['Skiper','izleti z gosti'],['Nočni skiper','nočni ulov'],['Reševalec','reševanje na morju'],['Kapitan','jahte'],['Pomorski policist','lov na tihotapce'],['Morski volk','najbolje plačana dela']];
 // ikona, ime, raven, je delo ze v zgodbi, je delo ze v Realno
 const SLUZBE=[['b-vrv','Pomoč na pomolu',1,1,1],['b-riba','Ribolov',2,1,1],['b-zaboj','Nujne dostave',3,1,1],['b-mornar','Vodni taksi',4,1,1],['b-pivo','Izleti z gosti',5,1,1],['b-lucka','Nočni ulov',6,1,1],['b-obroc','Reševanje na morju',7,0,1],['b-trup','Kapitan jahte',8,1,0],['b-pol','Pomorska policija',9,0,0]];
+// vescine: ikona, ime, stevec, pragovi petih stopenj, enota (1, 2, 3-4, 5+), korist na stopnjo (%), opis koristi. Korist velja samo v Realno.
+export const VESC={krm:['krmilo','Krmarjenje',q=>q.nm,[10,40,120,300,600],['milja','milji','milje','milj'],10,'Gostje dlje dobro prenašajo valove'],
+ mot:['motor','Motor',q=>q.nmM||0,[8,35,100,240,480],['milja z motorjem','milji z motorjem','milje z motorjem','milj z motorjem'],3,'Manjša poraba in cenejša popravila'],
+ vre:['veter','Vreme',q=>q.nmV||0,[2,10,30,75,150],['milja v valovih','milji v valovih','milje v valovih','milj v valovih'],6,'Na morju se počasneje utrudiš'],
+ rib:['b-riba','Ribolov',(q,K)=>Object.values(K.alb||{}).reduce((a,r)=>a+(r.n||0),0),[3,15,50,130,300],['riba','ribi','ribe','rib'],4,'Boljša cena za ulov'],
+ trg:['zaboj','Trgovanje',(q,K)=>K.st||0,[2,10,25,50,90],['dostava','dostavi','dostave','dostav'],3,'Boljše plačilo za prevoze'],
+ pom:['privez','Delo na pomolu',q=>q.dela,[2,6,14,25,40],['delo','deli','dela','del'],5,'Boljše plačilo za delo na kopnem']};
 const rod=d=>{const[u,m]=d.split('. '),i=MES.indexOf(m);return u+'. '+['januarja','februarja','marca','aprila','maja','junija','julija','avgusta','septembra','oktobra','novembra','decembra'][i]};
 let J=null;export const zabelezi=(t,v)=>{try{J?.(t,v)}catch(e){console.warn('knjiga',e)}};
 const mnoz=(n,a,b,c,d)=>{const q=Math.abs(n)%100;return n+' '+(q===1?a:q===2?b:q===3||q===4?c:d)};
@@ -32,6 +39,7 @@ export function knjiga(A){
  const ime=k=>POST.find(q=>q.k===k)?.i||KON.find(q=>q.k===k)?.i||LUKE[k]?.i||null;
  const spomin=(n,i,t)=>{const q=kn(n);q.sp.unshift([i,t,dan()]);if(q.sp.length>30)q.sp.length=30};
  const enkrat=(n,z,i,t)=>{const q=kn(n);q.en||={};if(q.en[z])return;q.en[z]=1;spomin(n,i,t)};
+ const stop=(n,v)=>{const q=KK(n).kn;if(!q)return 0;const V=VESC[v],x=V[2](q,KK(n));let i=0;while(i<5&&x>=V[3][i])i++;return i},vescina=v=>{try{return akt()===2?stop(2,v)*VESC[v][5]/100:0}catch{return 0}};
  J=(t,v)=>{const n=akt();if(!n)return;const q=kn(n);
   if(t==='dela'){q.dela++;enkrat(n,'dela','b-vrv','Prvo delo na pomolu')}
   else if(t==='raz'){q.raz=(q.raz||0)+1;enkrat(n,'raz','b-potop','Prvi potop: '+v)}
@@ -41,9 +49,12 @@ export function knjiga(A){
   else if(t==='dost'){if(n===2)KK(2).st=(KK(2).st||0)+1}
   else if(t==='priv'&&v>(q.pr||0)){q.pr=+v.toFixed(1)}};
  // vsake cetrt sekunde
- let zadS=0;const korak=()=>{const n=akt();if(!n||A.test())return;const q=kn(n),K=KK(n),b=A.jad.s,pris=A.jad.pris;if(A.plove()&&!pris?.vez&&!b.tone){const v=Math.hypot(b.u,b.v);if(v>.3)q.nm+=v*A.jad.posp*.25/1852}
+ let zadS=0;const korak=()=>{const n=akt();if(!n||A.test())return;const q=kn(n),K=KK(n),b=A.jad.s,pris=A.jad.pris;if(A.plove()&&!pris?.vez&&!b.tone){const v=Math.hypot(b.u,b.v);if(v>.3){const m=v*A.jad.posp*.25/1852;q.nm+=m;if(q.nmM===undefined)q.nmM=q.nm*.5;if(!A.jad.T.vesla&&Math.abs(b.plin||0)>.08&&A.jad.T.gor&&b.gor>0)q.nmM+=m;if(A.jad.svet.hs>.9)q.nmV=(q.nmV||0)+m}}
+  A.jad.vesP=n===2?1-vescina('mot'):1;
   if(++zadS%4)return;for(const k of kraji(n))if(q.zig[k]===undefined){q.zig[k]=dan();const i=ime(k);if(i&&Object.keys(q.zig).length>1)A.sporoci('Nov žig v knjižici: '+i+'.')}
   if((K.st||0)>0)enkrat(n,'st','b-zaboj','Prva dostava');if(rib(K)>0)enkrat(n,'rib','b-riba','Prva riba');for(const m of[100,500,1000])if(q.nm>=m)enkrat(n,'m'+m,'i-krmilo',m+' milj na morju');
+  // napredek vescine se pove sele na privezu, da med voznjo nic ne leti cez zaslon
+  {const S=q.ves,N={};for(const v in VESC)N[v]=stop(n,v);if(!S)q.ves=N;else if(pris?.vez&&!tece&&!document.querySelector('.plast:not([hidden])'))for(const v in N)if(N[v]>(S[v]||0)){S[v]=N[v];const V=VESC[v];pokazi('ves',V[1]+': stopnja '+N[v],n===2?`${V[6]}: ${N[v]*V[5]} %`:N[v]===5?'Mojster svojega dela':'Vedno bolj ti gre od rok');if(N[v]===5)spomin(n,V[0][1]==='-'?V[0]:'i-'+V[0],V[1]+': mojster');break}}
   const r=raven(tocke(n));if(r>(q.r||1)){q.r=r;spomin(n,'i-krmilo','Raven '+r+': '+RAVNI[r-1][0]);pokazi(r,'Nova raven: '+RAVNI[r-1][0],SL(n,r)?'Usposobljen si za: '+RAVNI[r-1][1]:'Vedno bolj si domač na morju');A.fanfara();navigator.vibrate?.([40,60,40,60,120])}};
  const SL=(n,r)=>{const s=SLUZBE.find(s=>s[2]===r);return r===10||!s||s[n===2?4:3]};
  // obvestilo nad morjem: pokaze se samo in izgine, dotika ne lovi
@@ -54,7 +65,8 @@ export function knjiga(A){
   const g=el('div','knG'),s=el('button','knI'),d=el('div'),R=el('div','knR');R.append(epoleta(r));s.append(obraz(A.kdo()));s.setAttribute('aria-label','Spremeni profil');s.onclick=()=>platnica(null,1);d.append(el('b',0,prof?.ime||'Skiper'),el('span',0,RAVNI[r-1][0]+(n===2?' · Realno':' · Zgodba')));if(q.od)d.append(el('span',0,'Na morju od '+rod(q.od)));R.append(el('small',0,'Raven '+r));g.append(s,d,R);
   const x=el('div','knX'),h=el('div');h.append(el('b',0,r<10?'Do ravni '+(r+1):'Najvišja raven'),el('span',0,r<10?`${t} od ${MEJE[r]} točk`:t+' točk'));x.append(h,crta(r<10?(t-MEJE[r-1])/(MEJE[r]-MEJE[r-1]):1));if(r<10)x.append(el('p',0,`${RAVNI[r][0]}: ${RAVNI[r][1]}.`));
   const S=el('div','knS'),st=(v,i)=>{const e=el('div');e.append(el('b',0,v),el('span',0,i));S.append(e)},be=(m,a,b,c,e)=>mnoz(m,a,b,c,e).split(' ').slice(1).join(' ');const nm=Math.round(q.nm),dv=K.st||0;st(nm,be(nm,'milja','milji','milje','milj'));st(L.length,be(L.length,'kraj','kraja','kraji','krajev'));st(dv,be(dv,'dostava','dostavi','dostave','dostav'));st(q.vih,be(q.vih,'vihar','viharja','viharji','viharjev'));
-  const W=el('div','knW');for(const[i,m,v]of[['krmilo','Krmarjenje',q.nm/600],['veter','Vreme',q.vih/12],['zaboj','Dostave',dv/90],['b-riba','Ribolov',Math.sqrt(rib(K)/300)],['privez','Delo na pomolu',q.dela/40]]){const e=el('div');e.append(i[1]==='-'?bi(i):ikona(i),el('span',0,m),crta(v,' mo'));W.append(e)}
+  const W=el('div','knW');for(const v in VESC){const[i,m,f,M,E,p,o]=VESC[v],x=Math.floor(f(q,K)),k=stop(n,v),e=el('div'),d=el('div'),c=el('div','knT5');c.setAttribute('role','img');c.setAttribute('aria-label',`Stopnja ${k} od 5`);for(let j=0;j<5;j++){const u=el('u');if(j<k)u.className='da';else if(j===k)u.style.setProperty('--v',Math.round(Math.min(1,(x-(M[k-1]||0))/(M[k]-(M[k-1]||0)))*100)+'%');c.append(u)}
+   const h=el('div','knH');h.append(el('b',0,m),c);d.append(h,el('span',0,n===2?(k?`${o}: ${k*p} %`:o):k===5?'Mojster svojega dela':'Koristi veščin veljajo v Realno'),el('small',0,k<5?`Naslednja stopnja: ${x} od ${mnoz(M[k],...E)}`:'Najvišja stopnja'));e.append(i[1]==='-'?bi(i):ikona(i),d);W.append(e)}
   V.replaceChildren(g,x,S,el('h3',0,'Veščine'),W,el('p','knP','Rasteš v tistem, kar delaš.'))};
  const BZ=['#1f6f8b','#b5482c','#2f7a57','#7a4a8a'],zig=(i,d,j)=>{const e=el('div','knZ'),s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('role','img');s.setAttribute('aria-label','Žig: '+i+(d?', '+d:''));e.style.setProperty('--z',BZ[j%4]);e.style.setProperty('--r',(j*37%19-9)+'deg');
   s.innerHTML='<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="39.500" fill="none" stroke="currentColor" stroke-width="1.400"/><circle cx="50" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M50 23v28M42 30h16M34 39c1 8 8 12 16 12s15-4 16-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';const b=i.length>13&&i.includes(' ')?[i.slice(0,i.indexOf(' ')),i.slice(i.indexOf(' ')+1)]:[i],t=(w,y,v)=>{const x=document.createElementNS(NS,'text');x.setAttribute('x',50);x.setAttribute('y',y);x.setAttribute('text-anchor','middle');x.setAttribute('font-size',v);x.textContent=w;s.append(x)};
@@ -73,7 +85,7 @@ export function knjiga(A){
  const I=$('knIme');for(const d of['keydown','keyup'])I.addEventListener(d,e=>{e.stopPropagation();if(d==='keydown'&&e.key==='Enter')I.blur()});
  $('knGo').onclick=()=>{prof={v:1,...(prof||{}),ime:I.value.trim().replace(/\s+/g,' ').slice(0,14)||'Skiper'};zapisiP();$('knP').hidden=true;const f=po;po=null;f?f():$('knj').hidden||risi()};
  $('mnS').onclick=odpri;
- return{korak,odpri,tocke,akt,get ime(){return prof?.ime||null},
+ return{korak,odpri,tocke,akt,vescina,stop,get ime(){return prof?.ime||null},
   // glavna stran: epoleta, ime, raven; knjizica se odpre, nov igralec najprej dobi platnico
   naDom(){const n=zadnja(),r=n?raven(tocke(n)):1;return{e:epoleta(r),i:prof?.ime||'Tvoja knjižica',o:n||prof?`Raven ${r}, ${RAVNI[r-1][0].toLowerCase()}`:'Vpiši se in začni'}},odpriD(f){if(zadnja())odpri();else platnica(f,prof?1:0)},
   // pred novo ali nadaljevano kariero: ce profila se ni, najprej platnica
