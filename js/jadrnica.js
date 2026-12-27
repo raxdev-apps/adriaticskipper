@@ -431,7 +431,7 @@ export class Jadrnica{
   this.skoda(dt);if(this.pris?.vez)this.odPluj=16;else if(this.pris?.sid.st)this.odPluj=9;else if(this.odPluj>0)this.odPluj-=dt;
   // sidro, premcni propeler, veter na nadgradnji pri majhni hitrosti
   {const poc=1-om(Math.abs(s.u)/3.2);if(k.prop&&!T.izven){s.r+=k.prop*.13*poc*dt*1.5;s.v+=k.prop*.16*poc*dt}s.r+=ay*Math.abs(ay)*(this.pris?.sid.st?.00005:T.izven?.00020:.00042)*poc*dt;const pr=this.pris;if(pr){if(pr.sid.st){s.hc=s.h;const F=pr.sila(s,dt);if(F){s.u+=F[0]*T.fs/T.m*dt;s.v+=F[1]*T.fs/T.mb*dt;s.r+=F[2]*T.fs/T.iz*dt}}
-   const ud=pr.trkni(s,dt);if(ud>.12&&(pr.trk-=dt)<=0){pr.trk=.8;pr.zad=ud;pr.udarcev=(pr.udarcev||0)+1;if(!pr.sid.st&&(this.odPluj||0)<=0)s.trup-=Math.max(0,ud-.35)*(this.nezno?3:16)}else pr.trk-=dt;pr.korak(s,dt,t)}}
+   const ud=pr.dok?0:pr.trkni(s,dt);if(ud>.12&&(pr.trk-=dt)<=0){pr.trk=.8;pr.zad=ud;pr.udarcev=(pr.udarcev||0)+1;if(!pr.sid.st&&(this.odPluj||0)<=0)s.trup-=Math.min(20,Math.max(0,ud-.9)*(this.nezno?3:7))}else pr.trk-=dt;pr.korak(s,dt,t)}}
   // premik; plitvina ustavi kobilico (ugrez 2,4 m)
   const dp=dt*this.posp,nx=s.x+(sh*s.u+ch*s.v)*dp,nz=s.z+(-ch*s.u+sh*s.v)*dp,h0=this.karta.h(s.x,s.z),F=Math.sign(s.u)*T.kl,h1=this.karta.h(nx+sh*F,nz-ch*F);if(h1>-T.ug&&h1>=h0-.02){if(s.tla<.05)s.trup-=gl(.4,4.5,Math.abs(s.u))*(this.karta.pris?7:30);s.u*=.90;s.v*=.9;s.tla=2;if(h1>-T.ug2){s.u=-s.u*.2;s.v=0;return}s.x+=(nx-s.x)*.3;s.z+=(nz-s.z)*.3}else if(nx===nx&&nz===nz){s.x=nx;s.z=nz}else{const q=this.zdr;if(q)s.x=q[0],s.z=q[1],s.h=q[2];s.u=s.v=s.r=0}if(s.x===s.x&&s.h===s.h){const q=this.zdr||(this.zdr=[0,0,0]);q[0]=s.x;q[1]=s.z;q[2]=s.h}s.tla=Math.max(0,s.tla-dt)}
  // vesli: vsako vlece zase; e<0 pomeni nazaj. Sunek pride med zaveslajem, moc pa se trosi z naporom

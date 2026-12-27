@@ -95,3 +95,6 @@ for(const q of PL){const m=Math.max(...q[6].ex.map(e=>Math.abs(e[1]))),l=q[4]/2-
 // visina rive za fiziko; null zunaj nje
 export const naRivi=(x,z)=>{for(const q of PL){if(Math.abs(x-q[0])>100||Math.abs(z-q[1])>100)continue;const[a,b]=vRivo(q,x,z);const K=q[3]+(q[6].kl||0);if(a>-.6&&a<K+8&&Math.abs(b)<q[4]/2)return a<K?1.3:1.3-(a-K)*.15}return null};
 export const BARVE={BEL,ORA,RDEC,MOD,ZEL,RUM,TUR,VIO,PES,CRN};
+
+// lega vzporedno ob robu rive, najblizja colnu: b = polozaj in smer, o = polovica dolzine, w = polsirina
+export const obRivi=(b,o,w,max,h,ug)=>{let n=null;for(const q of PL){if(Math.abs(b.x-q[0])>200||Math.abs(b.z-q[1])>200)continue;const[X,Z]=vRivo(q,b.x,b.z),l=q[4]/2-o-1;if(X>1||-X>max||Math.abs(Z)>q[4]/2+20)continue;const a=q[2]*Math.PI/180,s=Math.sin(a),c=Math.cos(a),z0=l>0?Math.max(-l,Math.min(l,Z)):0;for(let d=w+.7;d<w+26;d+=.8){const p=vSvet(q,-d,z0);if([-1,0,1].some(f=>h(p[0]-s*f*o,p[1]+c*f*o)>-ug))continue;const D=Math.hypot(p[0]-b.x,p[1]-b.z);if(D<max&&(!n||D<n.d)){let k=Math.atan2(-s,-c);if(Math.cos(k-b.h)<0)k+=Math.PI;n={x:p[0],z:p[1],h:(k+Math.PI*2)%(Math.PI*2),d:D,nx:-c,nz:-s}}break}}return n};
