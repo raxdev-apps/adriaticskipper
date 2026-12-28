@@ -39,7 +39,7 @@ export class Pristan{
   // lucka za lignje: visi ob boku, osvetli morje in coln
   {const S=this.s.U.svl.value;this.luM=(this.luM||0)+((this.lucka?1:0)-(this.luM||0))*.06;if(this.luM>.02){const w=(this.t||0)*1.7,o=Math.max(0,(this.T.ob?.[1]||1)-1.05),q=W(1.02+o,1.28+o*.8,-.15),x=W(.55+o,1.42+o*.8,-.15),b=[q[0]+Math.sin(w)*.03,q[1]-.24,q[2]+Math.cos(w*.8)*.03];L(W(.50+o,.55+o*.6,-.15),x,0,.014,[.3,.3,.3]);L(x,q,0,.012,[.3,.3,.3]);L(q,b,0,.006,[.3,.3,.3]);L(b,[b[0],b[1]-.15,b[2]],0,.055,[3*this.luM,2.1*this.luM,.9*this.luM]);S.set(b[0],b[1]-.08,b[2],this.luM)}else S.w=0}
   // modra luc na policijskem colnu
-  if(this.modra?.on){const o=this.modra,c=Math.cos(o.h),e=Math.sin(o.h),X=o.x-kx,Y=o.y-ky,Z=o.z-kz,D=Math.hypot(X,Z),w=Math.max(.115,D*.0022),q=o.on;for(const k of[-1,1])L([X+c*k*1.02+e*.95,Y,Z+e*k*1.02-c*.95],[X+c*k*.15+e*.95,Y,Z+e*k*.15-c*.95],0,w,[.3*q,1.35*q,6*q])}
+  for(const o of[this.modra,...(this.modre||[])])if(o?.on&&v<VR){const c=Math.cos(o.h),e=Math.sin(o.h),X=o.x-kx,Y=o.y-ky,Z=o.z-kz,D=Math.hypot(X,Z),w=Math.max(.115,D*.0022),q=o.on;for(const k of[-1,1])L([X+c*k*1.02+e*.95,Y,Z+e*k*1.02-c*.95],[X+c*k*.15+e*.95,Y,Z+e*k*.15-c*.95],0,w,[.3*q,1.35*q,6*q])}
   // boje nad vrsami: plovec, palica, zastavica
   if(this.boje&&!this.vez)for(const o of this.boje){const g=this.s.gladina(o.x,o.z,this.t||0),y=g[0]-ky,X=o.x-kx,Z=o.z-kz,e=1.15,a=[X,y-.12,Z],b=[X-g[1]*.35,y+.3,Z-g[2]*.35],c=[X-g[1]*e,y+e,Z-g[2]*e];{const q=f=>a.map((v,i)=>v+(b[i]-v)*f),B=[.95,.17,.02];L(q(0),q(1),0,.10,B);L(q(.1),q(.9),0,.145,B);L(q(.24),q(.76),0,.17,B)}L(b,c,0,.018,[.75,.72,.66]);L([c[0],c[1]-.12,c[2]],[c[0]+.34,c[1]-.12,c[2]+.10],0,.10,[1.05,.12,.05])}
   // cilj zgodbe: svetel obroc na vodi
