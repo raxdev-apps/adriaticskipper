@@ -49,4 +49,49 @@ export function policija(A,H){
  // carina v mestu: tih tovor, ki ni namenjen sem
  const carina=m=>m&&tihi().length&&Math.random()<.16+sum()/280;
  const upad=ur=>{const k=K();if(k.sum>0)k.sum=Math.max(0,k.sum-ur*.35)};
- return{korak,izplul,konec,meja,vrzi,carina,ustavljenVMestu(){P={videl:0};ustavljen()},upad,tihi,sum,noc,doseg,get P(){return P},get N(){return N},get nv(){return nv},_nv(n){tv=[0,0,0,26,62,110][n]+.1;nv=Math.max(0,n-1);nvM=n;okT=0},verj:()=>Math.min(.97,.62+sum()/250),_poslji:poslji}}
+ return{okno,korak,izplul,konec,meja,vrzi,carina,ustavljenVMestu(){P={videl:0};ustavljen()},upad,tihi,sum,noc,doseg,get P(){return P},get N(){return N},get nv(){return nv},_nv(n){tv=[0,0,0,26,62,110][n]+.1;nv=Math.max(0,n-1);nvM=n;okT=0},verj:()=>Math.min(.97,.62+sum()/250),_poslji:poslji}}
+// Sluzba v pomorski policiji (23.45): igralec vozi Netopirja in lovi tihotapce. D.slu je dezurstvo: k domaci kraj, t tvoj coln, n ujeti, p prijave, e zasluzek, c trenutna prijava (f: 0 iscemo, 1 vidimo, 2 bezi, 3 izgubljen).
+const PRIJ=5,CUDNO=['Čoln brez luči kroži daleč od poti.','Nekdo sredi morja pretovarja zaboje.','Ribiči so videli neznan čoln brez oznak.','Hiter čoln čaka na odprtem in ne odgovarja na radio.'],STR=['severno','severovzhodno','vzhodno','jugovzhodno','južno','jugozahodno','zahodno','severozahodno'];
+export function sluzba(A,H){
+ const D=()=>H.D(),L=()=>D().slu,b=()=>A.jad.s,h=(x,z)=>H.h(x,z),kot=a=>Math.atan2(Math.sin(a),Math.cos(a)),NMi=d=>(d/NM).toFixed(1).replace('.',',')+' NM',sev=n=>n+(n===1?' čoln':n===2?' čolna':n<5&&n?' čolni':' čolnov');
+ let cak=6,cakP=0,rac=0,izg=0,ujT=0,zvT=0,kT=0,oknT=0,modr=0,kaz=0,dol=0;
+ const prost=(x,z,a,d)=>{let i=40;for(;i<=d;i+=60)if(h(x+Math.sin(a)*i,z-Math.cos(a)*i)>-3)break;return i-40};
+ const vidi=(x,z,X,Z)=>{const n=Math.max(4,Math.ceil(Math.hypot(X-x,Z-z)/45));for(let i=1;i<n;i++)if(h(x+(X-x)*i/n,z+(Z-z)*i/n)>1.5)return false;return true};
+ const pocisti=()=>{const p=A.pro();if(p&&modr)p.poli=null;if(modr)A.jad.pris.modraJ=0;modr=0};
+ const skrij=()=>{pocisti();if(kaz){kaz=0;$('pol').hidden=true}};
+ const proc=()=>{const l=L();if(l)l.c=null;skrij();izg=ujT=0;cak=22;H.ustavi();H.shrani()};
+ // kraj prijave: odprta voda 2,5 do 8 km stran, do koder se da pripluti
+ const mesto=()=>{const s=b();let pot=0;for(let i=0;i<90&&pot<5;i++){const a=Math.random()*6.283,r=2500+Math.random()*5500,x=s.x+Math.sin(a)*r,z=s.z-Math.cos(a)*r;if(h(x,z)>-10)continue;let ok=1;for(let k=0;k<8&&ok;k++)if(h(x+Math.sin(k*.785)*420,z-Math.cos(k*.785)*420)>-6)ok=0;if(!ok)continue;pot++;const l=H.pot(s.x,s.z,x,z);if(l&&l<r*2.2)return{x,z,l}}return null};
+ const nov=()=>{const l=L(),m=mesto();if(!m)return false;const a=Math.random()*6.283,r=120+Math.random()*260,nd=Math.random()<.16;
+  l.c={f:0,x:m.x+Math.sin(a)*r,z:m.z-Math.cos(a)*r,h:Math.random()*6.283,u:4,sx:m.x,sz:m.z,nd,vm:nd?5:Math.min(25,15+l.n*1.4+Math.random()*4),b:[0,1,4,5][Math.random()*4|0],t:Math.floor(Math.random()*TIHO.length),k:Math.floor(Math.random()*CUDNO.length),e:Math.round((360+25*m.l/NM)*H.bon()/5)*5,o:H.obm,ts:0};l.p++;H.shrani();H.naTocko({x:m.x,z:m.z,i:'Kraj prijave'});
+  const s=b();setTimeout(()=>A.sporoci(`Radio: ${CUDNO[l.c?.k||0]} ${NMi(m.l)} ${STR[Math.round((Math.atan2(m.x-s.x,-(m.z-s.z))+6.283)/.7854)%8]} od tebe.`,7),50);navigator.vibrate?.([50,70,50]);return true};
+ const ujet=()=>{const l=L(),c=l.c,T=TIHO[c.t];A.umiri();
+  if(c.nd){const e=Math.round(c.e*.3/5)*5;l.e+=e;H.placaj(e);proc();H.okno('Kontrola',['Ribič je le pozabil prižgati luči. Papirji so v redu.','»Hvala, prižgem takoj!«'+(H.denar()?` Plačilo: ${H.eur(e)}.`:'')],'Naprej')}
+  else{const e=c.vr?Math.round(c.e*.6/5)*5:c.e;l.n++;l.e+=e;H.placaj(e);H.ujel();proc();A.fanfara?.();H.okno('Tihotapec je ujet',[c.vr?'Tovor je vrgel v morje. Nekaj zabojev ste potegnili ven, zato je dokazov manj.':`Na čolnu: ${T[0].toLowerCase()}. ${T[4]}`,'Inšpektorica Grah: »Dobro delo, skiper. Od tu naprej ga prevzamem jaz.«'+(H.denar()?` Plačilo: ${H.eur(e)}.`:'')],'Naprej')}
+  if(l.p>=PRIJ)setTimeout(()=>{if(L())A.sporoci('To je bila zadnja prijava. Dežurstvo zaključiš v katerem koli kraju.',6)},1500)};
+ const usel=()=>{A.sporoci('Izgubljena sled. Tokrat ti je ušel.',5);proc()};
+ // vsake cetrt sekunde
+ const korakH=v=>{const l=L();if(!l){if(modr||kaz)skrij();return}
+  if(H.plov()!=='netopir'){if(l.z||(cakP+=.25)>12){D().slu=null;cakP=0;skrij();H.ustavi();H.shrani();A.sporoci('Dežurstvo je končano, ker si zamenjal plovilo.')}return}
+  if(!l.z){l.z=1;cak=7;cakP=0;H.shrani()}
+  if(l.c){if(l.c.o!==H.obm)proc();return}
+  if(l.p>=PRIJ||rac||A.jad.pris.vez||A.nk().odprta||v<1||!$('polS').hidden)return;if((cak-=.25*(A.jad.posp||1))>0)return;cak=15;rac=1;setTimeout(()=>{rac=0;if(H.prosto()&&L()&&!L().c)nov()},30)};
+ // tihotapec izbira smer: stran od tebe, kjer je pred njim dovolj vode, najraje za otok
+ const smer=c=>{const s=b(),pr=Math.atan2(c.x-s.x,-(c.z-s.z));let best=c.h,bs=-9;for(let i=0;i<16;i++){const a=i*.3927,p=prost(c.x,c.z,a,560);if(p<110)continue;const X=c.x+Math.sin(a)*Math.min(p,520),Z=c.z-Math.cos(a)*Math.min(p,520),q=Math.cos(a-pr)+p/560*1.1+(vidi(s.x,s.z,X,Z)?0:.8)+Math.cos(a-c.h)*.35+.35*Math.sin(c.ts*.45+i);if(q>bs){bs=q;best=a}}return best};
+ const premik=(c,dt)=>{c.ts+=dt;if((kT-=dt)<=0){kT=c.f>1?.6:2;if(c.f>1)c.ci=smer(c);else{const d=Math.hypot(c.x-c.sx,c.z-c.sz);c.ci=d>380?Math.atan2(c.sx-c.x,-(c.sz-c.z)):c.h+(Math.random()-.5)*.5;if(prost(c.x,c.z,c.ci,220)<200)c.ci=c.h+1}}
+  const r=c.f>1?.62:.25,d=kot((c.ci??c.h)-c.h),v=c.f>1?c.vm*(Math.abs(d)>.9?.7:1)*(1-Math.min(.3,(A.jad.svet?.hs||0)*.12)):c.st?0:4;c.h+=Math.max(-r*dt,Math.min(r*dt,d));c.u+=(v-c.u)*Math.min(1,dt*.55);const x=c.x+Math.sin(c.h)*c.u*dt,z=c.z-Math.cos(c.h)*c.u*dt;if(h(x,z)<-1.5){c.x=x;c.z=z}else{c.h+=dt*1.5;c.u*=.8}};
+ // vsako slicico
+ let Q=null;const korak=dt=>{const l=L(),c=l?.c;if(!c||H.plov()!=='netopir'||c.o!==H.obm)return;const s=b(),p=A.jad.posp||1;let q=Math.min(3,dt*p);while(q>0){const e=Math.min(.25,q);q-=e;premik(c,e)}
+  const d=dol=Math.hypot(c.x-s.x,c.z-s.z),los=d<3200&&vidi(s.x,s.z,c.x,c.z),noc=(u=>u>=20.5||u<5)(A.nap.ura%24);c.los=los;
+  if(!Q||Q.c!==c)Q={c,i:4e5+60,t:c.nd?2:1,st:2,b:c.b,pol:1,zam:0,ov:0,g:1};Q.x=c.x;Q.z=c.z;Q.h=c.h;Q.hit=c.u;modr=1;const P=A.pro();if(P&&(P.poli?.[0]!==Q||P.poli.length!==1)){P.poli=[Q];P.sel=0}
+  if(c.f===0&&los&&d<1500){c.f=1;A.umiri();H.ustavi();A.sporoci('Tam je! Približaj se mu.',4)}
+  if(c.f===1){if(c.nd)c.st=d<260?1:0;else if(los&&d<(noc?430:640)){c.f=2;izg=0;kT=0;A.umiri();A.sporoci('Opazil te je in beži! Drži se tik ob njem.',5);navigator.vibrate?.([80,50,80])}if(!los&&d>2600)c.f=0}
+  if(c.f>1){if(los&&d<1700){izg=0;c.f=2;c.lx=c.x;c.lz=c.z;c.tb=(c.tb||0)+dt;if(!c.vr&&c.tb>75){c.vr=1;A.sporoci('Tovor meče v morje! Dokazov bo manj.',5)}}else{c.f=3;izg+=dt;if(izg>32||d>4200)return usel()}if((zvT-=dt)<=0){zvT=5;A.piska?.()}}
+  ujT=c.f>0&&d<40?ujT+dt:Math.max(0,ujT-dt*.6);if(ujT>(c.nd?1.2:2.4))return ujet();
+  const t=performance.now()/1000,m=c.f>1;A.jad.pris.modraJ=m&&(t*5%1)<.55;
+  if((oknT-=dt)<=0){oknT=.2;const e=$('pol'),v=d<1900||c.f>0;if(e.hidden===v)e.hidden=!v;kaz=1;if(v){const k=c.f===2?'gleda':c.f===3?'isce':'';if(e.className!==k)e.className=k;$('polL').hidden=true;e.style.setProperty('--v',(ujT/(c.nd?1.2:2.4)).toFixed(2));$('polT').textContent=ujT>.1?'Drži se ga …':c.f===3?'Izgubljen iz vida':c.f===2?'Beži!':c.f?'Sumljiv čoln':'Kraj prijave';const X=c.f===3?c.lx:c.f?c.x:c.sx,Z=c.f===3?c.lz:c.f?c.z:c.sz,g=Math.hypot(X-s.x,Z-s.z);c.kx=X;c.kz=Z;$('polM').textContent=g>950?(g/1000).toFixed(1).replace('.',',')+' km':Math.round(g/10)*10+' m'}}
+  if(c.kx!==undefined)$('polP').style.transform=`rotate(${((Math.atan2(c.kx-s.x,-(c.kz-s.z))+A.kamY())*57.2958).toFixed(0)}deg)`};
+ const meja=()=>{const c=L()?.c;if(!c||H.plov()!=='netopir')return 99;return c.f>1?1:c.f?2:dol<3000?5:dol<9000?10:99};
+ return{korak,korakH,skrij,nov,usel,meja,PRIJ,sev,get c(){return L()?.c||null},
+  opusti(){proc();A.sporoci('Prijavo je prevzela druga patrulja.')},
+  naKarti(){const c=L()?.c;return c?[{t:'H',i:c.f?'Sumljiv čoln':'Kraj prijave',x:c.f?c.x:c.sx,z:c.f?c.z:c.sz,k:0,o:CUDNO[c.k],g:[['Pelji tja',()=>{A.nk().odpri(false);H.naTocko({x:c.f?c.x:c.sx,z:c.f?c.z:c.sz,i:'Kraj prijave'})},1],['Opusti',()=>{A.nk().kartica(null);this.opusti()}]]}]:[]}}}
