@@ -14,9 +14,9 @@ const S={v:SKUPNO+`in vec3 position,normal;in vec4 aT,aC;uniform mat4 projection
 void main(){vec3 p=position;float w=aC.w;if(w>0.){float f=position.x*.9+position.z*.7;p.y+=w*.10*sin(cas*3.1+f)*(.5+.5*sin(cas*.7+f*.2));p.x+=w*.12*sin(cas*2.3+f*1.3);p.z+=w*.09*cos(cas*2.7+f);}
  p=vec3(p.x*rot.x-p.z*rot.y,p.y,p.x*rot.y+p.z*rot.x)+plos;vR=vec3(p.x,p.y-kam.y-dot(p.xz,p.xz)/R2,p.z);vN=vec3(normal.x*rot.x-normal.z*rot.y,normal.y,normal.x*rot.y+normal.z*rot.x);vC=aC.rgb;vU=aT.xy;vM=aT.z;gl_Position=projectionMatrix*viewMatrix*vec4(vR,1.);}`,
 f:SKUPNO+MATER+`in vec3 vR,vN,vC;in vec2 vU;flat in float vM;uniform sampler2D napis;out vec4 o;
-void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);vec2 ux=dFdx(vU),uy=dFdy(vU);float r=length(vR),m=floor(vM+.5),ha=0.;vec3 n=normalize(vN),V=-vR/r;if(dot(n,V)<0.)n=-n;vec3 c=vC,si=vec3(0);
+void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);vec2 ux=dFdx(vU),uy=dFdy(vU);float r=length(vR),m=floor(vM+.5),ha=0.;vec3 n=normalize(vN),V=-vR/r;if(dot(n,V)<0.)n=-n;vec3 c=vC,si=vec3(0);if(m>1.5&&m<2.5)c*=.60;/* kamnite plosce: temnejse, da se vidijo tudi opoldne */
  // 1 les, 2 tlak, 3 kamen, 4 korci, 5 luc, 6 napis, 7 omet
- float l=m<.5?-1.:m<1.5?15.:m<2.5?13.:m<3.5?4.:m<4.5?0.:m>6.5&&m<7.5?1.:-1.,z=m<1.5?1.6:m<2.5?3.2:m<3.5?3.:m<4.5?2.4:4.;
+ float l=m<.5?-1.:m<1.5?15.:m<2.5?17.:m<3.5?4.:m<4.5?0.:m>6.5&&m<7.5?1.:-1.,z=m<1.5?1.6:m<2.5?3.2:m<3.5?3.:m<4.5?2.4:4.;
  if(l>=0.&&mF>0.){vec4 q=mat(vU*vec2(1.,-1.)/z,l,ux/z*vec2(1.,-1.),uy/z*vec2(1.,-1.));float k=mF*(1.-smoothstep(260.,700.,r));c*=mix(vec3(1),q.rgb,k);ha=q.a*.05*k;}
  if(m>4.5&&m<5.5)si=vC*(.35+4.5*noc);if(m>7.5){float d=length(vU),a=atan(vU.y,vU.x),w=.5+.5*sin(d*1.1-cas*1.6+3.*sin(a*3.+cas*.4)),y=.5+.5*sin(a*5.-cas*.9+d*.5);vec3 q=mix(vec3(.05,.22,1.),vec3(.1,1.,.75),y);q=mix(q,vec3(1.,.25,.65),w*w*.6);si=q*noc*(.25+2.6*w*w);}if(m>5.5&&m<6.5){vec4 t=texture(napis,vU);c=t.rgb;si=t.rgb*.8*noc;}
  {float x=dFdx(ha),y=dFdy(ha);if(abs(x)+abs(y)<.12&&ha!=0.)n=relief(n,vR,pa,pb,x,y,1.2*exp(-r/90.));}

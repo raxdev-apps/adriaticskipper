@@ -11,7 +11,7 @@ const LUT=new Uint16Array(65536),f=new Float32Array(1),u=new Uint32Array(f.buffe
 for(let v=0;v<65536;v++){f[0]=v/10-400;const x=u[0],s=(x>>>16)&0x8000,e=((x>>>23)&255)-112,m=x&0x7fffff;
  LUT[v]=e<=0?s:e>=31?s|0x7bff:s|(e<<10)|(m>>13)}
 const VEK=new Map();
-async function mat({id,buf}){const b=await createImageBitmap(new Blob([buf],{type:'image/webp'}),{colorSpaceConversion:'none'}),S=512,N=16,c=new OffscreenCanvas(S*2,S).getContext('2d',{willReadFrequently:true}),o=new Uint8Array(S*S*4*N);
+async function mat({id,buf}){const b=await createImageBitmap(new Blob([buf],{type:'image/webp'}),{colorSpaceConversion:'none'}),S=512,N=b.height/S|0,c=new OffscreenCanvas(S*2,S).getContext('2d',{willReadFrequently:true}),o=new Uint8Array(S*S*4*N);
  for(let n=0;n<N;n++){c.drawImage(b,0,n*S,S*2,S,0,0,S*2,S);const p=c.getImageData(0,0,S*2,S).data;let q=n*S*S*4;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S*2+x)*4;o[q++]=p[i];o[q++]=p[i+1];o[q++]=p[i+2];o[q++]=p[i+S*4]}}b.close();postMessage({id,o},[o.buffer])}
 async function vek({id,buf,kljuc,j}){let D=VEK.get(kljuc);
  if(buf){const b=await createImageBitmap(new Blob([buf],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(b.width,b.height).getContext('2d',{willReadFrequently:true});c.drawImage(b,0,0);b.close();const w0=c.canvas.width,h0=c.canvas.height;
@@ -59,7 +59,7 @@ export class Karta{
     this.del.onmessage=({data})=>{const c=this.caka.get(data.id);this.caka.delete(data.id);data.napaka?c[1](new Error(data.napaka)):c[0](data)}}
   // vec sosednjih datotek karte je v enem paketu zN.webp (tools/zdruzi.py); zadnjih nekaj paketov ostane v pomnilniku
   async izPaketa([n,o,d]){const Q=this.pak||=new Map();let p=Q.get(n);if(p)Q.delete(n);else{p=this.beri('z'+n+'.webp');p.catch(()=>Q.delete(n))}Q.set(n,p);while(Q.size>8)Q.delete(Q.keys().next().value);return(await p).slice(o,o+d)}
-  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
+  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat2\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
     if(!napredek||!r.body){const b=await r.arrayBuffer();this.bajti+=b.byteLength;return b}
     const k=[],br=r.body.getReader();let n=0;for(;;){const{done,value}=await br.read();if(done)break;k.push(value);n+=value.length;napredek(n)}
     this.bajti+=n;const o=new Uint8Array(n);let q=0;for(const x of k){o.set(x,q);q+=x.length}return o.buffer}
@@ -87,8 +87,8 @@ export class Karta{
     this.prosto=[...Array(P).keys()];this.vTeku=0}
   // izbere najblizje bloke, nalaga najvec 2 hkrati, daljne odstrani
   // fotografski materiali: po prvi sliki, plast za plastjo
-  async nalozTeksture(U,rend){const d=await(async b=>{const id=++this.st;return new Promise((a,c)=>{this.caka.set(id,[a,c]);this.del.postMessage({mat:1,id,buf:b},[b])})})(await this.beri('mat.webp')),S=512;
-    const t=new THREE.DataArrayTexture(d.o,S,S,16);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<16;n++){await this.naslednja();t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
+  async nalozTeksture(U,rend){const d=await(async b=>{const id=++this.st;return new Promise((a,c)=>{this.caka.set(id,[a,c]);this.del.postMessage({mat:1,id,buf:b},[b])})})(await this.beri('mat2.webp')),S=512,NP=d.o.length/(S*S*4);
+    const t=new THREE.DataArrayTexture(d.o,S,S,NP);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<NP;n++){await this.naslednja();t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
     const f=()=>{U.mF.value=Math.min(1,U.mF.value+.03);if(U.mF.value<1)this.naslednja().then(f)};f()}
   // stiri na menjavo: vpis v teksturo, iz katere graficna se prepisuje, ustavi celo sliko
   pomozna(visine,S=this.S){this.pomI=((this.pomI||0)+1)%4;const k=(visine?'pR':S!==this.S?'pS':'pA')+(S!==this.S?this.pomI&1:this.pomI);if(!this[k]){const gl=this.rend.getContext(),T=this[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texStorage2D(gl.TEXTURE_2D,1,visine?gl.R16F:gl.RGBA8,S,S)}return this[k]}

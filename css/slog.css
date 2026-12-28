@@ -490,3 +490,45 @@ body:not(.uvod) .leU{display:none}.leU{display:grid;gap:10px}#uvR{width:100%;min
 /* prvi koraki */
 .nal button.prvo{background:linear-gradient(#ffbd6e,var(--son2));color:#3d1206}.zal.prvi{font-weight:700}
 body:has(#prizor:not([hidden])) :is(#gumbi,#kar,#vodi){visibility:hidden}
+
+/* enoten videz vseh oken, 23.48: ista vrv, medenina in mornarsko modra tudi tam, kjer ju se ni bilo */
+:root{--vrv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E%3Crect width='18' height='9' rx='4' fill='%23c99a55'/%3E%3Cpath d='M-3 9C1 8 4 1 8 0h5C9 1 6 8 2 9ZM6 9c4-1 7-8 11-9h5c-4 1-7 8-11 9Z' fill='%23efd39a' opacity='.75'/%3E%3C/svg%3E")}
+.nuj h2,.dek>p:first-child{position:relative;padding-bottom:17px}
+.nuj h2::after,.dek>p:first-child::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;border-radius:4px;background:var(--vrv) 0 0/14px 7px}
+.nuj,.dek,#pzK,#stanje{border:2px solid var(--med)}
+.dek{border-bottom:0}
+/* svetli gumbi in ploscice v oknih imajo isti tanek medeninast rob */
+:is(.plast,.dek) button:not(.glavni):not(.zap):not(.naz):not(.stik):not(.nal *):not(.seg *):not([class*=rad]):not(.dia),#pzC button,#nk button:not(.glavni),#vjZ,#vjD button,#vjI,.plast .pl{border:1.5px solid var(--med2)}
+#nkZ button,#nkD button,#vjZ,#vjD button,#vjI{border:2px solid var(--med)}
+#vjZ{border-radius:50%}
+#vjS button{border:1.5px solid rgba(211,161,74,.45)}
+#vjS button[aria-pressed=true]{background:linear-gradient(#fff3cf,#f6dc9c);border-color:var(--med)}
+/* zavihki v mestu zgodbe: mornarsko modri kot v Realno */
+#luA{padding:5px;border-radius:24px;background:var(--pes2);border:1.5px solid var(--med2)}
+#luka #luA button{border:0;background:none;box-shadow:none}
+#luka #luA button[aria-pressed=true]{background:linear-gradient(#17547a,#0f3f5f);color:#fff8ea;box-shadow:0 2px 6px rgba(9,34,54,.35)}
+/* ikone v modrem kvadratu povsod */
+#luA button[aria-pressed=true] .bi{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#stanje .sk .bi{padding:4px;box-sizing:border-box;width:30px;height:30px;border-radius:9px;background:#17415f}
+#stanje .sk button{border:1.5px solid var(--med2)}
+#luH .nal .bi,#luE button .bi,#luP button .bi,#luG button .bi{padding:4px;border-radius:11px;background:#17415f;box-sizing:content-box}
+.ncG{border:0}
+.plast:not(.nuj){border:2px solid var(--med)}
+.gm,#ncL .gm.nac{border:2px solid #f6cf86;outline:1.5px solid rgba(150,82,26,.55);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -5px 9px rgba(178,48,14,.30),0 0 12px 9px var(--pes);background:linear-gradient(#ffbd6e,var(--son2))}
+#rdL button{background-origin:border-box}
+#tuZ,.plast .deN2{border-radius:20px}
+.kup,#ptL>*{border:1.5px solid var(--med2)}
+.mis{border:1.5px solid var(--med2);border-left:7px solid #2f86ff}
+#luka button:not(#luA *):not(.glavni)>.bi:first-child{padding:4px;border-radius:11px;background:#17415f;box-sizing:content-box}
+/* denarnica ob vsakem znesku */
+:root{--dnr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 7.500 15.500 3l2 4.500Z' fill='%2358b368' stroke='%232c6b3a' stroke-width='1.200' stroke-linejoin='round'/%3E%3Cpath d='M2 8.500A2.500 2.500 0 0 1 4.500 6.500H19A2.500 2.500 0 0 1 21.500 9v9.500A2.500 2.500 0 0 1 19 21H4.500A2.500 2.500 0 0 1 2 18.500Z' fill='%238f4a22' stroke='%234d2410' stroke-width='1.300'/%3E%3Cpath d='M4 9h15.500' stroke='%23d08a50' stroke-width='1.300' stroke-dasharray='2 1.400'/%3E%3Cpath d='M15 11.500h7.500v5H15a2.500 2.500 0 0 1 0-5Z' fill='%23b5652f' stroke='%234d2410' stroke-width='1.300' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='14' r='1.300' fill='%23ffd98e'/%3E%3C/svg%3E")}
+#karD::before,.deN2>span::before,#luS>:first-child::before{content:"";display:inline-block;flex:none;width:21px;height:21px;margin:-4px 5px -4px 0;vertical-align:middle;background:var(--dnr) center/contain no-repeat}
+.deN2>span::before{width:27px;height:27px;margin-right:9px}
+#luS>:first-child::before{width:23px;height:23px;margin-right:0}
+#luS>:first-child>.ik{display:none}
+/* cist zaslon: razdalja in smer sta ze ob znaku cilja, zato ostane zgoraj le denar; med obvestilom se umakne */
+.ladja.cist #kar:not(.zeleno) :is(#karM,#karP){display:none}
+.ladja.cist #kar:not(.zeleno){padding:4px}
+.ladja.cist:has(#hud.spo) #kar:not(.zeleno){visibility:hidden}
+.ladja.cist #kar:not(.zeleno){display:flex;min-width:0}
+.ladja.cist #kar[hidden]{display:none}
