@@ -83,6 +83,8 @@ export class Promet{
  // privezana plovila v okolici: za izbiro dovolj sirokega priveza
  okoli(x,z,r=60){const R=[];for(let a=(x-r)/CE|0;a<=((x+r)/CE|0);a++)for(let b=(z-r)/CE|0;b<=((z+r)/CE|0);b++)for(const v of this.mr.get(a*4096+b)||[])if(Math.hypot(v.x-x,v.z-z)<r&&this.na(v))R.push({x:v.x,z:v.z,h:v.h,L:VRSTE[v.t][1],B:VRSTE[v.t][2]});return R}
  umik(x,z){this.umaknjeni.clear();for(const v of this.sid)if(Math.hypot(v.x-x,v.z-z)<90+VRSTE[v.t][1])this.umaknjeni.add(v.i);{const X=x/CE|0,Z=z/CE|0;for(let a=X-1;a<=X+1;a++)for(let b=Z-1;b<=Z+1;b++)for(const v of this.mr.get(a*4096+b)||[])if(Math.hypot(v.x-x,v.z-z)<26+VRSTE[v.t][1]*.6)this.umaknjeni.add(v.i)}for(const v of this.poti){this.pot(v);if(Math.hypot(v.x-x,v.z-z)<160+VRSTE[v.t][1])v.zam+=(260+VRSTE[v.t][1])/v.u}this.sel=0}
+ // vsa plovila do r metrov, za krmarja, ki gleda predse
+ vidna(x,z,r){const L=[];for(const v of this.A||[]){const[,l,B]=VRSTE[v.t];if(Math.hypot(v.x-x,v.z-z)<r+l/2){const g=v.st===2?(v.hit||0):0;L.push({x:v.x,z:v.z,h:v.h,L:l,B,vx:Math.sin(v.h)*g,vz:-Math.cos(v.h)*g})}}return L}
  // gladina iz osmih dolgih valov; g = plitvina
  val(x,z,t,g){const m=q=>((q%8000)+8000)%8000,X=m(x),Z=m(z);let y=0;for(const v of this.s.U.val.value)y+=v.w*Math.sin(v.x*X+v.y*Z-v.z*t);return y*g}
  // ig: lega igralca {x,z,u} ali null; maska: ali je gladina v globinski sliki
