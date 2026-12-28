@@ -59,7 +59,7 @@ export class Karta{
     this.del.onmessage=({data})=>{const c=this.caka.get(data.id);this.caka.delete(data.id);data.napaka?c[1](new Error(data.napaka)):c[0](data)}}
   // vec sosednjih datotek karte je v enem paketu zN.webp (tools/zdruzi.py); zadnjih nekaj paketov ostane v pomnilniku
   async izPaketa([n,o,d]){const Q=this.pak||=new Map();let p=Q.get(n);if(p)Q.delete(n);else{p=this.beri('z'+n+'.webp');p.catch(()=>Q.delete(n))}Q.set(n,p);while(Q.size>8)Q.delete(Q.keys().next().value);return(await p).slice(o,o+d)}
-  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat2\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
+  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat3\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
     if(!napredek||!r.body){const b=await r.arrayBuffer();this.bajti+=b.byteLength;return b}
     const k=[],br=r.body.getReader();let n=0;for(;;){const{done,value}=await br.read();if(done)break;k.push(value);n+=value.length;napredek(n)}
     this.bajti+=n;const o=new Uint8Array(n);let q=0;for(const x of k){o.set(x,q);q+=x.length}return o.buffer}
@@ -87,7 +87,7 @@ export class Karta{
     this.prosto=[...Array(P).keys()];this.vTeku=0}
   // izbere najblizje bloke, nalaga najvec 2 hkrati, daljne odstrani
   // fotografski materiali: po prvi sliki, plast za plastjo
-  async nalozTeksture(U,rend){const d=await(async b=>{const id=++this.st;return new Promise((a,c)=>{this.caka.set(id,[a,c]);this.del.postMessage({mat:1,id,buf:b},[b])})})(await this.beri('mat2.webp')),S=512,NP=d.o.length/(S*S*4);
+  async nalozTeksture(U,rend){const d=await(async b=>{const id=++this.st;return new Promise((a,c)=>{this.caka.set(id,[a,c]);this.del.postMessage({mat:1,id,buf:b},[b])})})(await this.beri('mat3.webp')),S=512,NP=d.o.length/(S*S*4);
     const t=new THREE.DataArrayTexture(d.o,S,S,NP);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<NP;n++){await this.naslednja();t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
     const f=()=>{U.mF.value=Math.min(1,U.mF.value+.03);if(U.mF.value<1)this.naslednja().then(f)};f()}
   // stiri na menjavo: vpis v teksturo, iz katere graficna se prepisuje, ustavi celo sliko

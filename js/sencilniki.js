@@ -100,7 +100,7 @@ void main(){vec2 r=position.xy*position.z;vec2 a=mod(kA,vec2(8000.))+r;float y=0
  vA=kA+r;vB=r;vec2 p=r+od;vR=vec3(p.x,y-dot(r,r)/R2-kam.y,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vR,1.);}`,
 // v obrisu trupa morja ni (kokpit ostane suh)
 maska:SKUPNO+`in vec3 vR;in vec2 vA,vB;in float vC;out vec4 o;uniform vec4 lad,ladR;uniform vec2 ladV,ladM;void main(){vec2 q=vR.xz-lad.xy;float y=dot(q,ladV),xs=dot(q,vec2(-ladV.y,ladV.x)),x=abs(xs),t=(6.4*ladM.y-y)/(12.8*ladM.y);if(vR.y<ladR.x+y*ladR.y+xs*ladR.z&&t>0.&&t<1.&&x<lad.z*(1.-pow(1.-min(t/.62,1.),2.2))*mix(1.,.90,smoothstep(.62,1.,t))-.12*ladM.x)discard;o=vec4(0);}`,
-f:SKUPNO+`in vec3 vR;in vec2 vA,vB;in float vC;out vec4 o;uniform vec4 val[8];uniform float pen,sun,hrap,prog,visV,dez,nV;uniform sampler2D vetT;uniform vec4 vetP;uniform vec2 veterG,oblP,kP;uniform sampler2D rip,wk,zrT,sT,fA,fB,luT;uniform vec3 wP;uniform vec2 wC;uniform vec4 wkM,lad;uniform vec2 ladV,zrR,ladM;uniform vec4 zrB;uniform mat4 sM;
+f:SKUPNO+MATER+`in vec3 vR;in vec2 vA,vB;in float vC;out vec4 o;uniform vec4 val[8];uniform float pen,sun,hrap,prog,visV,dez,nV;uniform sampler2D vetT;uniform vec4 vetP;uniform vec2 veterG,oblP,kP;uniform sampler2D rip,wk,zrT,sT,fA,fB,luT;uniform vec3 wP;uniform vec2 wC;uniform vec4 wkM,lad;uniform vec2 ladV,zrR,ladM;uniform vec4 zrB;uniform mat4 sM;
 mat2 ro(float c,float s){return mat2(c,s,-s,c);}
 // mehko branje (kubicni B-zlepek v 4 vzorcih): brez vidnih celic mreze
 vec4 mehko(sampler2D t,vec2 u,float n,float l){vec2 q=u*n-.5,f=fract(q),i=q-f,f2=f*f,f3=f2*f,w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,ua=(i-.5+w1/a)/n,ub=(i+1.5+w3/b)/n;return (textureLod(t,ua,l)*a.x+textureLod(t,vec2(ub.x,ua.y),l)*b.x)*a.y+(textureLod(t,vec2(ua.x,ub.y),l)*a.x+textureLod(t,ub,l)*b.x)*b.y;}
@@ -115,7 +115,7 @@ void main(){float r=length(vR);vec3 d=vR/r,V=-d;float h=visina(vA),g=max(-h,0.);
  float da=1.-smoothstep(400.,2600.,r);vec2 rp=((r1.xy-.502)*.85+(r2.xy-.502)*.5+(r3.xy-.502)*.5)*mix(.16,1.,da*da)*mix(.10,.62,smoothstep(60.,420.,r));
  vec2 uA=p/64.+.5/256.;float bz1=1.-smoothstep(220.,900.,r);if(bz1>0.){vec4 s1=texture(fB,uA),s2=texture(fB,ro(.7547,.6561)*p/41.+.37);nn-=(s1.xy*.95+ro(.7547,-.6561)*s2.xy*.30)*pl*bz1;}
  float gu=texture(rip,p*.00155+w*.0016).b*.65+texture(rip,p*.00415-w*.002).b*.35;rp*=.55+gu*.95;
- float cl=1.-smoothstep(28.,190.,r);if(cl>0.){float c2=1.-smoothstep(10.,60.,r);rp+=((texture(rip,ro(.6,.8)*p*.1315+w*.034).xy-.502)*.72+(texture(rip,p*.205-w*.027).xy-.502)*.60)*cl*.44;if(c2>0.)rp+=(texture(rip,ro(.28,.96)*p*.465+w*.06).xy-.502)*.55*c2*cl*.44;}
+ float cl=1.-smoothstep(28.,190.,r);if(cl>0.){float c2=1.-smoothstep(10.,60.,r);rp+=((texture(rip,ro(.6,.8)*p*.1315+w*.034).xy-.502)*.72+(texture(rip,p*.205-w*.027).xy-.502)*.60)*cl*.44;if(c2>0.){rp+=(texture(rip,ro(.28,.96)*p*.465+w*.06).xy-.502)*.55*c2*cl*.44;}}
  // sunki: temne, hrapave lise hitijo z vetrom
  float re=0.,fv=1.;vec2 vt=vec2(dot(p,veterG),dot(p,vec2(-veterG.y,veterG.x)));if(vetP.w>.5){vec2 u=(kam.xz-vetP.xy+vB)/vetP.z,e=min(u,1.-u);float w=smoothstep(0.,.08,min(e.x,e.y));if(w>0.)fv=mix(1.,texture(vetT,u).r*2.,w);}
  float zav=smoothstep(.22,.85,fv);if(sun>.01){re=smoothstep(.44,.66,texture(sum,vec2(vt.x*.8-cas*11.,vt.y)/520.).r*.65+texture(sum,vec2(vt.x-cas*14.,vt.y*1.3)/170.).g*.35)*sun*(1.-.85*smoothstep(1300.,5500.,r))*(1.-smoothstep(9000.,30000.,r))*zav;rp*=1.+re*1.0;}
@@ -130,10 +130,16 @@ void main(){float r=length(vR);vec3 d=vR/r,V=-d;float h=visina(vA),g=max(-h,0.);
  float nv=max(dot(n,V),.02),F=.02+.98*pow(1.-nv,5.),Fm=.02+.98*pow(1.-max(V.y,.02),5.);F=min(mix(F,Fm*.8,.38),mix(.62,.40,smoothstep(80.,900.,r)))*(1.-.50*re);
  // svetloba skozi vodo
  vec2 zv_=(textureLod(sum,vA/7300.,4.).rg-.5)*1500.,qA=mat2(.819,.574,-.574,.819)*vA;float dp=smoothstep(900.,5000.,r); // brez ponavljanja: zvit in zasukan vzorec, dalec se umiri
- float sv=max(sonce.y,.10),pot=g*(1.+.55/max(V.y,.35)),vd=1.-smoothstep(62.,78.,pot);vec3 dno=vec3(.30,.30,.24);
- if(vd>0.){float ps=mix(texture(sum,(vA+zv_)/330.).r*.3+texture(sum,(qA-zv_)/470.).r*.2+texture(sum,vA/71.).g*.25,.375,dp*.75)+texture(sum,(qA+zv_*.6)/2900.).r*.25,vod=texture(sum,(p+n.xz*min(g,4.)*1.4)/6.).g;
-  dno=mix(dno,mix(vec3(.60,.57,.45)*(.82+.36*vod),vec3(.09,.15,.09),smoothstep(.44,.62,ps)*smoothstep(2.,7.,g)*.8),vd);}
- if(g<9.&&r<700.){vec2 q=p+n.xz*min(g,4.)*.8;float ca=min(texture(rip,q*.046+cas*vec2(.012,.009)).b,texture(rip,q*.0395-cas*vec2(.010,.013)).b);dno*=1.+pow(smoothstep(.30,.62,ca),2.)*exp(-g*.24)*smoothstep(.15,1.,g)*1.6*sv*min(1.,sSonce.g);}
+ float sv=max(sonce.y,.10),pot=g*(1.+.55/max(V.y,.35)),vd=1.-smoothstep(62.,78.,pot);vec3 dno=vec3(.30,.30,.24);vec2 dqx=dFdx(p),dqy=dFdy(p);
+ if(vd>0.){float ps=mix(texture(sum,(vA+zv_)/330.).r*.3+texture(sum,(qA-zv_)/470.).r*.2+texture(sum,vA/71.).g*.25,.375,dp*.75)+texture(sum,(qA+zv_*.6)/2900.).r*.25,bd=mF*(1.-smoothstep(70.,170.,r))*(1.-smoothstep(9.,14.,g)),vod=bd>.98?.5:texture(sum,(p+n.xz*min(g,4.)*1.4)/6.).g;
+  dno=mix(dno,mix(vec3(.60,.57,.45)*(.82+.36*vod),vec3(.09,.15,.09),smoothstep(.44,.62,ps)*smoothstep(2.,7.,g)*.8),vd);
+  // pravo dno od blizu: pesek z gubami, skale, pozidonija; tocka na dnu je tam, kamor lomljeni zarek res pade
+  if(bd>.01){vec2 dq=d.xz*.75/sqrt(1.-.5625*dot(d.xz,d.xz))*min(g,9.),q=p+dq+n.xz*min(g,4.)*.7,qx=dqx,qy=dqy;
+   float m1=texture(sum,(vA+dq)/71.).r*.62+texture(sum,(qA+dq)/23.).g*.38,sk=0.,tr=0.;vec4 t=mat(q/8.,18.,qx/8.,qy/8.);float gb=t.g*t.g;vec3 b=vec3(.64,.59,.45)*t.rgb*mix(1.,gb,.75)*(.62+.85*ps);
+   float ks=m1-.055*min(g,6.)+.05;if(ks>.40){vec4 a=mat(q.yx/8.+.3,5.,qx.yx/8.,qy.yx/8.);sk=smoothstep(.50,.56,ks+a.a*.30);b*=1.-.55*smoothstep(.40,.52,ks+a.a*.30);b=mix(b,vec3(.27,.255,.17)*a.rgb*(.75+.9*(a.a+.3)),sk);}
+   float kt=m1*.6+ps*.55-.09;if(kt>.42&&g>2.){vec4 a=mat(q/4.,9.,qx/4.,qy/4.);tr=smoothstep(.50,.55,kt+a.a*.22)*smoothstep(2.,4.,g);b=mix(b*(1.-.35*smoothstep(.42,.52,kt)*smoothstep(2.,4.,g)),vec3(.055,.10,.045)*a.rgb,tr);}
+   dno=mix(dno,b,bd);}}
+ if(g<9.&&r<700.){vec2 q=p+n.xz*min(g,4.)*.8;float ca=min(texture(rip,q*.046+cas*vec2(.012,.009)).b,texture(rip,q*.0395-cas*vec2(.010,.013)).b);dno*=1.+pow(smoothstep(.30,.60,ca),2.)*exp(-g*.20)*smoothstep(.15,1.,g)*2.1*sv*min(1.,sSonce.g);}
  vec3 sig=vec3(.36,.066,.046)*1.25,luc=sSonce*sv*.42+sAmb*.72;vec3 raz=mix(mix(vec3(.004,.105,.112),vec3(.0022,.046,.096),smoothstep(3.,17.,g)),vec3(.0022,.030,.070),smoothstep(17.,60.,g));
  vec3 c=dno*luc*exp(-sig*pot)*.80+raz*luc*1.35*(1.-exp(-(sig+vec3(.02,.035,.03))*pot*.85));
  // sonce presveti tanke grebene
@@ -162,7 +168,7 @@ void main(){float r=length(vR);vec3 d=vR/r,V=-d;float h=visina(vA),g=max(-h,0.);
   float dl=0.;if(r>90.&&r<13000.)dl=smoothstep(.735-.115*pen-.05*re,.80-.10*pen-.04*re,texture(sum,vec2(vt.x-cas*2.6,vt.y*.42)/83.).r*.55+texture(sum,vec2(vt.y*.5+vt.x*.31,vt.x-cas*2.2-vt.y*.12)/27.).g*.45)*smoothstep(90.,420.,r)*(1.-smoothstep(4000.,13000.,r))*smoothstep(.36,.62,texture(sum,vec2(vt.x-cas*3.,vt.y)/437.).r*.6+texture(sum,vec2(vt.y,vt.x-cas*3.)/143.).g*.4+.10*re)*mix(1.,.55,smoothstep(600.,3500.,r));
   pe+=max(kr,dl)*smoothstep(1.,5.,g)*zav;}
  if(prog>.01){float pr=texture(rip,vec2(vt.x*.0060+cas*-.013,vt.y*.085)*.62).b*.6+texture(rip,vec2(vt.x*.0145-cas*.03,vt.y*.23)).b*.4;pe+=smoothstep(.54,.80,pr)*(.25+.75*re)*(.5+.5*fi)*prog*zav*exp(-r/520.)*.42*smoothstep(.5,3.,g)*smoothstep(25.,120.,r);}
- if(g<2.2+pen*3.){float zi=texture(rip,p*.006).b*7.,tk=.10+(.10+.30*min(1.,val[1].w+val[3].w*2.))*(.5+.5*sin(cas*.62+zi)),ck=smoothstep(.20,.72,ce*.55+fi*.55),ob=exp(-r/3500.);pe+=(1.-smoothstep(tk*.55,tk+.14,g))*(.45+.55*ck)*.8*ob;float fo=fract(g*.62+cas*.085+zi*.12);pe+=smoothstep(.36,.5,fo)*(1.-smoothstep(.5,.62,fo))*smoothstep(.12,.4,g)*(1.-smoothstep(.9+pen*2.,2.1+pen*3.,g))*ck*(.14+pen)*ob;}
+ if(g<2.2+pen*3.){float zi=texture(rip,p*.006).b*7.,tk=.10+(.10+.30*min(1.,val[1].w+val[3].w*2.))*(.5+.5*sin(cas*.62+zi)),ck=smoothstep(.20,.72,ce*.55+fi*.55),ob=exp(-r/3500.);float cb=1.-smoothstep(60.,150.,r);if(cb>0.){float l2=texture(rip,ro(.6,.8)*p*.19+n.xz*.03).a*.45+texture(rip,p*.41+n.xz*.03).a*.33+texture(rip,p*.83).b*.30;ck=mix(ck,ck*.45+.55*smoothstep(.30,.86,l2+ce*.12),cb*.85);}float ro_=1.-smoothstep(tk*.40,tk+.18,g);pe+=ro_*(.42+.58*ck)*.8*ob;float fo=fract(g*.62+cas*.085+zi*.12);pe+=smoothstep(.36,.5,fo)*(1.-smoothstep(.5,.62,fo))*smoothstep(.12,.4,g)*(1.-smoothstep(.9+pen*2.,2.1+pen*3.,g))*ck*(.14+pen)*ob;}
  if(bz.x>.004){float bf=1.-smoothstep(35.,130.,r),wf=clamp(bz.x,0.,1.),n1=texture(rip,p*.0415+n.xz*.03).a,n2=texture(rip,ro(.8,.6)*p*.105+n.xz*.02).a,n3=texture(rip,p*.185).b,wn=n1*.40+n2*.34+n3*.34;if(bf>0.){float n4=texture(rip,ro(.6,-.8)*p*.33+n.xz*.03).a,n5=texture(rip,ro(-.28,.96)*p*.74+n.xz*.03).a;wn+=((n4-.5)*.42+(n5-.5)*.30)*bf;}pe+=smoothstep(.80-wf*.55,1.50-wf*.42,wn+wf*.12)*smoothstep(0.,.35,wf)*(.18+.62*wf);}
  if(pen>.02&&r<700.){float gb=texture(fA,uA).a*smoothstep(.02,.35,pen)*zav*(1.-smoothstep(200.,700.,r));pe+=gb*smoothstep(.35,.95,ce*.5+fi*.6+gb*.25)*smoothstep(.40,.62,texture(sum,p/190.).r+.12*re)*1.1*smoothstep(1.,4.,g);
   float ob2=exp(-r/160.);if(pe>.01&&g>2.5){float la=texture(rip,ro(.6,.8)*p*.135+n.xz*.03).a*.5+texture(rip,p*.29+n.xz*.03).a*.32+texture(rip,p*.41).b*.34;pe=mix(pe,smoothstep(.94-min(pe,.80)*.72,1.22-min(pe,.80)*.50,la+min(pe,.8)*.12)*min(1.,pe*1.5+.2),ob2);}}
