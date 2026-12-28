@@ -486,3 +486,7 @@ body:not(.uvod) .leU{display:none}.leU{display:grid;gap:10px}#uvR{width:100%;min
 #nk:has(#nkPl:not([hidden])) #nkD{visibility:hidden}
 
 .tkS{border-radius:16px;overflow:hidden;border:1.5px solid #d3a14a}.tkS svg{display:block;width:100%;height:auto}#poL .tkO{font-size:16px;line-height:1.45;margin:10px 2px 12px}
+
+/* prvi koraki */
+.nal button.prvo{background:linear-gradient(#ffbd6e,var(--son2));color:#3d1206}.zal.prvi{font-weight:700}
+body:has(#prizor:not([hidden])) :is(#gumbi,#kar,#vodi){visibility:hidden}
