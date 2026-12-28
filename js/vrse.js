@@ -14,6 +14,7 @@ export function vrse(A,H){
  const izp=(x,z)=>{let n=0;for(let i=0;i<12;i++){const a=i/6*Math.PI;let ok=1;for(let d=150;d<4000;d*=1.25)if(h(x+Math.sin(a)*d,z+Math.cos(a)*d)>0){ok=0;break}n+=ok}return n/12};
  const vrsta=(g,n,e)=>g>=72&&n<.04?'skamp':g>=18&&g<=90&&n>.035&&e>=.4?'jastog':g>=4&&g<=28&&n>.035?'hobotnica':null;
  const cel=(i,j)=>{const k='v'+i+'_'+j;if(mr.has(k))return mr.get(k);let r=null;for(let n=0;n<14&&!r;n++){const x=(i+.08+.84*has(i,j,50+n))*C,z=(j+.08+.84*has(i,j,80+n))*C,g=-h(x,z);if(g<4||g>112)continue;const e=izp(x,z),v=vrsta(g,nak(x,z),e);if(!v||has(i,j,7)>{jastog:.42,hobotnica:.55,skamp:.4}[v])break;r={k,x,z,g,tip:v,e,q:.6+.8*has(i,j,3),i:IME[v]}}mr.set(k,r);return r};
+ const ogrej=(x,z,R,t)=>{const a=Math.floor(x/C),b=Math.floor(z/C),n=Math.ceil(R/C);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(!mr.has('v'+(a+i)+'_'+(b+j))){if(performance.now()>t)return false;cel(a+i,b+j)}return true};
  const okoli=(x,z,R)=>{const L=[],a=Math.floor(x/C),b=Math.floor(z/C),n=Math.ceil(R/C);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const q=cel(a+i,b+j);if(q&&Math.hypot(q.x-x,q.z-z)<R)L.push(q)}return L};
  const poK=k=>{let m=/^v(-?\d+)_(-?\d+)$/.exec(k);if(m)return cel(+m[1],+m[2]);m=/^m(\d+)$/.exec(k);const p=m&&V().p.find(p=>p.id===+m[1]);return p?{...p,k,i:'Tvoja vrša',tip:'moja'}:null};
  const moje=()=>V().p.map(p=>({x:p.x,z:p.z,g:p.g,k:'m'+p.id,tip:'moja',i:'Tvoja vrša'}));
@@ -34,7 +35,7 @@ export function vrse(A,H){
  const dvigni=p=>{const v=V(),L=vsebina(p);v.p.splice(v.p.indexOf(p),1);if(p.m&&L.length)v.iz[p.m]=[dan(),izr(p.m)+L.filter(q=>q.v!=='skarpina'&&q.v!=='fratar').length];for(const k in v.iz)if(izr(k)<.1)delete v.iz[k];H.shrani();return L};
  // mocan veter na odprtem lahko odtrga vrso
  const vihar=ur=>{const v=V();if(!v.p.length||H.veter()<13)return;let n=0;v.p=v.p.filter(p=>{if(Math.random()<.022*Math.min(ur,8)*izp(p.x,p.z)){n++;return false}return true});if(n){v.n-=n;A.sporoci(n===1?'Močni valovi so odnesli eno vršo.':'Močni valovi so odnesli vrše: '+n+'.')}};
- return{V,okoli,poK,moje,blizu,mesto,prosto,postavi,dvigni,vsebina,vihar,izr}}
+ return{V,ogrej,okoli,poK,moje,blizu,mesto,prosto,postavi,dvigni,vsebina,vihar,izr}}
 export const sardele=(()=>{
 // Nocni ulov sardel z barko: jate so na odprtem morju, vsako noc drugje. Luc jih zbere pod ladjo, potem mreza.
 const C=3500,has=(a,b,c)=>{let n=(a*374761393+b*668265263+c*1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};

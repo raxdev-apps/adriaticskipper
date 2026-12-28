@@ -7,7 +7,7 @@ export class Valovanje{
   for(let i=0;i<N*N;i++){const a=ga(),p=rn()*TAU;X[i*4]=a*Math.cos(p);X[i*4+1]=a*Math.sin(p)}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=(((N-j)%N)*N+(N-i)%N)*4,k=(j*N+i)*4;X[k+2]=X[q];X[k+3]=X[q+1]}
   const xt=new THREE.DataTexture(X,N,N,THREE.RGBAFormat,THREE.FloatType);xt.needsUpdate=true;
   const rt=(t,f,o)=>new THREE.WebGLRenderTarget(N,N,{type:t,format:THREE.RGBAFormat,minFilter:f,magFilter:f,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,depthBuffer:false,generateMipmaps:false,...o}),H=THREE.HalfFloatType,B=THREE.NearestFilter;
-  const gl=rend.getContext(),fl=!!gl.getExtension('EXT_color_buffer_float')?THREE.FloatType:H;this.s=[rt(fl,B),rt(fl,B)];this.f=[rt(fl,B),rt(fl,B)];this.nac=0;this.polF=()=>[rt(H,B),rt(H,B)];
+  const gl=rend.getContext(),fl=!!gl.getExtension('EXT_color_buffer_float')?THREE.FloatType:H;this.s=[rt(fl,B),rt(fl,B)];this.f=[rt(fl,B),rt(fl,B)];
   const L={magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,count:2};this.o=[rt(H,THREE.LinearFilter,L),rt(H,THREE.LinearFilter,L)];for(const o of this.o)for(const t of o.textures){t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4}
   this.kam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
   const gls=`precision highp float;precision highp int;precision highp sampler2D;const float PI=3.14159265,G=9.81;const int N=256;vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}vec2 ei(float a){return vec2(cos(a),sin(a));}vec2 red(ivec2 p){return vec2(p.x<N/2?p.x:p.x-N,p.y<N/2?p.y:p.y-N);}`;
@@ -50,10 +50,7 @@ export class Valovanje{
  visina2(x,z,t){x%=LA;z%=LA;let h=0,w=0;for(const m of this.T){const f=m.x*x+m.z*z-m.w*t+m.f;h+=m.a*Math.cos(f);w+=m.a*m.w*Math.sin(f)}return[h,w]}
  risi(s,c){this.r.setRenderTarget(c);this.r.render(s,this.kam)}
  fft(){const f=this.pF.u;for(let o=0;o<2;o++)for(let n=1;n<N;n*=4){f.t.value=this.f[0].texture;f.ns.value=n;f.os.value=o;this.risi(this.pF,this.f[1]);this.f.reverse()}}
- // nacin 1: FFT v 16-bitnih teksturah (pol manj podatkov); ciscenje roba ostane v 32 bitih
- nacin(n){if(n===this.nac)return;this.nac=n;if(n&&!this.fh)this.fh=this.polF();[this.f,this.fz]=n?[this.fh,this.f]:[this.fz,this.f]}
- okno(cx,cz){if(this.nac){const h=this.f;this.f=this.fz;this.okno1(cx,cz);this.fz=this.f;this.f=h}else this.okno1(cx,cz)}
- okno1(cx,cz){const L=this.LB,m=a=>((a%L)+L)%L/L;[this.f[0],this.s[0]]=[this.s[0],this.f[0]];this.fft();this.pM.u.t.value=this.f[0].texture;this.pM.u.sr.value.set(m(cx),m(cz));this.risi(this.pM,this.f[1]);this.f.reverse();this.fft();this.pK.u.t.value=this.f[0].texture;this.risi(this.pK,this.s[0])}
+ okno(cx,cz){const L=this.LB,m=a=>((a%L)+L)%L/L;[this.f[0],this.s[0]]=[this.s[0],this.f[0]];this.fft();this.pM.u.t.value=this.f[0].texture;this.pM.u.sr.value.set(m(cx),m(cz));this.risi(this.pM,this.f[1]);this.f.reverse();this.fft();this.pK.u.t.value=this.f[0].texture;this.risi(this.pK,this.s[0])}
  // majhen coln: manjsa in zato finejsa mreza (celica .31 m), velika ladja vecja
  mreza(od){const L=od<3.5?80:od<8?112:od<30?192:288;if(L!==this.LB){this.LB=L;this.uL.value=L;this.praz=true;this.ml=0}}
  // v: {x,z,h,u,vy,vb} ali null
