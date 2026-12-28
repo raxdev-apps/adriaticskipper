@@ -1,6 +1,6 @@
 // Mornarska knjizica: profil skiperja, raven 1 do 10, zigi krajev, sluzbe in spomini. Velja v zgodbi in v Realno (vsaka kariera ima svojo).
 // Tocke se vedno znova izracunajo iz stevcev, zato se nic ne steje dvakrat in stari igralci takoj dobijo pravo raven. Stevci: K.kn.
-import {POST,KON,RAZB,RAZG} from './postaje.js';
+import {napredek} from './oblak.js';import {POST,KON,RAZB,RAZG} from './postaje.js';
 import {LUKE} from './kariera.js';
 import {VRSTE} from './ribolov.js';
 import {ikona} from './vmesnik.js';
@@ -20,7 +20,7 @@ export const VESC={krm:['krmilo','Krmarjenje',q=>q.nm,[10,40,120,300,600],['milj
  trg:['zaboj','Trgovanje',(q,K)=>K.st||0,[2,10,25,50,90],['dostava','dostavi','dostave','dostav'],3,'Boljše plačilo za prevoze'],
  pom:['privez','Delo na pomolu',q=>q.dela,[2,6,14,25,40],['delo','deli','dela','del'],5,'Boljše plačilo za delo na kopnem']};
 const rod=d=>{const[u,m]=d.split('. '),i=MES.indexOf(m);return u+'. '+['januarja','februarja','marca','aprila','maja','junija','julija','avgusta','septembra','oktobra','novembra','decembra'][i]};
-let J=null;export const zabelezi=(t,v)=>{try{J?.(t,v)}catch(e){console.warn('knjiga',e)}};
+let J=null;export const zabelezi=(t,v)=>{napredek();try{J?.(t,v)}catch(e){console.warn('knjiga',e)}};
 const mnoz=(n,a,b,c,d)=>{const q=Math.abs(n)%100;return n+' '+(q===1?a:q===2?b:q===3||q===4?c:d)};
 export const raven=t=>{let r=1;while(r<10&&t>=MEJE[r])r++;return r};
 // epoleta: zlati trakovi rastejo z ravnjo (ozek 1, sirok 2), najvisja ima zvezdo
