@@ -6,7 +6,7 @@ export const STOPNJE={
   les:[[9,0,430,.35],[24,430,1500,0]]},
  srednja:{sat:1024,satN:4,ime:'Srednja',opis:'večina telefonov',pik:1.4,K:1.6,mr:1.045,ms:160,rip:256,af:4,zg:true,dos:7500,hise:220000,oh:44,lod:7500,plasti:5,sen:1024,odsev:[320,448],lad:170,prs:340,kap:900,
   les:[[8.5,0,470,.45],[21,470,1300,.15],[52,1300,2600,0]]},
- visoka:{sat:2048,satN:4,ime:'Visoka',opis:'zmogljivi telefoni, S21 Ultra',pik:1.75,K:1.8,mr:1.036,ms:192,rip:320,af:8,zg:true,dos:9000,hise:215000,oh:44,lod:7500,plasti:6,sen:1024,odsev:[384,512],lad:240,prs:520,kap:1100,
+ visoka:{sat:2048,satN:4,ime:'Visoka',opis:'zmogljivi telefoni, S21 Ultra',pik:1.75,K:1.8,mr:1.036,ms:192,rip:320,af:4,zg:true,dos:9000,hise:215000,oh:44,lod:7500,plasti:6,sen:1024,odsev:[384,512],lad:240,prs:520,kap:1100,
   les:[[8,0,510,.5],[20,510,1300,.22],[48,1300,3400,0]]},
  ultra:{sat:2048,satN:6,ime:'Ultra',opis:'najnovejši telefoni, S25 Ultra',pik:2.5,K:2.4,mr:1.026,ms:256,rip:512,af:16,zg:true,dos:11500,hise:600000,oh:90,lod:11500,plasti:6,sen:2048,odsev:[640,896],lad:420,prs:900,kap:2000,
   les:[[6.6,0,560,.6],[17,560,1600,.32],[40,1600,4600,0]]}};
