@@ -195,7 +195,7 @@ export class Marina{
  // blizina pristana 0..1 za zvok
  osvezi(kx,ky,kz,dt,t){{let T=null,m=ky<1500?2600:0;for(const q of this.T){const d=Math.hypot(q.x-kx,q.z-kz);if(d<m){m=d;T=q}}if(T&&(T!==this.A||this.prZ!==(this.prosto?.()||false))){if(this.A)this.podri();else this.gradi(T)}else if(this.del)this.nadaljuj();
    if(this.m){const d=Math.hypot(this.A.x-kx,this.A.z-kz),v=!!T;for(const m of[this.m,this.pt]){m.visible=m===this.m?v:v&&d<900;m.material.uniforms.plos.value.set(this.A.x-kx,0,this.A.z-kz)}
-    const lj=this.j.lj;if(lj?.ok){if(!this.lj)this.lj=this.lju.map(q=>({q,o:lj.obala(q.L.length)}));for(const{q,o}of this.lj){const D=Math.hypot(q.x-kx,q.z-kz);o.pokazi(v&&D<420&&ky<200,D<45,q,kx,ky,kz,t)}}}}
+    const lj=this.j.lj;if(lj?.ok){if(!this.lj)this.lj=[];if(this.lj.length<this.lju.length){const q=this.lju[this.lj.length];this.lj.push({q,o:lj.obala(q.L.length)})}for(const{q,o}of this.lj){const D=Math.hypot(q.x-kx,q.z-kz);o.pokazi(v&&D<420&&ky<200,D<45,q,kx,ky,kz,t)}}}}
   // riba skoci iz vode, kadar je morje mirno
   const R=this.ri,b=this.j.s;R.t+=dt;if((R.cak-=dt)<0){R.cak=4+Math.random()*8;if(this.s.hs<1.1&&b){const a=Math.random()*6.283,r=11+Math.random()*24,x=b.x+Math.sin(a)*r,z=b.z+Math.cos(a)*r;if(this.k.h(x,z)<-1.4){R.t=0;R.x=x;R.z=z;R.a=Math.random()*6.283;R.v=.45+Math.random()*.5;this.naRibo?.(r)}}}
   const u=this.r.material.uniforms,on=R.t<3.1&&ky<60;this.r.visible=on;if(on){u.rA.value.set(R.x,this.s.gladina(R.x,R.z,t)[0],R.z,R.t);u.rB.value.set(R.a,R.v,1.1,0)}}
