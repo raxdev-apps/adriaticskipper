@@ -1,7 +1,7 @@
 // Scena: nebo, morje, teren. Trije izrisni klici za ves svet.
 import {CX,CZ} from './obmocje.js';
 import * as THREE from './three.min.js';
-import {teren,morje,neboS,sijS} from './sencilniki.js';
+import {teren,morje,neboS,sijS,nizkoS} from './sencilniki.js';
 import {SUNKI} from './veter.js';
 const N=64,KOREN=204800,VELIK=12800,NAJM=1600;
 export const CASI={
@@ -67,7 +67,10 @@ export class Svet{
   for(let i=RI-1;i>=0;i--)for(let j=0;j<SE;j++){const a=i*SE+j,b=i*SE+(j+1)%SE;mi.set([a,b,a+SE,b,b+SE,a+SE],q);q+=6}
   const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(mp,3));mg.setIndex(new THREE.BufferAttribute(mi,1));
   const ng=new THREE.BufferGeometry();for(const q of [g,mg,ng])q.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);ng.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,3,-1,-1,3]),2));
-  dodaj(g,mat(teren),3);dodaj(mg,mat(morje,{depthWrite:false,side:THREE.DoubleSide}),1);this.maska=dodaj(mg.clone(),mat({v:morje.v,f:morje.maska},{colorWrite:false,side:THREE.DoubleSide}),1.5);{const n=RR.findIndex(r=>r>420);this.maska.geometry.setDrawRange((RI-n)*SE*6,n*SE*6)}this.maska.visible=false;dodaj(ng,mat(neboS,{depthWrite:false,depthTest:false}),0);
+  dodaj(g,mat(teren),3);const mM=this.mM=dodaj(mg,mat(morje,{depthWrite:false,side:THREE.DoubleSide}),1);this.maska=dodaj(mg.clone(),mat({v:morje.v,f:morje.maska},{colorWrite:false,side:THREE.DoubleSide}),1.5);{const n=RR.findIndex(r=>r>420);this.maska.geometry.setDrawRange((RI-n)*SE*6,n*SE*6)}this.maska.visible=false;const mN=this.mN=dodaj(ng,mat(neboS,{depthWrite:false,depthTest:false}),0);
+  // morje in nebo v manjsi sliki: narise se pred vsem drugim in brez globine, zato ju je mogoce raztegniti pod ostre colne in obalo
+  this.scM=new THREE.Scene();this.scM.matrixWorldAutoUpdate=false;for(const m of[mN,mM]){const x=new THREE.Mesh(m.geometry,m.material);x.frustumCulled=false;x.renderOrder=m.renderOrder;this.scM.add(x)}
+  this.U.nzT={value:null};this.nz=dodaj(ng,mat(nizkoS,{depthWrite:false,depthTest:false}),0);this.nz.visible=false;this.nzM=G.morje||1;this.nzV=G.zg?4:0;
   // sij sonca (screen: 1-(1-a)(1-b)), za prosojnimi deli in pred kapljicami
   this.U.sij={value:new THREE.Vector2(0,1.25)};{const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),2));s.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);dodaj(s,mat(sijS,{transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:203/* 1 - barva sija */}),30)}
   this.fr=new THREE.Frustum();this.m4=new THREE.Matrix4();this.kr=new THREE.Sphere()}
@@ -92,6 +95,9 @@ export class Svet{
  spekter(U,F){this.U.js?.value.set(Math.max(.13*G/U,3.5*G/U*Math.pow(G*F/(U*U),-.33)),Math.min(.02,.076*Math.pow(U*U/(G*F),.22)),this.jak*this.um,0);const fp=Math.max(.13*G/U,3.5*G/U*Math.pow(G*F/(U*U),-.33)),al=Math.min(.02,.076*Math.pow(U*U/(G*F),.22));return DOL.map((L,i)=>{const f=this.kom[i][2]/TAU,r=fp/f,S=al*G*G*Math.pow(TAU,-4)*Math.pow(f,-5)*Math.exp(-1.25*r**4)*Math.pow(2,Math.exp(-((f/fp-1)**2)/.0128));return Math.min(Math.sqrt(2*S*f*.14),.13/this.kom[i][3])})}
  zavetrje(x,z){const k=this.karta,b=Math.atan2(-this.smV[0],this.smV[1]);let s=0,w=0;for(const o of[-.6,-.3,0,.3,.6]){const X=Math.sin(b+o),Z=-Math.cos(b+o);let d=70,h=70;for(;d<2.2e5;h*=1.13,d+=h){if((d<4000?k.h(x+X*d,z+Z*d):k.h0(x+X*d,z+Z*d))>.4)break}const c=Math.cos(o)**2;s+=Math.min(d,2.2e5)*c;w+=c}return Math.max(120,s/w)}
  vpisi(){const U=this.U,q=this.zdaj;for(const n of ['sonce','sSonce','sZenit','sObzor','sAmb'])U[n].value.fromArray(q[n]);U.sonce.value.normalize();U.vid.value=Math.exp(q.ost[0]);U.obl.value=q.ost[1];U.noc.value=q.ost[2]}
+ // korak pred glavnim izrisom; W, H velikost glavne slike
+ nizko(r,kam,W,H){const s=this.nzM,v=s<1;this.nz.visible=v;this.mM.visible=this.mN.visible=!v;if(!v)return;const w=Math.max(64,Math.round(W*s)),h=Math.max(64,Math.round(H*s));if(!this.nzR)this.nzR=new THREE.WebGLRenderTarget(w,h,{type:THREE.UnsignedByteType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,generateMipmaps:false,samples:this.nzV});else if(this.nzR.width!==w||this.nzR.height!==h)this.nzR.setSize(w,h);
+  const U=this.U,z=U.zrR.value,x=z.x,y=z.y,st=r.getRenderTarget();z.set(1/w,1/h);r.setRenderTarget(this.nzR);r.render(this.scM,kam);r.setRenderTarget(st);z.set(x,y);U.nzT.value=this.nzR.texture}
  morje(x,z,dt,t){ // klic na sliko
   // sonce za hribom: zarek proti soncu vsake cetrt sekunde
   if((this.siT=(this.siT||0)-dt)<=0){this.siT=.25;const s=this.U.sonce.value,k=this.U.kam.value,n=Math.hypot(s.x,s.z)||1,m=s.y/n;let v=1;for(let d=60;d<45000;d*=1.32){const y=k.y+d*m-this.karta.h(k.x+s.x/n*d,k.z+s.z/n*d);v=Math.min(v,Math.max(0,y/(d*.012)+.2));if(k.y+d*m>1900)break}this.siC=Math.min(1,v)*(1-(this.meg||0))}this.U.sij.value.x+=((this.siC??0)-this.U.sij.value.x)*Math.min(1,dt*3);

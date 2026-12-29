@@ -229,6 +229,10 @@ void main(){vec4 p=obr*vec4(vP,1.,1.);vec3 d=normalize(p.xyz/p.w);if(d.y<-.03&&k
   float gs=smoothstep(me-.05,me+.22,a);vec3 sv=sSonce*.36+sAmb*.62+sObzor*obl*.45,te=mix(sv,(sAmb*.55+sObzor*.42)*(.62+.30*a),obl*.85);c=mix(c,mix(sv,te,gs*obl+obl*.4),ob*mix(.5,.93,obl));c=fronta(c,d,d.y);}
  o=vec4(film(c),1.);}`};
 
+// raztegne manjso sliko morja in neba: bikubicno (5 branj), da ostane mehko, brez kvadratkov in brez meglenosti
+export const nizkoS={v:`precision highp float;in vec2 position;out vec2 u;void main(){u=position*.5+.5;gl_Position=vec4(position,.99999,1.);}`,
+f:`precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D nzT;void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,c=floor(q-.5)+.5,f=q-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,a=(c-1.)/n,b=(c+2.)/n;
+ vec4 s=vec4(texture(nzT,vec2(m.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture(nzT,vec2(a.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture(nzT,m).rgb,1.)*w.x*w.y+vec4(texture(nzT,vec2(b.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture(nzT,vec2(m.x,b.y)).rgb,1.)*w.x*w3.y;o=vec4(clamp(s.rgb/s.a,0.,1.),1.);}`};
 const SVET=`float dif(vec3 n){return max(dot(n,sonce),0.);}vec3 luc(vec3 c,vec3 n,float ao){return c*(sSonce*dif(n)+sAmb*(.6+.4*n.y)*ao+sObzor*.10*max(-dot(n,sonce),0.));}
 float hs(float x){return fract(sin(x*12.9898)*43758.547);}`;
 // stene: na severu ometi (oker, breskev, krem, siva, beneska rdeca), v Dalmaciji kamen in svetel omet
