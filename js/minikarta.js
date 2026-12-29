@@ -12,7 +12,7 @@ export class MiniKarta{
   for(let k=0;k<2;k++){const q=d.slice();for(let j=1;j<N-1;j++){for(let i=1;i<N-1;i++){const o=(j*N+i)*4;for(let e=0;e<3;e++)d[o+e]=(q[o+e]*4+(q[o+e-4]+q[o+e+4]+q[o+e-N*4]+q[o+e+N*4])*2+q[o+e-N*4-4]+q[o+e-N*4+4]+q[o+e+N*4-4]+q[o+e+N*4+4])/16}if(performance.now()-t>1.1){yield;t=performance.now()}}}
   x.putImageData(im,0,0);this.sl={s,x0,z0,L,cx,cz,R}}
  // vsako sliko; b = stanje ladje, posp = pospesek casa
- korak(dt,b,posp){if(this.ur&&this.ur.next().done)this.ur=null;this.t+=dt;this.tS+=dt;if(this.t<.066)return;this.t=0;
+ korak(dt,b,posp){if(this.ur&&this.ur.next().done)this.ur=null;this.t+=dt;this.tS+=dt;if(this.t<.096)return;this.t=0;
   const v=Math.hypot(b.u,b.v)*Math.max(1,posp)*11,i=ST.indexOf(this.R);if(v>this.R&&i<ST.length-1)this.R=ST[i+1];else if(i>0&&v<ST[i-1]*.55&&(this.zmT=(this.zmT||0)+.066)>1.5){this.R=ST[i-1];this.zmT=0}else if(!(i>0&&v<ST[i-1]*.55))this.zmT=0;
   const q=this.sl;if(!this.ur&&(!q||q.R!==this.R||Math.hypot(b.x-q.cx,b.z-q.cz)>this.R*.42)){const n=Math.min(1,this.R*.35/(v/11*2+1)),V=Math.hypot(b.u,b.v)*posp*2.5*n;this.ur=this.risi(b.x+Math.sin(b.h)*Math.min(V,this.R*.3),b.z-Math.cos(b.h)*Math.min(V,this.R*.3),this.R)}
   if(this.tS>1){this.tS=0;this.seznam=this.H.znaki(b,this.R*1.1)}this.slika(b)}

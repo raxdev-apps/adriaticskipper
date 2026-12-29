@@ -62,5 +62,7 @@ export class Valovanje{
   this.pS.u.z.value=this.s[0].texture;this.risi(this.pS,this.f[0]);this.fft();
   const q=this.pO.u;q.t.value=this.f[0].texture;q.pr.value=this.o[0].textures[0];q.dt.value=dt;this.risi(this.pO,this.o[1]);this.o.reverse();U.fA.value=this.o[0].textures[0];U.fB.value=this.o[0].textures[1];U.fW.value=this.f[0].texture;
   const m=a=>((a%LB)+LB)%LB;U.wP.value.set(m(kx),m(kz),this.ml>0?LB:0);r.setRenderTarget(st);r.autoClear=ac}
+ // med izracuni se premakne samo kamera
+ kamera(kx,kz){const U=this.U,LB=this.LB,m=a=>((a%LB)+LB)%LB;U.wC.value.set((this.cx??kx)-kx,(this.cz??kz)-kz);U.wP.value.set(m(kx),m(kz),this.ml>0?LB:0)}
  pocisti(){this.praz=true;this.ml=0}
 }
