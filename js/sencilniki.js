@@ -329,12 +329,14 @@ export class Drevje{
   // [razmik, notranji polmer, zunanji polmer, gostota grmov]
   const P=G.les;
   this.pas=P.map(([s,a,b,g])=>{const n=Math.ceil(b/s),L=[];for(let j=-n;j<n;j++)for(let i=-n;i<n;i++){const d=Math.hypot(i+.5,j+.5)*s;if(d<b+s*1.5&&d>a*.84-s*1.5)L.push([i,j,d])}L.sort((x,y)=>x[2]-y[2]);
-   const ge=new THREE.InstancedBufferGeometry();ge.setAttribute('position',kv);ge.setIndex(ix);ge.setAttribute('iG',new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(q=>[q[0],q[1]])),2));ge.instanceCount=L.length;
-   const m=svet.mat(drevje,{side:THREE.DoubleSide});m.uniforms={...svet.U,mreza:{value:new THREE.Vector4(s,a,b,g)},c0:{value:new THREE.Vector2()},o0:{value:new THREE.Vector2()}};return this.dodaj(ge,m,2.5+a/1e5,s)})}
+   const m=svet.mat(drevje,{side:THREE.DoubleSide});m.uniforms={...svet.U,mreza:{value:new THREE.Vector4(s,a,b,g)},c0:{value:new THREE.Vector2()},o0:{value:new THREE.Vector2()}};
+   /* 12 izsekov in sredina: za hrbtom in nad odprtim morjem se drevesa sploh ne racunajo */const KS=12,D=Array.from({length:KS+1},()=>[]);for(const q of L)D[q[2]<6*s?KS:Math.min(KS-1,Math.floor((Math.atan2(q[1]+.5,q[0]+.5)+Math.PI)/(2*Math.PI)*KS))].push(q);
+   const deli=D.map((Q,k)=>{if(!Q.length)return null;const ge=new THREE.InstancedBufferGeometry();ge.setAttribute('position',kv);ge.setIndex(ix);ge.setAttribute('iG',new THREE.InstancedBufferAttribute(new Float32Array(Q.flatMap(q=>[q[0],q[1]])),2));ge.instanceCount=Q.length;const x=this.dodaj(ge,m,2.5+a/1e5,s);x.kot=k<KS?[k/KS*2*Math.PI-Math.PI,(k+1)/KS*2*Math.PI-Math.PI]:null;x.ok=[1e9,-1e9,1e9,-1e9];for(const q of Q){const o=x.ok;o[0]=Math.min(o[0],q[0]*s);o[1]=Math.max(o[1],q[0]*s);o[2]=Math.min(o[2],q[1]*s);o[3]=Math.max(o[3],q[1]*s)}return x}).filter(Boolean);return{razmik:s,material:m,deli}})}
  dodaj(g,m,r,s){g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);const x=new THREE.Mesh(g,m);x.frustumCulled=false;x.renderOrder=r;x.razmik=s;this.s.scena.add(x);return x}
- prava(L){const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.kv);g.setIndex(this.ix);g.setAttribute('iT',new THREE.InstancedBufferAttribute(new Float32Array(L),4));g.instanceCount=L.length/4;const m=this.s.mat(drevesa,{side:THREE.DoubleSide});this.p=this.dodaj(g,m,2.4)}
+ prava(L){const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.kv);g.setIndex(this.ix);this.pL=new Float32Array(L);g.setAttribute('iT',new THREE.InstancedBufferAttribute(new Float32Array(L),4).setUsage(THREE.DynamicDrawUsage));g.instanceCount=L.length/4;this.pX=1e9;const m=this.s.mat(drevesa,{side:THREE.DoubleSide});this.p=this.dodaj(g,m,2.4)}
  ogrej(){const m=this.s.mat(drevesa,{side:THREE.DoubleSide});return[m,this.pas[0].material]}
- osvezi(x,y,z,tla){const v=y-tla;for(const m of this.pas){const s=m.razmik,u=m.material.uniforms;m.visible=v<u.mreza.value.z*.9;const i=Math.floor(x/s),j=Math.floor(z/s);u.c0.value.set(i,j);u.o0.value.set(i*s-x,j*s-z)}if(this.p)this.p.visible=v<2400}
+ osvezi(x,y,z,tla){const v=y-tla,S=this.s,nov=!(Math.hypot(x-this.kX,z-this.kZ)<40);if(nov){this.kX=x;this.kZ=z}for(const p of this.pas){const s=p.razmik,u=p.material.uniforms,vi=v<u.mreza.value.z*.9,i=Math.floor(x/s),j=Math.floor(z/s);u.c0.value.set(i,j);u.o0.value.set(i*s-x,j*s-z);for(const m of p.deli){const o=m.ok;if(nov)m.kopno=S.vrh(x+o[0]-s-45,z+o[2]-s-45,x+o[1]+s+45,z+o[3]+s+45)>1.2;m.visible=vi&&m.kopno&&(!m.kot||S.vidi(m.kot[0],m.kot[1],.36))||!!S.vseM&&vi}}
+  if(this.p){/* prava drevesa: samo tista v dosegu */if(!(Math.hypot(x-this.pX,z-this.pZ)<120)){this.pX=x;this.pZ=z;const L=this.pL,A=this.p.geometry.getAttribute('iT'),B=A.array;let n=0;for(let i=0;i<L.length;i+=4)if(Math.hypot(L[i]-x,L[i+1]-z)<2740){B[n]=L[i];B[n+1]=L[i+1];B[n+2]=L[i+2];B[n+3]=L[i+3];n+=4}A.clearUpdateRanges();A.addUpdateRange(0,n);A.needsUpdate=true;this.p.geometry.instanceCount=n/4}this.p.visible=v<2400&&this.p.geometry.instanceCount>0}}
 }
 // panorama oblakov: racuna se po delih v ozadju (en stolpec na slicico), prikaz mehko prehaja iz prejsnje v novo
 export class Oblaki{
@@ -346,7 +348,7 @@ export class Oblaki{
   this.D=W/32;this.i=0;this.hitro=2;this.n=0}
  vklop(n){const k=this.U.obK.value;k.w=n?0:1;if(!n)k.y=0;else if(k.y<.5){this.hitro=2;this.i=0}}
  // x,z kamera; n = koliko stolpcev zdaj
- korak(x,z,cas){const U=this.U;if(U.obK.value.w>.5)return;this.n++;let n=this.hitro>0?6:this.n%2?1:0;const ob=U.obl.value;if(!this.hitro&&Math.abs(ob-this.ob)>.30){this.hitro=2;this.i=0}
+ korak(x,z,cas,zas){const U=this.U;if(U.obK.value.w>.5)return;/* zas: v tej slicici se racunajo valovi, zato stolpec pocaka eno */this.n=zas&&!(this.n%2)&&!this.cak?(this.cak=1,this.n):(this.cak=0,this.n+1);let n=this.hitro>0?6:this.n%2?1:0;const ob=U.obl.value;if(!this.hitro&&Math.abs(ob-this.ob)>.30){this.hitro=2;this.i=0}
   const st=this.r.getRenderTarget(),ac=this.r.autoClear;this.r.autoClear=false;while(n-->0)this.del(x,z,cas);this.r.setRenderTarget(st);this.r.autoClear=ac;if(!this.hitro)U.obK.value.x=Math.min(1,(this.i+(this.n%2?0:.5))/this.D)}
  del(x,z,cas){const U=this.U,p=this.p.u,[W,H]=this.v,C=this.t[2];if(this.i===0){const w=U.oblP.value;p.son.value.copy(U.sonce.value);p.son.value.y=Math.max(.05,p.son.value.y);p.son.value.normalize();this.ob=U.obl.value;p.pol.value.set(x%170000-w.x*16,z%170000-w.y*16,this.ob,cas)}
   C.scissor.set(this.i*32,0,32,H);this.r.setRenderTarget(C);this.r.render(this.p,this.kam);if(++this.i<this.D)return;
