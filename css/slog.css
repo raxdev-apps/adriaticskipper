@@ -534,7 +534,7 @@ body:has(#prizor:not([hidden])) :is(#gumbi,#kar,#vodi){visibility:hidden}
 .ladja.cist #kar[hidden]{display:none}
 #voL{display:grid;grid-template-columns:1fr 1fr;gap:9px}#voL button:last-child{grid-column:1/-1}#voL button{min-height:58px;border-radius:22px;padding:0 10px}#vozP{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 70px);max-width:calc(100% - 176px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;padding:8px 10px;border-radius:24px;background:var(--noc);color:#fff8ea;font-size:15px;white-space:nowrap;z-index:6;font-variant-numeric:tabular-nums}#vozP[hidden],body:has(#vozP:not([hidden])) #opoz{display:none}#vozP button{min-height:44px;padding:0 16px;border-radius:18px;font-size:15px}
 /* krmiljenje kjerkoli levo spodaj; volan pride pod prst */
-#krZ{position:fixed;left:0;bottom:0;width:min(58vw,380px);height:clamp(210px,38vh,320px);touch-action:none;z-index:0;-webkit-tap-highlight-color:transparent}#most{z-index:1}#kolo{--kx:0px;--ky:0px;translate:var(--kx) var(--ky);transition:opacity .35s,translate .16s cubic-bezier(.2,.8,.3,1)}#kolo.drzi{z-index:3;opacity:1!important}#nv{touch-action:none}
+#krZ{position:fixed;left:0;bottom:0;width:min(58vw,380px);height:clamp(210px,38vh,320px);touch-action:none;z-index:0;-webkit-tap-highlight-color:transparent}#most{z-index:1}#kolo.drzi{z-index:3;opacity:1!important}#nv{touch-action:none}
 .uvod #krZ,.lovi #krZ,.zac #krZ,body:not(.ladja) #krZ,body.prihod #krZ{display:none}
 /* med voznjo cim vec morja: krmilje je manjse in prosojno, dokler ga ne primes */
 #kolo,#nv,#rocici{transition-property:opacity,visibility,transform,translate,scale}.ladja.cist #kolo{scale:.88;transform-origin:left bottom}.ladja.cist #kolo:not(.drzi){opacity:.55}.ladja.cist #nv{scale:.84;transform-origin:center bottom;opacity:.66}.ladja.cist #rocici{scale:.82;transform-origin:right bottom}.ladja.cist #rocici:not(:active){opacity:.66}
@@ -544,7 +544,7 @@ body:has(#prizor:not([hidden])) :is(#gumbi,#kar,#vodi){visibility:hidden}
 #kolo,.coln #kolo{width:var(--kol);height:var(--kol);margin:0 0 -4px -5px}.mini #nv,.coln.mini #nv,body:not(.coln).mini #nv{width:100px;margin:0 0 9px}#rocici,.coln #rocici{gap:0;padding:7px 3px 7px}#rocici>div,.coln #rocici>div,body:not(.coln) #rocici>div{width:74px}#rocici output,.coln #rocici output{font-size:13px}
 #kolo svg{filter:drop-shadow(0 2px 5px rgba(5,28,46,.45));scale:1;overflow:visible}#kolo.drzi svg{filter:drop-shadow(0 0 7px rgba(255,170,110,.75));scale:1}#prop,.mini #prop,.coln #prop,.coln.mini #prop{left:calc(var(--kol) + 6px);bottom:140px}
 .skR:not(.coln) #most{--kol:clamp(108px,100vw - 272px,170px)}body.skR:not(.coln).mini #nv{width:92px}body.skR:not(.coln) #rocici>div{width:68px}
-.ladja.cist #kolo:not(.drzi){opacity:.8}.ladja.cist #kolo{scale:.94}.ladja.cist #nv{scale:.9;opacity:.86}.ladja.cist #rocici{scale:.9}
+.ladja.cist #kolo:not(.drzi){opacity:.8}.ladja.cist #kolo{scale:1}.ladja.cist #nv{scale:.9;opacity:.86}.ladja.cist #rocici{scale:.9}
 @media(max-width:374px){.mini #nv,.coln.mini #nv,body:not(.coln).mini #nv{width:92px}#most{--kol:clamp(110px,100vw - 194px,196px)}}
 @media(max-height:480px){#most{--kol:158px}.mini #nv,.coln.mini #nv,body:not(.coln).mini #nv{width:104px;margin:0 auto 9px 10px}.ladja.cist #vrh{right:124px}.ladja.cist:has(#bSta.slab) #vrh{right:179px}}@media(min-width:760px) and (min-height:481px){.mini #nv,.coln.mini #nv,body:not(.coln).mini #nv{width:132px}#most{--kol:204px}}
 /* kompas */
