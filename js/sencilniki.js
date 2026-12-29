@@ -231,8 +231,21 @@ void main(){vec4 p=obr*vec4(vP,1.,1.);vec3 d=normalize(p.xyz/p.w);if(d.y<-.03&&k
 
 // raztegne manjso sliko morja in neba: bikubicno (5 branj), da ostane mehko, brez kvadratkov in brez meglenosti
 export const nizkoS={v:`precision highp float;in vec2 position;out vec2 u;void main(){u=position*.5+.5;gl_Position=vec4(position,.99999,1.);}`,
-f:`precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D nzT;void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,c=floor(q-.5)+.5,f=q-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,a=(c-1.)/n,b=(c+2.)/n;
- vec4 s=vec4(texture(nzT,vec2(m.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture(nzT,vec2(a.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture(nzT,m).rgb,1.)*w.x*w.y+vec4(texture(nzT,vec2(b.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture(nzT,vec2(m.x,b.y)).rgb,1.)*w.x*w3.y;o=vec4(clamp(s.rgb/s.a,0.,1.),1.);}`};
+f:SKUPNO+`in vec2 u;out vec4 o;uniform sampler2D nzT,nzD,rip;uniform float ostr,hrap,dez;uniform vec2 kP,oblP;uniform mat4 obr,projectionMatrix,viewMatrix;
+mat2 ro(float c,float s){return mat2(c,s,-s,c);}
+void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,c=floor(q-.5)+.5,f=q-c,f2=f*f,f3=f2*f;const float K=-.68;/* malo ostrejse od navadnega raztega */
+ vec2 w0=K*(f3-2.*f2+f),w1=(K+2.)*f3-(K+3.)*f2+1.,w2=-(K+2.)*f3+(2.*K+3.)*f2-K*f,w3=K*(f2-f3),w=w1+w2,m=(c+w2/w)/n,a=(c-1.)/n,b=(c+2.)/n;
+ vec4 s=vec4(texture(nzT,vec2(m.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture(nzT,vec2(a.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture(nzT,m).rgb,1.)*w.x*w.y+vec4(texture(nzT,vec2(b.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture(nzT,vec2(m.x,b.y)).rgb,1.)*w.x*w3.y;vec3 k=clamp(s.rgb/s.a,0.,1.);
+ // drobni valcki v polni ostrini: tocko na valu dobimo iz globine manjse slike
+ if(ostr>.01){ivec2 g=ivec2(floor(q-.5)),M=ivec2(n)-1;float d0=texelFetch(nzD,clamp(g,ivec2(0),M),0).r,d1=texelFetch(nzD,clamp(g+ivec2(1,0),ivec2(0),M),0).r,d2=texelFetch(nzD,clamp(g+ivec2(0,1),ivec2(0),M),0).r,d3=texelFetch(nzD,clamp(g+1,ivec2(0),M),0).r,D=mix(mix(d0,d1,f.x),mix(d2,d3,f.x),f.y);
+  if(max(max(d0,d1),max(d2,d3))<1.){float z=projectionMatrix[3][2]/(D*2.-1.+projectionMatrix[2][2]);z=abs(z);vec4 h=obr*vec4(u*2.-1.,1.,1.);vec3 e=normalize(h.xyz/h.w),nap=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);float r=z/max(dot(e,nap),.05);
+   if(r<900.){vec2 p=(e*r).xz+kP,W=oblP;float L=max(0.,log2(r/7.)),i=floor(L),t=smoothstep(.15,.85,L-i);
+    // velikost vzorca raste z razdaljo, zato so valcki povsod drobni, a ne migljajo
+    vec2 A=(texture(rip,ro(.28,.96)*p*.93*exp2(-i)+W*.05*exp2(-i*.5)).xy-.502)+(texture(rip,ro(-.62,.785)*p*1.37*exp2(-i)-W*.06*exp2(-i*.5)).xy-.502)*.8,B=(texture(rip,ro(.28,.96)*p*.465*exp2(-i)+W*.05*exp2(-i*.5)).xy-.502)+(texture(rip,ro(-.62,.785)*p*.685*exp2(-i)-W*.06*exp2(-i*.5)).xy-.502)*.8;
+    float li=texture(rip,p*.0137+W*.004).b*.6+texture(rip,ro(.6,.8)*p*.0451-W*.007).b*.4;/* lise vetra */vec2 v=mix(A,B,t)*min(.42,.25+hrap*.22)*mix(.30,1.45,smoothstep(.36,.62,li))*ostr*(1.-smoothstep(260.,900.,r));vec2 V=normalize(-e.xz+1e-5),S=normalize(sonce.xz+1e-5);
+    float l=dot(k,vec3(.3,.59,.11)),gl=clamp(-dot(v,V)*(.75+.65*(1.-abs(e.y)))+dot(v,S)*.40*min(1.,sSonce.g*.5),-.30,.38);k*=1.+gl*mix(1.,.15,smoothstep(.55,.82,l));
+    float is=pow(max(0.,dot(normalize(vec3(-v.x*1.6,1.,-v.y*1.6)),normalize(sonce-e))),260.);k+=sSonce*is*.16*(1.-obl);}}}
+ o=vec4(clamp(k,0.,1.),1.);}`};
 const SVET=`float dif(vec3 n){return max(dot(n,sonce),0.);}vec3 luc(vec3 c,vec3 n,float ao){return c*(sSonce*dif(n)+sAmb*(.6+.4*n.y)*ao+sObzor*.10*max(-dot(n,sonce),0.));}
 float hs(float x){return fract(sin(x*12.9898)*43758.547);}`;
 // stene: na severu ometi (oker, breskev, krem, siva, beneska rdeca), v Dalmaciji kamen in svetel omet

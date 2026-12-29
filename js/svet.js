@@ -3,7 +3,7 @@ import {CX,CZ} from './obmocje.js';
 import * as THREE from './three.min.js';
 import {teren,morje,neboS,sijS,nizkoS} from './sencilniki.js';
 import {SUNKI} from './veter.js';
-const N=64,KOREN=204800,VELIK=12800,NAJM=1600;
+const KOREN=204800,VELIK=12800,NAJM=1600;
 export const CASI={
  poldne:{ime:'Poldne',sonce:[-.38,.80,.46],sSonce:[2.35,2.22,1.98],sZenit:[.055,.17,.47],sObzor:[.36,.55,.76],sAmb:[.26,.36,.52],noc:0},
  zlata:{ime:'Zlata ura',sonce:[-.86,.155,.30],sSonce:[3.3,1.55,.62],sZenit:[.085,.13,.29],sObzor:[.78,.40,.22],sAmb:[.25,.235,.32],noc:.35},
@@ -48,7 +48,7 @@ function valcki(n){let sm=91;const r=()=>(sm=(sm*16807)%2147483647)/2147483647,H
 export class Svet{
  constructor(karta,G){this.karta=karta;this.hs=0;this.um=1;this.vozliZdaj=0;this.K=G.K;const V=(x,y,a,b)=>{const r=Math.hypot(x,y);return new THREE.Vector4(x/r,y/r,a,b)};
   const U=this.U={satP:{value:karta.satPr},satS:{value:karta.satPr},satD:{value:karta.satD},blokA:{value:karta.blokA},satF:{value:0},hP:{value:karta.hP},hS:{value:karta.hS},sS:{value:karta.sS},nP:{value:karta.nP},hD:{value:karta.hD},nD:{value:karta.nD},cP:{value:karta.cP},cD:{value:karta.cD},hK:{value:karta.hK},nK:{value:karta.nK},cK:{value:karta.cK},kraj:{value:karta.kraj},pik:{value:.001},mt:{value:(()=>{const t=new THREE.DataArrayTexture(new Uint8Array(4).fill(147),1,1,1);t.needsUpdate=true;return t})()},mF:{value:0},kM:{value:new THREE.Vector2()},naprej:{value:new THREE.Vector3()},sum:{value:sumTekstura()},blok:{value:karta.blok},vel:{value:new THREE.Vector2(karta.sirina,karta.visina)},
-   kam:{value:new THREE.Vector3()},kA:{value:new THREE.Vector2()},cas:{value:0},vid:{value:1},N:{value:N},K:{value:this.K},obr:{value:new THREE.Matrix4()},
+   kam:{value:new THREE.Vector3()},kA:{value:new THREE.Vector2()},cas:{value:0},vid:{value:1},N:{value:64},K:{value:this.K},obr:{value:new THREE.Matrix4()},
    // 8 valov: (kx, kz, krozna frekvenca, amplituda); vektorji so veckratniki 2pi/8000, da se vzorec nikjer ne prelomi
    val:{value:DOL.map(()=>new THREE.Vector4())},visV:{value:0},rip:{value:valcki(G.rip)},wk:{value:(()=>{const t=new THREE.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;return t})()},wkM:{value:new THREE.Vector4(0,0,192,0)},hrap:{value:.42},kP:{value:new THREE.Vector2()},lad:{value:new THREE.Vector4(0,0,0,0)},ladV:{value:new THREE.Vector2(0,1)},ladM:{value:new THREE.Vector2(1,1)},prT:{value:prsTekstura()},pen:{value:0},lom:{value:0},sun:{value:0},obl:{value:.3},noc:{value:0},svl:{value:new THREE.Vector4()},veter:{value:new THREE.Vector2(1,0)},veterG:{value:new THREE.Vector2(1,0)},oblP:{value:new THREE.Vector2()},obA:{value:null},obC:{value:null},obM:{value:null},obK:{value:new THREE.Vector4()},fro:{value:new THREE.Vector3(0,1,0)}};this.stopnja=0;this.zdaj=null;this.vetr='maestral';this.casK='poldne';this.razb=2e5;
   for(const k of ['sonce','sSonce','sZenit','sObzor','sAmb'])U[k]={value:new THREE.Vector3()};this.nastavi('poldne','maestral',true);U.rip.value.anisotropy=G.af;U.sum.value.anisotropy=Math.max(2,G.af>>1);
@@ -56,6 +56,7 @@ export class Svet{
   this.scena=new THREE.Scene();this.scena.matrixWorldAutoUpdate=false;const dodaj=(g,m,r)=>{const x=new THREE.Mesh(g,m);x.frustumCulled=false;x.renderOrder=r;this.scena.add(x);return x};
   this.mat=mat;
   // teren: ena mreza, veliko primerkov
+  const N=G.kljuc==='ultra'?64:32;this.maN=64/N;U.N.value=N;/* 32: cetrtina trikotnikov, ob obali so ploscice zato pol manjse */
   const p=new Float32Array((N+1)**2*2),ix=new Uint16Array(N*N*6);let q=0;for(let y=0;y<=N;y++)for(let x=0;x<=N;x++){p[q++]=x/N;p[q++]=y/N}q=0;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=y*(N+1)+x;ix.set((x+y)&1?[a,a+N+1,a+1,a+1,a+N+1,a+N+2]:[a,a+N+1,a+N+2,a,a+N+2,a+1],q);q+=6}
   const g=this.g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,2));g.setIndex(new THREE.BufferAttribute(ix,1));
@@ -69,10 +70,9 @@ export class Svet{
   const ng=new THREE.BufferGeometry();for(const q of [g,mg,ng])q.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);ng.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,3,-1,-1,3]),2));
   this.tM=dodaj(g,mat(teren),3);const mM=this.mM=dodaj(mg,mat(morje,{depthWrite:false,side:THREE.DoubleSide}),1);this.maska=dodaj(mg.clone(),mat({v:morje.v,f:morje.maska},{colorWrite:false,side:THREE.DoubleSide}),1.5);{const n=RR.findIndex(r=>r>420);this.maska.geometry.setDrawRange((RI-n)*SE*6,n*SE*6)}this.maska.visible=false;const mN=this.mN=dodaj(ng,mat(neboS,{depthWrite:false,depthTest:false}),0);
   // morje in nebo v manjsi sliki: narise se pred vsem drugim in brez globine, zato ju je mogoce raztegniti pod ostre colne in obalo
-  this.scM=new THREE.Scene();this.scM.matrixWorldAutoUpdate=false;for(const m of[mN,mM]){const x=new THREE.Mesh(m.geometry,m.material);x.frustumCulled=false;x.renderOrder=m.renderOrder;this.scM.add(x)}
   // novo morje: od blizu proti dalec in z globino, zato se zakriti valovi ne barvajo; brez glajenja, ki bi na robovih drobnih trikotnikov isto piko barvalo veckrat
   {const e=new Uint32Array(RI*SE*6);for(let i=0;i<RI;i++)e.set(mi.subarray((RI-1-i)*SE*6,(RI-i)*SE*6),i*SE*6);const z=new THREE.BufferGeometry();z.setAttribute('position',mg.getAttribute('position'));z.setIndex(new THREE.BufferAttribute(e,1));z.boundingSphere=mg.boundingSphere;this.scN=new THREE.Scene();this.scN.matrixWorldAutoUpdate=false;for(const[G_,M_,o]of[[ng,mN.material,0],[z,mat(morje,{side:THREE.DoubleSide,depthFunc:2/* manjsa globina */}),1]]){const x=new THREE.Mesh(G_,M_);x.frustumCulled=false;x.renderOrder=o;this.scN.add(x)}}
-  this.U.nzT={value:null};this.U.ladN={value:1};this.nz=dodaj(ng,mat(nizkoS,{depthWrite:false,depthTest:false}),0);this.nz.visible=false;this.nzM=G.morje||1;this.nzV=G.zg?4:0;
+  this.U.nzT={value:null};this.U.nzD={value:null};this.U.ostr={value:1};this.U.ladN={value:1};this.nz=dodaj(ng,mat(nizkoS,{depthWrite:false,depthTest:false}),0);this.nz.visible=false;this.nzM=G.morje||1;
   // sij sonca (screen: 1-(1-a)(1-b)), za prosojnimi deli in pred kapljicami
   this.U.sij={value:new THREE.Vector2(0,1.25)};{const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),2));s.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6);this.sijM=dodaj(s,mat(sijS,{transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:203/* 1 - barva sija */}),30)}
   this.fr=new THREE.Frustum();this.m4=new THREE.Matrix4();this.kr=new THREE.Sphere()}
@@ -98,8 +98,8 @@ export class Svet{
  zavetrje(x,z){const k=this.karta,b=Math.atan2(-this.smV[0],this.smV[1]);let s=0,w=0;for(const o of[-.6,-.3,0,.3,.6]){const X=Math.sin(b+o),Z=-Math.cos(b+o);let d=70,h=70;for(;d<2.2e5;h*=1.13,d+=h){if((d<4000?k.h(x+X*d,z+Z*d):k.h0(x+X*d,z+Z*d))>.4)break}const c=Math.cos(o)**2;s+=Math.min(d,2.2e5)*c;w+=c}return Math.max(120,s/w)}
  vpisi(){const U=this.U,q=this.zdaj;for(const n of ['sonce','sSonce','sZenit','sObzor','sAmb'])U[n].value.fromArray(q[n]);U.sonce.value.normalize();U.vid.value=Math.exp(q.ost[0]);U.obl.value=q.ost[1];U.noc.value=q.ost[2]}
  // korak pred glavnim izrisom; W, H velikost glavne slike
- nizko(r,kam,W,H){const s=this.nzM,v=s<1;this.nz.visible=v;this.mM.visible=this.mN.visible=!v;if(!v)return;const w=Math.max(64,Math.round(W*s)),h=Math.max(64,Math.round(H*s));const st_=this.nzS,ime=st_?'nzQ':'nzR',T=this[ime]||(this[ime]=new THREE.WebGLRenderTarget(w,h,{type:THREE.UnsignedByteType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:!st_,generateMipmaps:false,samples:st_?this.nzV:0}));if(T.width!==w||T.height!==h)T.setSize(w,h);
-  const U=this.U,z=U.zrR.value,x=z.x,y=z.y,st=r.getRenderTarget();z.set(1/w,1/h);const ac=r.autoClear;r.autoClear=false;r.setRenderTarget(T);r.clear();r.render(st_?this.scM:this.scN,kam);r.setRenderTarget(st);r.autoClear=ac;z.set(x,y);U.nzT.value=T.texture}
+ nizko(r,kam,W,H){const s=this.nzM,v=s<1;this.nz.visible=v;this.mM.visible=this.mN.visible=!v;if(!v)return;const w=Math.max(64,Math.round(W*s)),h=Math.max(64,Math.round(H*s));let T=this.nzR;if(!T){const D=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);D.minFilter=D.magFilter=THREE.NearestFilter;T=this.nzR=new THREE.WebGLRenderTarget(w,h,{type:THREE.UnsignedByteType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true,depthTexture:D,generateMipmaps:false,samples:0});this.U.nzD.value=D}if(T.width!==w||T.height!==h)T.setSize(w,h);
+  const U=this.U,z=U.zrR.value,x=z.x,y=z.y,st=r.getRenderTarget();z.set(1/w,1/h);const ac=r.autoClear;r.autoClear=false;r.setRenderTarget(T);r.clear();r.render(this.scN,kam);r.setRenderTarget(st);r.autoClear=ac;z.set(x,y);U.nzT.value=T.texture}
  morje(x,z,dt,t){ // klic na sliko
   // sonce za hribom: zarek proti soncu vsake cetrt sekunde
   if((this.siT=(this.siT||0)-dt)<=0){this.siT=.25;const s=this.U.sonce.value,k=this.U.kam.value,n=Math.hypot(s.x,s.z)||1,m=s.y/n;let v=1;for(let d=60;d<45000;d*=1.32){const y=k.y+d*m-this.karta.h(k.x+s.x/n*d,k.z+s.z/n*d);v=Math.min(v,Math.max(0,y/(d*.012)+.2));if(k.y+d*m>1900)break}this.siC=Math.min(1,v)*(1-(this.meg||0))}this.U.sij.value.x+=((this.siC??0)-this.U.sij.value.x)*Math.min(1,dt*3);
@@ -137,7 +137,7 @@ export class Svet{
    if(!this.fr.intersectsSphere(this.kr))return;
    const dx=Math.max(Math.abs(cx)-s/2,0),dz=Math.max(Math.abs(cz)-s/2,0);
    {const za=Math.hypot(dx,dz)-Math.sqrt(14860000*Math.max(1,ky));if(za>0&&mx<za*za/14860000)return} // za obzorjem
-   if((s>VELIK||(nt&&s>NAJM)||(s>400&&this.karta.krS.some(b=>b.plast>=0&&x<b.x+5120&&z<b.z+5120&&x+s>b.x&&z+s>b.z)))&&Math.hypot(dx,dz,ky)<K*s){const p=s/2;obisci(x,z,p,mx);obisci(x+p,z,p,mx);obisci(x,z+p,p,mx);obisci(x+p,z+p,p,mx);return}
+   if((s>VELIK||(nt&&s>NAJM/this.maN)||(s>400/this.maN&&this.karta.krS.some(b=>b.plast>=0&&x<b.x+5120&&z<b.z+5120&&x+s>b.x&&z+s>b.z)))&&Math.hypot(dx,dz,ky)<K*s){const p=s/2;obisci(x,z,p,mx);obisci(x+p,z,p,mx);obisci(x,z+p,p,mx);obisci(x+p,z+p,p,mx);return}
    if(n<1024){A[n*4]=x-kx;A[n*4+1]=z-kz;A[n*4+2]=s;B[n*2]=x;B[n*2+1]=z;n++}};
   // blizje najprej, da skriti deli ne porabljajo risanja
   const ko=[];for(let j=0;j<5;j++)for(let i=0;i<5;i++)ko.push([X0+i*KOREN,Z0+j*KOREN]);ko.sort((a,b)=>Math.hypot(a[0]+KOREN/2-kx,a[1]+KOREN/2-kz)-Math.hypot(b[0]+KOREN/2-kx,b[1]+KOREN/2-kz));for(const[x,z]of ko)obisci(x,z,KOREN);
