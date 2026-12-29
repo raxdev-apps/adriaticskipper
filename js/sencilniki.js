@@ -92,7 +92,7 @@ void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);float vH=vH0;if(dot(vR,vR)>9e8)vH=visin
  c*=l*ao;if(noc>.05)c+=vec3(1.,.58,.24)*noc*smoothstep(.15,.9,pk.a)*(.03+.55*smoothstep(2500.,30000.,length(vR)))*(.35+1.3*smoothstep(.40,.72,mix(s2.r,s3.g,exp(-r/20000.))));vec3 d=normalize(vR);o=vec4(film(zrak(c,d,length(vR))),1.);}`};
 
 // OBLAKI (panorama neba): r soncna svetloba, g svetloba neba, b razdalja, a pokritost; navpicno gostejsa ob obzorju
-const OBU=`uniform vec4 obK;vec2 obU(vec3 d){return vec2(atan(d.x,-d.z)/6.2831853+.5,pow(clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),.6667));}
+export const OBU=`uniform vec4 obK;vec2 obU(vec3 d){return vec2(atan(d.x,-d.z)/6.2831853+.5,pow(clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),.6667));}
 vec3 obB(vec4 q,vec3 d){float m=max(dot(d,sonce),0.),f=.50+.42*m*m*m+1.5*pow(m,24.)*(1.-q.a*.75);vec3 a=mix(sAmb*.85+sObzor*.30,sAmb*.55+sObzor*.45,obl),h=nebo(normalize(vec3(d.x,max(d.y,.03),d.z)),0.);
  vec3 c=(sSonce*f*q.r+a*q.g)/max(q.a,.01);return mix(c,h,1.-exp(-q.b/max(q.a,.01)*60000./(max(vid,14000.)*1.6)));}`;
 export const oblakiS=`precision highp float;precision highp sampler2D;uniform sampler2D sum,sm3;uniform vec2 vel;uniform vec3 son;uniform vec4 pol;uniform float dz;out vec4 o;

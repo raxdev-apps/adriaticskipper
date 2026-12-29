@@ -532,3 +532,4 @@ body:has(#prizor:not([hidden])) :is(#gumbi,#kar,#vodi){visibility:hidden}
 .ladja.cist:has(#hud.spo) #kar:not(.zeleno){visibility:hidden}
 .ladja.cist #kar:not(.zeleno){display:flex;min-width:0}
 .ladja.cist #kar[hidden]{display:none}
+#voL{display:grid;grid-template-columns:1fr 1fr;gap:9px}#voL button{min-height:58px;border-radius:22px;padding:0 10px}#vozP{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 70px);max-width:calc(100% - 176px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;padding:8px 10px;border-radius:24px;background:var(--noc);color:#fff8ea;font-size:15px;white-space:nowrap;z-index:6;font-variant-numeric:tabular-nums}#vozP[hidden],body:has(#vozP:not([hidden])) #opoz{display:none}#vozP button{min-height:44px;padding:0 16px;border-radius:18px;font-size:15px}
