@@ -16,3 +16,29 @@ export function izbrana(mob){let k=new URLSearchParams(location.search).get('gra
 // true, ce je nastavitev shranjena in se stran sme znova naloziti
 export function shrani(k,stanje){try{if(k==='auto')localStorage.removeItem(KL);else localStorage.setItem(KL,k);sessionStorage.setItem(KS,JSON.stringify(stanje));return true}catch{return false}}
 export function vrni(){try{const s=JSON.parse(sessionStorage.getItem(KS)||'null');sessionStorage.removeItem(KS);return s}catch{return null}}
+/* samodejna ostrina: stopnice od najlazje do najlepse. Ena stopnica dol sele po treh pocasnih sekundah zapored (zatik ob obratu telefona ali nalaganju ni znak
+   sibkega telefona), nazaj gor ze po nekaj gladkih; stopnica, ki ne zdrzi, pocaka vedno dlje. o: {max,dno,zac,mo} */
+export class Ostrina{
+ constructor(o){const S=[],d=(m,z)=>{m=Math.min(o.max,Math.max(o.dno,m));z=Math.min(1,z);const q=S[S.length-1];if(!q||m>q.m+.02||z>q.z+.02&&m>=q.m)S.push({m,z,do:0,kaz:0})},M=o.mo,n=M<1?M-.16:1,s=M<1?M-.08:1;
+  d(o.dno,n);d(1.3,n);d(1.5,n);d(1.5,s);d(1.5,M);d(1.65,M);d(1.8,M);d(2,M);if(o.max>2.05){d(2.25,M);d(o.max,M)}if(M<1)d(o.max,Math.min(.78,M+.14));
+  this.S=S;this.i=0;S.forEach((q,i)=>{if(q.m<=o.zac+.001&&q.z<=M+.001)this.i=i});this.t=0;this.dn=[];this.gor=-1;this.pocisti()}
+ get mera(){return this.S[this.i].m}
+ get morje(){return this.S[this.i].z}
+ pocisti(){this.n=this.v=this.poz=0;this.poc=this.hit=0}
+ mir(t){this.cak=Math.max(this.cak||0,t);this.pocisti()}
+ nazaj(){this.cak=0;for(const q of this.S)q.do=q.kaz=0;this.gor=-1;this.pre=null;this.zap=0;this.pocisti()}
+ pojdi(i,p){this.dn.push([Math.round(this.t),this.S[i].m,this.S[i].z,+p.toFixed(1)]);if(this.dn.length>40)this.dn.shift();this.i=i;this.pocisti();return true}
+ /* vrne true, ko se stopnica zamenja */
+ korak(dms,nalaga){const dt=dms/1000;if(!(dms>0&&dms<250))return false;this.t+=dt;if(this.cak>0){this.cak-=dt;return false}
+  this.zz=dms<50?0:(this.zz||0)+1;if(!this.zz||this.zz>4){this.n++;this.v+=dms;if(dms>22)this.poz++}/* posamezni zatiki se ne stejejo: nizja ostrina jih ne odpravi */if(this.v<1000||this.n<10)return false;
+  const p=this.v/this.n,d=this.poz/this.n,S=this.S,i=this.i,pocasi=p>18.3||d>.12,hitro=p<17.3&&d<.04,z=S[i];this.n=this.v=this.poz=0;
+  if(pocasi){this.poc+=p>21?1.5:1;this.hit=0;z.drz=0}else if(hitro){this.poc=0;this.hit++;z.drz=(z.drz||0)+1;if(this.hit>=4)this.pre=null}else this.poc=Math.max(0,this.poc-1);
+  if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)){
+   if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.5));z.do=this.t+[20,30,60,110,180][Math.floor(z.kaz)];this.gor=-1;return this.pojdi(Math.max(0,i-(p>26?3:p>21?2:1)),p)}
+   /* tudi najnizja stopnica ni pomagala: krivo je kaj drugega (procesor, varcevanje), zato se ostrina vrne */
+   const q=this.pre;this.pre=null;if(q&&p>q.p*.94){this.zap=this.t+90;return this.pojdi(q.i,p)}this.tezko=true}
+  if(z.drz===60)z.kaz=Math.max(0,z.kaz-1);
+  if(i<S.length-1&&S[i+1].do<=this.t&&this.hit>=((S[i+1].drz0||0)>25?4:8)){this.gor=i+1;return this.pojdi(i+1,p)}
+  if(this.hit>25)z.drz0=this.hit;
+  return false}
+}
