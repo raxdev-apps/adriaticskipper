@@ -417,7 +417,7 @@ export class Jadrnica{
   const ide=om((A-19)*.60,3,80),lim=3+Math.pow(k.skota,1.3)*79;if(k.sam)k.skota+=(Math.pow(om((ide-3)/79),1/1.3)-k.skota)*Math.min(1,dt*3);
   const cil=(k.sam?ide:Math.min(lim,Math.max(2,A-3)))*PI/180*L,cj=(k.sam?om((A-19)*.50+5,9,62):Math.min(8+k.skota*56,Math.max(4,A-3)))*PI/180*L,hit=dt*(.5+s.aws*.12);s.bum+=om(cil-s.bum,-hit,hit);s.gen+=om(cj-s.gen,-hit*1.6,hit*1.6);
   const df=Math.abs(s.bum)*180/PI*(s.bum*L<0?-1:1)-ide,prel=df>0?1-gl(5,24,df):1-.62*gl(5,42,-df);s.df=df;s.luf+=(Math.max(1-gl(21,31,A),k.sam?0:.8*gl(7,26,df))-s.luf)*Math.min(1,dt*4);
-  const nagD=Math.abs(s.fi)*180/PI,pop=1-.62*gl(13,31,nagD),q=.5*1.22*s.aws*s.aws*(T.jP||1)*(54*s.jad**1.6+44*s.jz*(.4+.6*s.jz))*pop*(.12+.88*prel),l=lin(CL,A)*q,d=lin(CD,A)*q+.5*1.22*s.aws*s.aws*T.pov,ex=ax/(s.aws||1),ey=ay/(s.aws||1);
+  const nagD=Math.abs(s.fi)*180/PI,pop=1-.62*gl(13,31,nagD),aw=s.aws>52?52+(s.aws-52)*.35:s.aws/* nad 100 vozli sila na trup raste pocasneje, da coln ostane vodljiv */,q=.5*1.22*aw*aw*(T.jP||1)*(54*s.jad**1.6+44*s.jz*(.4+.6*s.jz))*pop*(.12+.88*prel),l=lin(CL,A)*q,d=lin(CD,A)*q+.5*1.22*aw*aw*T.pov,ex=ax/(s.aws||1),ey=ay/(s.aws||1);
   // vzgon pravokotno na veter, na stran bokov
   let fx=ex*d+Math.abs(ey)*l,fy=ey*d-L*ex*l;const u=s.u,sg=Math.sign(u);
   let kV=0;if(T.vesla)kV=this.veslaj(dt,s,k);fx+=T.vesla?s.eF*(s.eF>0?T.pot*(1-om(u/T.vp)):T.potN*(1-om(-u/T.vn))):mo*(s.plin>0?s.plin*T.pot*(1-om(u/T.vp)):s.plin*T.potN*(1-om(-u/T.vn)));fx-=(sg*T.upor(u)+T.lin*u)*(1+1.5*Math.min(1,s.vdor/T.potop)+.35*gl(60,10,s.trup));
