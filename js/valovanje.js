@@ -20,7 +20,7 @@ export class Valovanje{
    float w=sqrt(G*q);vec2 z=texelFetch(t,p,0).rg;z=cm(z,ei(-w*dt))*exp(-dt*(.030+.013*q*q));
    float a=dot(k,smer),b=dot(k,vec2(-smer.y,smer.x));float A=1./(LB*LB);vec2 f=ei(-dot(k,pos));
    vec2 S=vir(k,q,pos,smer,trup,uh)*A;for(int i=0;i<4;i++)if(dB[i].w>0.)S+=vir(k,q,dA[i].xy,dA[i].zw,dB[i].xyz,dB[i].w)*A;// tudi drugi colni v blizini
-   S+=f*(-vy*13.*trup.y*A)*exp(-a*a*5.*trup.z-b*b*.7*trup.z-q*.25*trup.x);S+=cm(f,ei(-a*4.6*trup.x))*(-vb*5.*trup.y*A)*exp(-(a*a*1.3+b*b*.6)*trup.z-q*.2*trup.x);
+   /* izpodrinjena voda gre ven: sirok obroc minus oblika trupa, zato se dvigne ob bokih in ne pod palubo */{float g0=exp(-a*a*5.*trup.z-b*b*.7*trup.z-q*.25*trup.x),g1=exp(-a*a*9.*trup.z-b*b*5.*trup.z-q*.25*trup.x);S+=f*(-vy*13.*trup.y*A)*(g1*1.62-g0*.62);}S+=cm(f,ei(-a*4.6*trup.x))*(-vb*5.*trup.y*A)*exp(-(a*a*1.3+b*b*.6)*trup.z-q*.2*trup.x);
    z+=S*dt;o=dot(z,z)<1e6?vec4(z,0,0):vec4(0);}`,{t:{value:null},LB:this.uL={value:LB},dt:{value:0},uh:{value:0},vy:{value:0},vb:{value:0},pos:{value:new THREE.Vector2()},smer:{value:new THREE.Vector2(0,1)},trup:{value:new THREE.Vector3(1,1,1)},dA:{value:[0,1,2,3].map(()=>new THREE.Vector4())},dB:{value:[0,1,2,3].map(()=>new THREE.Vector4())}});
   // 2. spekter: visina, vodoraven pomik (ostri grebeni), brazda
   this.pS=P(`uniform sampler2D xi,z;uniform float cas;uniform vec4 js;uniform vec2 veter;out vec4 o;
