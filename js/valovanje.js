@@ -42,9 +42,13 @@ export class Valovanje{
   // nacini, ki jih cuti trup (valovi nad 5 m), za racun na procesorju
   this.M=[];for(let j=-20;j<=20;j++)for(let i=-20;i<=20;i++){const n=Math.hypot(i,j);if(n<3.8||n>20)continue;const q=(((j+N)%N)*N+(i+N)%N)*4,k=n*TAU/LA;this.M.push({x:i*TAU/LA,z:j*TAU/LA,q:k,w:Math.sqrt(G*k),m:Math.hypot(X[q],X[q+1]),f:Math.atan2(X[q+1],X[q]),a:0,n})}this.T=[];this.st=28}
  amp(k,x,z){const[fp,al,ja]=this.U.js.value.toArray(),v=this.U.veter.value,f=Math.sqrt(G*k)/TAU,r=fp/f,S=al*G*G*TAU**-4*f**-5*Math.exp(-1.25*r**4)*2**Math.exp(-((f/fp-1)**2)/.0128),c=(x*v.x+z*v.y)/k,g=(a,b)=>{const t=Math.min(1,Math.max(0,(k-a)/(b-a)));return t*t*(3-2*t)},D=(c>0?.6366*c*c:0)*(.9-.25*g(1,6))+.159*(.10+.25*g(1,6));return Math.sqrt(S*D*f/(2*k*k)*(TAU/LA)**2*.5)*g(TAU/16.5,TAU/13)*ja}
- izberi(){for(const m of this.M)m.a=2*m.m*this.amp(m.q,m.x,m.z)*Math.exp(-m.q*m.q*.0022);this.M.sort((a,b)=>b.a-a.a);this.T=(this.st>40?this.M:this.M.filter(m=>m.n<=12)).slice(0,this.st);
+ izberi(){const g=(k,a,b)=>{const t=Math.min(1,Math.max(0,(k-a)/(b-a)));return t*t*(3-2*t)},L=this.st>40?this.M:this.M1||=this.M.filter(m=>m.n<=12);
+  if(!this.kon){this.kon=true;for(const m of this.M){const k=m.q,f=m.fr=Math.sqrt(G*k)/TAU;m.f5=f**-5;m.g6=g(k,1,6);m.gd=g(k,TAU/16.5,TAU/13);m.ex=Math.exp(-k*k*.0022)}}
+  const J=this.U.js.value,fp=J.x,al=J.y,ja=J.z,v=this.U.veter.value,vx=v.x,vy=v.y,a0=al*G*G*TAU**-4,da=(TAU/LA)**2;
+  for(const m of L){if(!m.gd){m.a=0;continue}const k=m.q,f=m.fr,r=fp/f,S=a0*m.f5*Math.exp(-1.25*r**4)*2**Math.exp(-((f/fp-1)**2)/.0128),c=(m.x*vx+m.z*vy)/k,D=(c>0?.6366*c*c:0)*(.9-.25*m.g6)+.159*(.10+.25*m.g6);m.a=2*m.m*(Math.sqrt(S*D*f/(2*k*k)*da*.5)*m.gd*ja)*m.ex}
+  L.sort((a,b)=>b.a-a.a);this.T=L.slice(0,this.st);
   // celotna energija kratkih valov
-  const[fp,al,ja]=this.U.js.value.toArray();let e=0;for(let f=.335;f<1.4;f*=1.06){const r=fp/f;e+=al*G*G*TAU**-4*f**-5*Math.exp(-1.25*r**4)*2**Math.exp(-((f/fp-1)**2)/.0128)*f*.058}this.e=e*ja*ja}
+  let e=0;for(let f=.335;f<1.4;f*=1.06){const r=fp/f;e+=al*G*G*TAU**-4*f**-5*Math.exp(-1.25*r**4)*2**Math.exp(-((f/fp-1)**2)/.0128)*f*.058}this.e=e*ja*ja}
  visina(x,z,t){let h=0;for(const m of this.T)h+=m.a*Math.cos(m.x*(x%LA)+m.z*(z%LA)-m.w*t+m.f);return h}
  pomik(x,z,t,a,b){x%=LA;z%=LA;const T=this.T,n=Math.min(16,T.length);for(let i=0;i<n;i++){const m=T[i],s=m.a*Math.sin(m.x*x+m.z*z-m.w*t+m.f)/m.q;a-=m.x*s;b-=m.z*s}return[a,b]}
  visina2(x,z,t){x%=LA;z%=LA;let h=0,w=0;for(const m of this.T){const f=m.x*x+m.z*z-m.w*t+m.f;h+=m.a*Math.cos(f);w+=m.a*m.w*Math.sin(f)}return[h,w]}

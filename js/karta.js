@@ -91,7 +91,7 @@ export class Karta{
     const t=new THREE.DataArrayTexture(d.o,S,S,NP);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<NP;n++){await this.naslednja();t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
     const f=()=>{U.mF.value=Math.min(1,U.mF.value+.03);if(U.mF.value<1)this.naslednja().then(f)};f()}
   // stiri na menjavo: vpis v teksturo, iz katere graficna se prepisuje, ustavi celo sliko
-  pomozna(visine,S=this.S){this.pomI=((this.pomI||0)+1)%4;const k=(visine?'pR':S!==this.S?'pS':'pA')+(S!==this.S?this.pomI&1:this.pomI);if(!this[k]){const gl=this.rend.getContext(),T=this[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texStorage2D(gl.TEXTURE_2D,1,visine?gl.R16F:gl.RGBA8,S,S)}return this[k]}
+  pomozna(visine,S=this.S){this.pomI=((this.pomI||0)+1)%4;const k=(visine?'pR':S!==this.S?'pS':'pA')+(S!==this.S?this.pomI&1:this.pomI);if(!this[k]){const gl=this.rend.getContext(),T=this[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texStorage2D(gl.TEXTURE_2D,visine?1:Math.floor(Math.log2(S))+1,visine?gl.R16F:gl.RGBA8,S,S)}return this[k]}
   // pravi satelitski posnetki (Sentinel-2): pregled obmocja in svet po prvi sliki, bloki 25,6 km po potrebi
   satDek(buf,sat){const id=++this.st;return new Promise((a,b)=>{this.caka.set(id,[a,b]);this.del.postMessage({id,buf,sat:sat||0,jeSat:1},[buf])})}
   async nalozSatelit(U,rend){const n=async(ime,k)=>{const d=await this.satDek(await this.beri(ime)),t=new THREE.DataTexture(d.o,d.w,d.h,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;await this.naslednja('satelit');rend.initTexture(t);U[k].value=t};
@@ -117,12 +117,12 @@ export class Karta{
     // nekateri racunalniki prepis tiho izgubijo: preberi nekaj tock nazaj (brez cakanja) in po potrebi vpisi neposredno
     if(visine&&ime!=='ogrevanje'&&!((this.dobrih||0)>=4&&!this.neposredno)){let ok=await this.preveri(gl,cilj,plast,data,S,ime);if(ok)this.dobrih=(this.dobrih||0)+1;if(!ok){this.popravki=(this.popravki||0)+1;this.neposredno=true;await this.naslednja(ime+' popravek');gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cilj);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);for(const q of['UNPACK_ROW_LENGTH','UNPACK_SKIP_ROWS','UNPACK_SKIP_PIXELS','UNPACK_IMAGE_HEIGHT','UNPACK_SKIP_IMAGES'])gl.pixelStorei(gl[q],0);
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,plast,S,S,1,gl.RED,gl.HALF_FLOAT,data);this.rend.resetState();this.odmor=1;ok=await this.preveri(gl,cilj,plast,data,S,ime);if(!ok)throw new Error('plast visin je prazna')}}
-    if(!visine){ // pomanjsave samo za to plast (generateMipmap bi jih delal za celo polje in ustavil sliko)
-      const A=gl.createFramebuffer(),B=gl.createFramebuffer(),N=Math.floor(Math.log2(S));
-      for(let n=1;n<=N;n++){if(n<4){this.odmor=n>1?1:this.odmor;await this.naslednja(ime+' pomanjsave')}
-        const a=S>>(n-1),b=S>>n;gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,A);gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,cilj,n-1,plast);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,B);gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,cilj,n,plast);
-        gl.blitFramebuffer(0,0,a,a,0,0,b,b,gl.COLOR_BUFFER_BIT,gl.LINEAR);if(n<3||n===N){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);this.rend.resetState()}}
-      gl.deleteFramebuffer(A);gl.deleteFramebuffer(B);this.odmor=1}}
+    if(!visine){ // pomanjsave nastanejo v pomozni teksturi, ki je ne rise nihce; v polje gredo z enakim prepisom kot slika (risanje v polje samo je ustavilo sliko)
+      await this.naslednja(ime+' pomanjsave');gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T);gl.generateMipmap(gl.TEXTURE_2D);this.rend.resetState();this.odmor=1;
+      const A=gl.createFramebuffer(),N=Math.floor(Math.log2(S)),D=[];for(let n=1;n<=N;n++){const b=S>>n,c=n===1?(S>1100?5:3):1;for(let d=0;d<c;d++)D.push([n,b,d*(b/c|0),d===c-1?b-d*(b/c|0):b/c|0])}
+      for(const[n,b,y,h]of D){if(n<4){await this.naslednja(ime+' prepis pomanjsav');gl.bindFramebuffer(gl.READ_FRAMEBUFFER,A);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cilj)}
+        gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T,n);gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY,n,0,y,plast,0,y,b,h);if(n<3||n===N){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);this.rend.resetState();this.odmor=1}}
+      gl.deleteFramebuffer(A)}}
   // rocno urejeni pristani: poglobljen vhod in nasuta riva
   uredi(d,b){for(const[x0,z0,x1,z1,h,rob]of TEREN){const W=d.W,w=W-2,I=(v,o)=>Math.max(1,Math.min(w,Math.round((v-o)/5+1)));if(x1<b.x||z1<b.z||x0>b.x+5120||z0>b.z+5120)continue;const a=I(x0-rob,b.x),c=I(x1+rob,b.x),e=I(z0-rob,b.z),f=I(z1+rob,b.z),V=d.V,H=(h+400)*10;
      for(let j=e;j<=f;j++)for(let i=a;i<=c;i++){const X=b.x+(i-1)*5,Z=b.z+(j-1)*5,q=Math.max(x0-X,X-x1,z0-Z,Z-z1),k=q<=0?1:rob?Math.max(0,1-q/rob):0,o=j*W+i;if(k<=0)continue;V[o]=Math.round(h<0?V[o]+(Math.min(V[o],H)-V[o])*k*k*(3-2*k):H);const p=((j-1)*w+i-1)*4;d.pk[p]=d.pk[p+1]=d.pk[p+2]=0;d.pk[p+3]=h>0?255:0}
