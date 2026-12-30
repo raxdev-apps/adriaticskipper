@@ -125,6 +125,8 @@ export class Svet{
  mimoV(x,z){let y=0,w=0;for(const q of this.mimo||[]){const S=Math.sin(q.h),C=-Math.cos(q.h),dx=x-q.x,dz=z-q.z,s=q.L*.45-(dx*S+dz*C),l=Math.abs(dx*C-dz*S);if(s<=0||s>190)continue;const k=Math.max(14.7/(q.v*q.v+.1),2.9/q.L),e=(l-q.B*.4-s*.33)*k*.30,A=Math.min(.55,.045*q.B*Math.min(1.3,(q.v/(1.25*Math.sqrt(q.L)))**2))/Math.sqrt(1+s/(2.5*q.L))*Math.min(1,s/q.L*2)*Math.exp(-e*e);if(A<.003)continue;const f=k*(l*.574-s*.819);y+=A*Math.cos(f);w+=A*k*.819*q.v*Math.sin(f)}return[y,w]}
  voda(x,z,t){const pl=this.plit(x,z);if(pl<=0)return[0,0];const V=this.U.val.value,F=this.fft,m=q=>((q%8000)+8000)%8000,Q=this.vQ||=V.map(()=>[NaN,0,1]);for(let i=0;i<V.length;i++){const v=V[i],q=Q[i];if(q[0]!==v.x||q[1]!==v.y){q[0]=v.x;q[1]=v.y;q[2]=Math.hypot(v.x,v.y)||1}}let X=m(x),Z=m(z),dx=0,dz=0;
   for(let i=0;i<V.length;i++){const v=V[i],f=v.x*X+v.y*Z-v.z*t,c=v.w*Math.cos(f)*.85/Q[i][2];dx+=v.x*c;dz+=v.y*c}if(this.hs>1.2)for(let n=0;n<2;n++){const X1=X-dx*pl,Z1=Z-dz*pl;dx=dz=0;for(let i=0;i<V.length;i++){const v=V[i],f=v.x*X1+v.y*Z1-v.z*t,c=v.w*Math.cos(f)*.85/Q[i][2];dx+=v.x*c;dz+=v.y*c}}if(F)[dx,dz]=F.pomik(x,z,t,dx,dz);x-=dx*pl;z-=dz*pl;X=m(x);Z=m(z);let y=0,w=0;for(const v of V){const f=v.x*X+v.y*Z-v.z*t;y+=v.w*Math.sin(f);w-=v.w*v.z*Math.cos(f)}if(F){const q=F.visina2(x,z,t);y+=q[0];w+=q[1]}if(this.mimo?.length){const q=this.mimoV(x,z);y+=q[0];w+=q[1]}return[y*pl,w*pl]}
+ /* kos kopna, ki je ves pod gladino, se nikoli ne vidi, zato se ne rise. Preveri vse tocke mreze kosa, po en kos na slicico; do izida se rise kot prej */
+ podVodo(x,z,s){const M=this.pvM||=new Map(),k=x+'/'+z+'/'+s,q=M.get(k),t=this.pvT;if(q&&t-q[1]<480)return q[0];if(this.pvN>0)return q?q[0]:false;this.pvN=1;let v=true;const K=this.karta,d=s/32;o:for(const c of[8,1])for(let j=0;j<=32;j+=c)for(let i=0;i<=32;i+=c)if(K.h(x+i*d,z+j*d)>-1.2){v=false;break o}if(M.size>600)M.clear();M.set(k,[v,t]);return v}
  najvisje(x,z,s){const k=this.karta,c=1600,i0=x/c|0,j0=z/c|0,n=s/c;let m=-400;for(let j=j0;j<j0+n&&j<k.mh;j++)for(let i=i0;i<i0+n&&i<k.mw;i++){const v=k.mx[j*k.mw+i];if(v>m)m=v}return m}
  pripravi(){ // vnaprej izracunane najvisje tocke za vse velikosti
   const m=this.karta.meta.svet;this.S0=[m.x,m.z];this.pir=new Map();
@@ -140,13 +142,14 @@ export class Svet{
  vrh(x0,z0,x1,z1){const s=1600,[w,a]=this.pir.get(s),h=a.length/w;let m=-400;for(let j=Math.max(0,Math.floor(z0/s)),J=Math.min(h-1,Math.floor(z1/s));j<=J;j++)for(let i=Math.max(0,Math.floor(x0/s)),I=Math.min(w-1,Math.floor(x1/s));i<=I;i++){const v=a[j*w+i];if(v>m)m=v}return m}
  osvezi(kam,kx,ky,kz,t){const U=this.U;U.kam.value.set(kx,ky,kz);U.kA.value.set(kx,kz);U.kM.value.set(kx%480,kz%480);U.kP.value.set(kx-Math.floor(kx/4096)*4096,kz-Math.floor(kz/4096)*4096);U.cas.value=t;
   this.m4.multiplyMatrices(kam.projectionMatrix,kam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.m4);this.okno(kam);const q=kam.matrixWorld.elements,l=Math.hypot(q[8],q[10])||1;U.naprej.value.set(-q[8]/l,0,-q[10]/l);U.obr.value.copy(this.m4).invert();
-  let n=0;const A=this.A.array,B=this.B.array,K=this.K,W=this.karta.sirina,H=this.karta.visina;
+  this.pvT=(this.pvT||0)+1;this.pvN=0;let n=0;const A=this.A.array,B=this.B.array,K=this.K,W=this.karta.sirina,H=this.karta.visina;
   const[X0,Z0]=this.S0,obisci=(x,z,s,m0)=>{let mx=m0;const nt=x>=0&&z>=0&&x<W&&z<H;if(s>=VELIK){const[w,a]=this.pir.get(s);mx=a[((z-Z0)/s)*w+(x-X0)/s]}else if(s>=NAJM){const[w,a]=this.pir.get(s);mx=a[(z/s)*w+x/s]}if(mx<=0)return;if(Math.hypot(x+s/2-CX,z+s/2-CZ)-s*.71>492000)return;
    const cx=x+s/2-kx,cz=z+s/2-kz,r2=cx*cx+cz*cz;this.kr.center.set(cx,mx/2-ky-r2/14860000,cz);this.kr.radius=Math.hypot(s*.7072,mx/2)+s*s/14860000+s*.02;
    if(!this.fr.intersectsSphere(this.kr))return;
    const dx=Math.max(Math.abs(cx)-s/2,0),dz=Math.max(Math.abs(cz)-s/2,0);
    {const za=Math.hypot(dx,dz)-Math.sqrt(14860000*Math.max(1,ky));if(za>0&&mx<za*za/14860000)return} // za obzorjem
    if((s>VELIK||(nt&&s>NAJM/this.maN)||(s>400/this.maN&&this.karta.krS.some(b=>b.plast>=0&&x<b.x+5120&&z<b.z+5120&&x+s>b.x&&z+s>b.z)))&&Math.hypot(dx,dz,ky)<K*s){const p=s/2;obisci(x,z,p,mx);obisci(x+p,z,p,mx);obisci(x,z+p,p,mx);obisci(x+p,z+p,p,mx);return}
+   if(s<=1600&&nt&&this.podVodo(x,z,s))return;
    if(n<1024){A[n*4]=x-kx;A[n*4+1]=z-kz;A[n*4+2]=s;B[n*2]=x;B[n*2+1]=z;n++}};
   // blizje najprej, da skriti deli ne porabljajo risanja
   const ko=[];for(let j=0;j<5;j++)for(let i=0;i<5;i++)ko.push([X0+i*KOREN,Z0+j*KOREN]);ko.sort((a,b)=>Math.hypot(a[0]+KOREN/2-kx,a[1]+KOREN/2-kz)-Math.hypot(b[0]+KOREN/2-kx,b[1]+KOREN/2-kz));for(const[x,z]of ko)obisci(x,z,KOREN);

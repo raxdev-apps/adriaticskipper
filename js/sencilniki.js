@@ -245,9 +245,10 @@ void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=
     if(bl>0.){float L=max(0.,log2(r/15.)),i=floor(L),t=smoothstep(0.,1.,L-i),q0=exp2(-i);vec2 g1=texture(rip,ro(.28,.96)*p*.205*q0+W*.021*q0).xy-.502,a2=ro(-.79,.61)*p*q0+g1*.30;vec2 g2=mix(texture(rip,a2*.400-W*.024*q0).xy,texture(rip,a2*.200-W*.018*q0).xy,t)-.502;
      v=(g1*.60*(1.-t*.4)+g2)*ostr*bl;}
     // pravi drobni valovi (isti vzorci kot v morju): razlika med ostrim in mehkim branjem je prav tisto, kar je manjsa slika izgubila
-    {vec2 uA=p/64.+.5/256.;float BI=clamp(.45-log2(n.y*zrR.y),.4,2.2);vec2 z=(texture(fB,uA).xy-texture(fB,uA,BI).xy)*.95;if(r<130.){vec2 uB=ro(.7547,.6561)*p/41.+.37;z+=ro(.7547,-.6561)*(texture(fB,uB).xy-texture(fB,uB,BI).xy)*.30*(1.-smoothstep(80.,130.,r));}z*=1.-smoothstep(220.,900.,r);
-     float cl=1.-smoothstep(28.,110.,r);if(cl>0.){vec2 ua=ro(.6,.8)*p*.1315+W*.034,ub=p*.205-W*.027;z+=((texture(rip,ua).xy-texture(rip,ua,BI).xy)*.72+(texture(rip,ub).xy-texture(rip,ub,BI).xy)*.60)*cl*.44*hrap;}
-     float nv=max(-e.y,.05);dF=dot(z,V)*pow(1.-nv,4.)*3.1*1.15;}
+    // pri strmem pogledu v vodo se odsev skoraj ne spremeni, zato se tam ne bere
+    {float fr=1.-max(-e.y,.05);fr*=fr;fr*=fr*3.565;if(fr>.10&&r<700.){vec2 uA=p/64.+.5/256.;float BI=clamp(.45-log2(n.y*zrR.y),.4,2.2);vec2 z=(texture(fB,uA).xy-texture(fB,uA,BI).xy)*(1.-smoothstep(220.,700.,r))*1.02;
+     float cl=1.-smoothstep(28.,110.,r);if(cl>0.){vec2 ua=ro(.6,.8)*p*.1315+W*.034;z+=(texture(rip,ua).xy-texture(rip,ua,BI).xy)*cl*.42*hrap;}
+     dF=dot(z,V)*fr*smoothstep(.10,.22,fr);}}
     // odsevi sledijo drobnim valckom, zato rob med svetlo in temno vodo ni zamegljen
     q.y+=dot(v,V)*1.7*smoothstep(6.,30.,r);
     v*=min(.66,.36+hrap*.28)*.9;gl=dot(v,S)*.38*min(1.,sSonce.g*.5)-dot(v,V)*(.70+.55*(1.-abs(e.y)));}}}
@@ -256,8 +257,8 @@ void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=
  float v0=w.x*w0.y,v1=w0.x*w.y,v2=w.x*w.y,v3=w3.x*w.y,v4=w.x*w3.y;vec4 s=(texture(nzT,vec2(m.x,a.y))*v0+texture(nzT,vec2(a.x,m.y))*v1+texture(nzT,m)*v2+texture(nzT,vec2(b.x,m.y))*v3+texture(nzT,vec2(m.x,b.y))*v4)/(v0+v1+v2+v3+v4);vec3 k=clamp(s.rgb,0.,1.);float pe=clamp(s.a,0.,1.)/.66;
  {float w=1.-clamp(pe*1.3,0.,1.);gl*=w;dF*=w;}k*=1.+gl/(1.+abs(gl)*2.2);k=max(k+vO*(dF/(1.+abs(dF)*1.6)),k*.45);
  // pena: gostota je iz manjse slike, cipkast vzorec, rob in barva pa v polni ostrini
- if(pe>.01){vec3 b=vec3(.80,.84,.86)*(sSonce*max(sonce.y,.10)*.40+sAmb*1.02);float A=min(pe,.92);if(r<900.){float bp=exp(-r/240.),ob=exp(-r/160.);vec4 q1=texture(rip,ro(.6,.8)*p*.135),q2=texture(rip,p*.29),q3=texture(rip,p*.41),q4=texture(rip,ro(.6,.8)*p*.71);float la=q1.a*.5+q2.a*.32+q3.b*.34,x=min(pe,.8);if(r<26.)la+=((q4.a-.5)*.34+(texture(rip,p*1.7).b-.5)*.36)*(1.-smoothstep(7.,26.,r));/* tik pred kamero so mehurcki drobnejsi */
-   A=min(mix(pe,smoothstep(.94-x*.72,1.22-x*.50,la+x*.12)*min(1.,pe*1.5+.2),ob),.92)*mix(1.,.62+.38*smoothstep(.3,.7,q2.b*.5+q1.a*.5),bp);b*=mix(1.,.42+.55*q2.b+.45*q4.b,bp);}
+ if(pe>.01){vec3 b=vec3(.80,.84,.86)*(sSonce*max(sonce.y,.10)*.40+sAmb*1.02);float A=min(pe,.92);if(r<900.){float bp=exp(-r/240.),ob=exp(-r/160.);vec4 q1=texture(rip,ro(.6,.8)*p*.135),q2=texture(rip,p*.29),q3=texture(rip,p*.41);float la=q1.a*.5+q2.a*.32+q3.b*.34,x=min(pe,.8);if(r<26.)la+=((texture(rip,ro(.6,.8)*p*.71).a-.5)*.34+(texture(rip,p*1.7).b-.5)*.36)*(1.-smoothstep(7.,26.,r));/* tik pred kamero so mehurcki drobnejsi */
+   A=min(mix(pe,smoothstep(.94-x*.72,1.22-x*.50,la+x*.12)*min(1.,pe*1.5+.2),ob),.92)*mix(1.,.62+.38*smoothstep(.3,.7,q2.b*.5+q1.a*.5),bp);b*=mix(1.,.42+.55*q2.b+.45*q3.b,bp);}
   k=mix(k,film(zrak(b,e,min(r,9e3))),A);}
  o=vec4(clamp(k,0.,1.),1.);}`};
 const SVET=`float dif(vec3 n){return max(dot(n,sonce),0.);}vec3 luc(vec3 c,vec3 n,float ao){return c*(sSonce*dif(n)+sAmb*(.6+.4*n.y)*ao+sObzor*.10*max(-dot(n,sonce),0.));}
