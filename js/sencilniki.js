@@ -39,29 +39,30 @@ void main(){vec2 g=position;vec2 r=iA.xy+g*iA.z;float d=length(vec3(r,kam.y)),k=
  vR=vec3(r.x,max(vH,-3.)-dot(r,r)/R2-kam.y,r.y);gl_Position=projectionMatrix*viewMatrix*vec4(vR,1.);}`,
 f:SKUPNO+MATER+`uniform sampler2D satP,satS;uniform sampler2DArray satD;uniform vec2 blokA[40];uniform float satF;in vec3 vR;in vec2 vA;in float vH0;out vec4 o;
 void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);float vH=vH0;if(dot(vR,vR)>9e8)vH=visina(vA);if(vH<=0.)discard;float r=length(vR.xz),dh=sqrt(R2*max(kam.y,1.)),za=r-dh;if(za>0.&&vH<za*za/R2)discard;
- vec2 dx=dFdx(vA),dy=dFdy(vA);vec4 n4=textureGrad(nP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel);
+ vec2 dx=dFdx(vA),dy=dFdy(vA);vec4 n4=vec4(0),pk=vec4(0);
  vec2 b=min(floor(vA/25600.),vec2(7,4));vec2 q=blok[int(b.y*8.+b.x)];
- float qd=0.;if(q.x>=0.){vec4 t=textureGrad(nD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.);qd=q.y*step(.5,t.a);n4=mix(n4,t,qd);}
- vec4 pk=textureGrad(cP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel);if(q.x>=0.)pk=mix(pk,textureGrad(cD,vec3(((vA-b*25600.)*.04+.5)/1025.,q.x),dx*.04/1025.,dy*.04/1025.),qd);
+ /* groba karta se bere samo tam, kjer je podrobna ne pokrije */float qd=0.;if(q.x>=0.){vec3 u=vec3(((vA-b*25600.)*.04+.5)/1025.,q.x);vec4 t=textureGrad(nD,u,dx*.04/1025.,dy*.04/1025.);qd=q.y*step(.5,t.a);if(qd>0.){n4=t;pk=textureGrad(cD,u,dx*.04/1025.,dy*.04/1025.);}}
+ if(qd<1.){vec2 u=(vA*.01+.5)/(vel*.01+1.);n4=mix(textureGrad(nP,u,dx/vel,dy/vel),n4,qd);pk=mix(textureGrad(cP,u,dx/vel,dy/vel),pk,qd);}
  if(r<16000.)for(int i=0;i<3;i++){float w=vKraju(vA,i);if(w>0.){vec3 u=vec3(((vA-kraj[i].xy)*.2+.5)/1025.,kraj[i].z);vec4 t=textureGrad(nK,u,dx*.2/1025.,dy*.2/1025.);w*=step(.5,t.a);n4=mix(n4,t,w);pk=mix(pk,textureGrad(cK,u,dx*.2/1025.,dy*.2/1025.),w);}}
 {float dl=vDal(vA);if(dl<1.){vec2 u=uS(vA),ux=dx/1024500.,uy=dy/1024500.;n4=mix(textureGrad(sS,vec3(u,0.),ux,uy),n4,dl);pk=mix(textureGrad(sS,vec3(u,1.),ux,uy),pk,dl);}}
  vec2 nn=n4.xy*2.-1.;vec4 s1=texture(sum,vA/5200.),s2=(texture(sum,vA/610.)+texture(sum,mat2(.857,.515,-.515,.857)*vA/970.)-1.)*.76+.5,s3=vec4(.5);if(r<4200.){const mat2 Z3=mat2(.766,.643,-.643,.766);s3=mix((textureGrad(sum,vA/47.,dx/47.,dy/47.)+textureGrad(sum,Z3*vA/73.,Z3*dx/73.,Z3*dy/73.)-1.)*.74+.5,s3,smoothstep(900.,4200.,r));}
  float bl=exp(-r/2600.),bl2=exp(-r/420.);nn+=((s2.ba-.5)*.30+(s3.ba-.5)*.55*bl2)*exp(-r/9000.);
  vec3 n=normalize(vec3(nn.x,sqrt(max(1.-dot(nn,nn),.05)),nn.y));float str=1.-n.y;
+ float sw=0.;vec3 sB=vec3(0);if(satF>0.){ // prava barva tal iz posnetkov Sentinel-2
+  float dl=vDal(vA);vec2 qa=blokA[int(b.y*8.+b.x)];float qm=qa.x>=0.?qa.y*step(0.,min(min(vA.x,vA.y),min(vel.x-vA.x,vel.y-vA.y))):0.;if(qm<1.){sB=textureGrad(satP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel).rgb;if(dl<1.)sB=mix(textureGrad(satS,uS(vA),dx/1024500.,dy/1024500.).rgb,sB,dl);
+  }if(qm>0.)sB=mix(sB,textureGrad(satD,vec3((vA-b*25600.+100.)/25800.,qa.x),dx/25800.,dy/25800.).rgb,qm);
+  sw=satF*smoothstep(.02,.06,max(sB.r,sB.g))*(1.-.38*exp(-r/170.));sB=pow(sB,vec3(1.95))*vec3(.585,.575,.61);sB/=1.+1.25*max(sB.r,sB.g);}
  float g=s2.r*.55+s1.g*.45,dr=mix(.5,s3.g,.25+.75*bl);
  vec3 makija=mix(vec3(.040,.056,.024),vec3(.088,.092,.046),s1.r),bor=vec3(.018,.034,.017),trava=vec3(.170,.142,.082),kam_=mix(vec3(.135,.127,.108),vec3(.215,.203,.175),s2.g*.6+s3.r*.4);
- float plz=pk.g*pk.b;vec3 c=mix(makija,bor*(.8+.5*s2.g),smoothstep(.25,.75,pk.r+(s2.r-.5)*.4));
- float vrste=mix(.5,smoothstep(.25,.75,sin(dot(vA,normalize(vec2(1.,.45)))*2.6)*.5+.5),exp(-r/260.));
+ float plz=pk.g*pk.b;vec3 c=sB;float skala=max(pk.b*(1.-pk.g)*smoothstep(.15,.6,g+pk.b*.45),smoothstep(.22,.42,str+(g-.5)*.25)*(1.-pk.r*.6)),vrste=.5;
+ if(sw<.996){/* narisana tla samo tam, kjer jih satelitski posnetek ne prekrije */c=mix(makija,bor*(.8+.5*s2.g),smoothstep(.25,.75,pk.r+(s2.r-.5)*.4));
+ vrste=mix(.5,smoothstep(.25,.75,sin(dot(vA,normalize(vec2(1.,.45)))*2.6)*.5+.5),exp(-r/260.));
  vec3 polje=mix(mix(trava,vec3(.19,.135,.085),smoothstep(.45,.6,s1.g)),vec3(.075,.105,.035),smoothstep(.40,.62,s2.g)*.6+vrste*.35); {// parcele: vinogradi, oljke, strnisca, zorana zemlja; robovi so mehki in rahlo zviti, dalec se zlijejo
   float pd=1.-smoothstep(4500.,15000.,r);if(pk.g>.1&&pd>0.){vec2 q=mat2(.72,.69,-.69,.72)*(vA+(textureLod(sum,vA/9100.,5.).rg-.5)*1700.)/vec2(132.,52.),f0=floor(q);q.x+=fract(sin(f0.y*41.3)*917.);f0=floor(q);vec2 f1=fract(q),e1=min(f1,1.-f1)*vec2(132.,52.);float hh1=fract(sin(dot(f0,vec2(12.99,78.23)))*43758.5),hh2=fract(hh1*57.3),fw=fwidth(vA.x)+fwidth(vA.y);
    vec3 pc=hh1<.30?vec3(.082,.108,.040):hh1<.52?vec3(.20,.168,.092):hh1<.70?vec3(.125,.128,.062):hh1<.84?vec3(.215,.142,.086):vec3(.060,.082,.032);pc*=.86+.28*hh2;pc=mix(pc,vec3(.062,.074,.036),(1.-smoothstep(0.,2.5+fw,min(e1.x,e1.y)))*.55);if(hh1<.30)pc*=.8+.4*vrste;polje=mix(polje,pc,pd*.85);}polje=mix(polje,vec3(.135,.125,.066)*(.8+.4*s1.g),smoothstep(5000.,15000.,r)*.85);}
  c=mix(c,polje,pk.g*(1.-pk.b)*.9);
- float skala=max(pk.b*(1.-pk.g)*smoothstep(.15,.6,g+pk.b*.45),smoothstep(.22,.42,str+(g-.5)*.25)*(1.-pk.r*.6));c=mix(c,kam_,skala*.85);
- vec3 mesto=mix(vec3(.135,.122,.10),vec3(.055,.066,.032),smoothstep(.45,.60,s2.g*.45+s3.g*.55)*.82);mesto=mix(mesto,mix(vec3(.26,.10,.05),vec3(.34,.31,.27),step(.62,s3.r)),smoothstep(6500.,11000.,r)*.45);c=mix(c,mesto,pk.a*.9);
- float sw=0.;if(satF>0.){ // prava barva tal iz posnetkov Sentinel-2
-  vec3 sB=textureGrad(satP,(vA*.01+.5)/(vel*.01+1.),dx/vel,dy/vel).rgb;float dl=vDal(vA);if(dl<1.)sB=mix(textureGrad(satS,uS(vA),dx/1024500.,dy/1024500.).rgb,sB,dl);
-  vec2 qa=blokA[int(b.y*8.+b.x)];if(qa.x>=0.)sB=mix(sB,textureGrad(satD,vec3((vA-b*25600.+100.)/25800.,qa.x),dx/25800.,dy/25800.).rgb,qa.y*step(0.,min(min(vA.x,vA.y),min(vel.x-vA.x,vel.y-vA.y))));
-  sw=satF*smoothstep(.02,.06,max(sB.r,sB.g))*(1.-.38*exp(-r/170.));sB=pow(sB,vec3(1.95))*vec3(.585,.575,.61);sB/=1.+1.25*max(sB.r,sB.g);c=mix(c,sB,sw);}
+ c=mix(c,kam_,skala*.85);
+ vec3 mesto=mix(vec3(.135,.122,.10),vec3(.055,.066,.032),smoothstep(.45,.60,s2.g*.45+s3.g*.55)*.82);mesto=mix(mesto,mix(vec3(.26,.10,.05),vec3(.34,.31,.27),step(.62,s3.r)),smoothstep(6500.,11000.,r)*.45);c=mix(c,mesto,pk.a*.9);c=mix(c,sB,sw);}
  c=mix(c,vec3(.34,.315,.26)*(.75+.5*s3.r),(1.-sw*(.45+.4*smoothstep(1500.,6000.,r)))*smoothstep(1.1+s2.g*1.2,.35,vH)*(1.-pk.a*.5)*(1.-pk.g*(1.-pk.b))*(1.-smoothstep(9000.,30000.,r)));c=mix(c,vec3(.62,.66,.72),smoothstep(1900.,2500.,vH+(s2.r-.5)*500.)*.85);c=mix(c,vec3(.36,.325,.25),smoothstep(.5,.9,plz));
  // hribi od 500 m do 10 km: grape, skalne stene, grmicevje in kamenje. Barva posnetka ostane osnova, vzorec jo samo svetli in temni.
  // Vse gre skozi textureGrad: ko je vzorec manjsi od pike, ga mipmape same zgladijo in ne migota. Merila si niso veckratniki in so zasukana, zato se ne ponavlja.

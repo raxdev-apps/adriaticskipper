@@ -150,8 +150,10 @@ export class Svet{
    {const za=Math.hypot(dx,dz)-Math.sqrt(14860000*Math.max(1,ky));if(za>0&&mx<za*za/14860000)return} // za obzorjem
    if((s>VELIK||(nt&&s>NAJM/this.maN)||(s>400/this.maN&&this.karta.krS.some(b=>b.plast>=0&&x<b.x+5120&&z<b.z+5120&&x+s>b.x&&z+s>b.z)))&&Math.hypot(dx,dz,ky)<K*s){const p=s/2;obisci(x,z,p,mx);obisci(x+p,z,p,mx);obisci(x,z+p,p,mx);obisci(x+p,z+p,p,mx);return}
    if(s<=1600&&nt&&this.podVodo(x,z,s))return;
-   if(n<1024){A[n*4]=x-kx;A[n*4+1]=z-kz;A[n*4+2]=s;B[n*2]=x;B[n*2+1]=z;n++}};
+   if(n<1024){const o=Q[n]||(Q[n]={});o.x=x;o.z=z;o.s=s;o.d=Math.hypot(dx,dz)*1e3+Math.hypot(cx,cz);n++}};const Q=this.kosi||=[];
   // blizje najprej, da skriti deli ne porabljajo risanja
   const ko=[];for(let j=0;j<5;j++)for(let i=0;i<5;i++)ko.push([X0+i*KOREN,Z0+j*KOREN]);ko.sort((a,b)=>Math.hypot(a[0]+KOREN/2-kx,a[1]+KOREN/2-kz)-Math.hypot(b[0]+KOREN/2-kx,b[1]+KOREN/2-kz));for(const[x,z]of ko)obisci(x,z,KOREN);
+  // vsi kosi od najblizjega do najdaljnega: graficna hribov, ki so skriti za blizjimi, potem ne barva
+  {const L=this.kosR||=[];L.length=n;for(let i=0;i<n;i++)L[i]=Q[i];L.sort((a,b)=>a.d-b.d);for(let i=0;i<n;i++){const o=L[i];A[i*4]=o.x-kx;A[i*4+1]=o.z-kz;A[i*4+2]=o.s;B[i*2]=o.x;B[i*2+1]=o.z}}
   this.g.instanceCount=n;for(const a of [this.A,this.B]){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}this.n=n}
 }
