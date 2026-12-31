@@ -20,7 +20,7 @@ export function vrni(){try{const s=JSON.parse(sessionStorage.getItem(KS)||'null'
    sibkega telefona), nazaj gor ze po nekaj gladkih; stopnica, ki ne zdrzi, pocaka vedno dlje. o: {max,dno,zac,mo} */
 export class Ostrina{
  constructor(o){const S=[],d=(m,z)=>{m=Math.min(o.max,Math.max(o.dno,m));z=Math.min(1,z);const q=S[S.length-1];if(!q||m>q.m+.02||z>q.z+.02&&m>=q.m)S.push({m,z,do:0,kaz:0})},M=o.mo,n=M<1?M-.16:1,s=M<1?M-.08:1;
-  d(o.dno,n);d(1.3,n);d(1.5,n);d(1.5,s);d(1.5,M);d(1.65,M);d(1.8,M);d(2,M);if(o.max>2.05){d(2.25,M);d(o.max,M)}if(M<1)d(o.max,Math.min(.78,M+.14));
+  d(o.dno,n);if(o.max<1.3)d(.86,n);d(1.3,n);d(1.5,n);d(1.5,s);d(1.5,M);d(1.65,M);d(1.8,M);d(2,M);if(o.max>2.05){d(2.25,M);d(o.max,M)}if(M<1)d(o.max,Math.min(.78,M+.14));
   this.S=S;this.i=0;S.forEach((q,i)=>{if(q.m<=o.zac+.001&&q.z<=M+.001)this.i=i});this.t=0;this.dn=[];this.gor=-1;this.pocisti()}
  get mera(){return this.S[this.i].m}
  get morje(){return this.S[this.i].z}
@@ -34,7 +34,7 @@ export class Ostrina{
   const p=this.v/this.n,d=this.poz/this.n,S=this.S,i=this.i,pocasi=p>18.3||d>.12,hitro=p<17.3&&d<.04,z=S[i];this.n=this.v=this.poz=0;
   /* po vrnitvi ostrine: ce je zdaj pocasneje kot prej spodaj, je nizja ostrina vendarle pomagala */{const w=this.vr;if(w){w.s+=p;if(++w.n>=4){this.vr=null;if(w.s/w.n>w.p*1.05){this.zap=0;this.brez=this.t+120;return this.pojdi(w.od,w.s/w.n)}}}}
   if(pocasi){this.poc+=p>21?1.5:1;this.hit=0;z.drz=0}else if(hitro){this.poc=0;this.hit++;z.drz=(z.drz||0)+1;if(this.hit>=4)this.pre=null}else this.poc=Math.max(0,this.poc-1);
-  /* med nalaganjem zemljevida nizja ostrina ne pomaga (izpis 23.78), zato takrat ne gre pod 1,5 */if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)&&!(nalaga&&z.m<=1.51)){
+  /* med nalaganjem zemljevida nizja ostrina ne pomaga (izpis 23.78), zato takrat ne gre pod 1,5 */if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)&&!(nalaga&&z.m<=Math.min(1.51,S[S.length-1].m*.755))){/* na zaslonu z gostoto 1 je ze vrh pod 1,5 */
    if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.5));z.do=this.t+[20,30,60,110,180][Math.floor(z.kaz)];this.gor=-1;return this.pojdi(Math.max(0,i-(p>26?3:p>21?2:1)),p)}
    /* tudi najnizja stopnica ni pomagala: krivo je kaj drugega (procesor, varcevanje), zato se ostrina vrne */
    const q=this.pre;this.pre=null;if(q&&p>q.p*.94&&!(this.brez>this.t)){this.zap=this.t+90;let k=q.i;while(k>0&&S[k].m>1.51)k--;/* vroc telefon: ne nazaj cisto na vrh */this.vr={p,od:i,s:0,n:0};return this.pojdi(k,p)}this.tezko=true}

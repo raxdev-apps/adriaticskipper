@@ -21,6 +21,6 @@ export class Veter{
  // veter v tocki: vektor (m/s, kam piha), hitrost v vozlih, sunek 0-1
  v(x,z,t){const s=this.s,U=s.U,zm=s.zm||0,A=Math.min(.95,(s.sunk??SUNKI[s.vetr])*(1+.35*zm))*s.jak*(s.sg??1),[sx,sz]=s.smG;let o=[...s.smV,0];if(this.B){o=this.polje(this.B,x,z);if(this.m<1&&this.A){const b=this.polje(this.A,x,z);o=o.map((q,i)=>b[i]+(q-b[i])*this.m)}}
   const px=x-U.kA.value.x+U.kP.value.x,pz=z-U.kA.value.y+U.kP.value.y,a=px*sx+pz*sz,b=-px*sz+pz*sx,n1=this.T((a*.8-t*11)/520,b/520,0),n2=this.T((a-t*14)/170,b*1.3/170,1),re=gl(.44,.66,n1*.65+n2*.35)*(s.sg??1),fk=Math.hypot(o[0],o[1]);
-  const m=s.vozli*(1-A*.42+A*1.05*re)*(1+(.10+.22*o[2])*(n2-.5)*2*(s.sg??1)),k=(n1-.5)*(A*.7+zm*zm*2.6*(s.sg??1))+(n2-.5)*o[2]*.9*(s.sg??1),c=Math.cos(k),d=Math.sin(k),q=m*.5144;return{x:(o[0]*c-o[1]*d)*q,z:(o[0]*d+o[1]*c)*q,v:m*fk,sunek:re*gl(.35,.8,fk),fak:fk}}
+  const m=s.vozli*(1-A*.42+A*1.05*re)*(1+(.10+.22*o[2])*(n2-.5)*2*(s.sg??1)),k=(n1-.5)*(A*.7+zm*zm*2.6*(s.sg??1))+(n2-.5)*o[2]*.9*(s.sg??1),c=Math.cos(k),d=Math.sin(k),q=m*.5144;if(this.smU!==undefined)return{x:Math.sin(this.smU)*q,z:-Math.cos(this.smU)*q,v:m,sunek:0,fak:1};/* predstran: veter vedno od strani, da so jadra polna in mirna */return{x:(o[0]*c-o[1]*d)*q,z:(o[0]*d+o[1]*c)*q,v:m*fk,sunek:re*gl(.35,.8,fk),fak:fk}}
  korak(dt,x,z,t,racun=true){if(racun||this.st)this.delaj(x,z);if(this.m<1)this.m=Math.min(1,this.m+dt*.5);this.zd=this.v(x,z,t);this.s.vozliZdaj=this.zd.v;const A=(this.s.sunk??SUNKI[this.s.vetr])*this.s.jak*(this.s.sg??1);this.s.U.sun.value=Math.min(1,A*1.5)}
 }
