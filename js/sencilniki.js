@@ -237,10 +237,12 @@ void main(){vec4 p=obr*vec4(vP,1.,1.);vec3 d=normalize(p.xyz/p.w);if(d.y<-.03&&k
 export const nizkoS={v:SKUPNO+`in vec2 position;out vec2 u;flat out vec3 vO;uniform mat4 obr;void main(){u=position*.5+.5;gl_Position=vec4(position,.99999,1.);vec4 h=obr*vec4(0.,0.,1.,1.);vec3 e=normalize(h.xyz/h.w),luc=sSonce*max(sonce.y,.10)*.42+sAmb*.72;/* barva neba minus barva vode: toliko se pika spremeni, ko jo valcek nagne */vO=film(nebo(normalize(vec3(e.x,.22,e.z)),0.)*.9)-film(vec3(.0024,.036,.078)*luc*1.3);}`,
 f:SKUPNO+`in vec2 u;flat in vec3 vO;out vec4 o;uniform sampler2D nzT,nzD,rip,fB;uniform vec4 val[8];uniform vec2 zrR;uniform float ostr,hrap,dez;uniform vec2 kP,oblP;uniform mat4 obr,projectionMatrix,viewMatrix;
 mat2 ro(float c,float s){return mat2(c,s,-s,c);}
-void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=1e5,gl=0.,dF=0.;vec3 e=vec3(0.,0.,-1.);
+void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=1e5,gl=0.,dF=0.,rb=0.;vec3 e=vec3(0.,0.,-1.);
  // drobni valcki v polni ostrini: tocko na valu dobimo iz globine manjse slike
  {ivec2 g=ivec2(floor(q-.5)),M=ivec2(n)-1;vec2 f=q-.5-vec2(g);float d0=texelFetch(nzD,clamp(g,ivec2(0),M),0).r,d1=texelFetch(nzD,clamp(g+ivec2(1,0),ivec2(0),M),0).r,d2=texelFetch(nzD,clamp(g+ivec2(0,1),ivec2(0),M),0).r,d3=texelFetch(nzD,clamp(g+1,ivec2(0),M),0).r,D=mix(mix(d0,d1,f.x),mix(d2,d3,f.x),f.y);
-  if(max(max(d0,d1),max(d2,d3))<1.){float z=abs(projectionMatrix[3][2]/(D*2.-1.+projectionMatrix[2][2]));vec4 h=obr*vec4(u*2.-1.,1.,1.);e=normalize(h.xyz/h.w);vec3 nap=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);r=z/max(dot(e,nap),.05);p=(e*r).xz+kP;
+  if(max(max(d0,d1),max(d2,d3))<1.){float z=abs(projectionMatrix[3][2]/(D*2.-1.+projectionMatrix[2][2]));
+   // rob grebena: globina skoci bolj kot na ravni vodi; tam ni drobnih valckov, slika pa se zgladi vzdolz grebena
+   {vec4 zz=abs(projectionMatrix[3][2]/(vec4(d0,d1,d2,d3)*2.-1.+projectionMatrix[2][2]));float z0=min(min(zz.x,zz.y),min(zz.z,zz.w)),z1=max(max(zz.x,zz.y),max(zz.z,zz.w)),ra=2./(n.y*projectionMatrix[1][1])*z0/max(kam.y,1.5);rb=smoothstep(3.,6.,(z1/z0-1.)/ra);int X=f.x<.5?0:1;vec2 zy=abs(projectionMatrix[3][2]/(vec2(texelFetch(nzD,clamp(g+ivec2(X,-1),ivec2(0),M),0).r,texelFetch(nzD,clamp(g+ivec2(X,2),ivec2(0),M),0).r)*2.-1.+projectionMatrix[2][2]));/* se vrstica nad in pod: rob se zgladi z obeh strani */z0=min(z0,min(zy.x,zy.y));z1=max(z1,max(zy.x,zy.y));rb=max(rb,smoothstep(2.6,5.,(z1/z0-1.)/(ra*3.)))*smoothstep(6.,14.,z0);}vec4 h=obr*vec4(u*2.-1.,1.,1.);e=normalize(h.xyz/h.w);vec3 nap=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);r=z/max(dot(e,nap),.05);p=(e*r).xz+kP;
    if(r<900.&&ostr>.01){vec2 W=oblP,V=normalize(-e.xz+1e-5),S=normalize(sonce.xz+1e-5);float bl=1.-smoothstep(45.,95.,r);
     // blizu kamere: sirok, mehak valcek; drugi vzorec je zvit po prvem, zato se ne poravnata v brazde
     if(bl>0.){float L=max(0.,log2(r/15.)),i=floor(L),t=smoothstep(0.,1.,L-i),q0=exp2(-i);vec2 g1=texture(rip,ro(.28,.96)*p*.205*q0+W*.021*q0).xy-.502,a2=ro(-.79,.61)*p*q0+g1*.30;vec2 g2=mix(texture(rip,a2*.400-W*.024*q0).xy,texture(rip,a2*.200-W*.018*q0).xy,t)-.502;
@@ -251,11 +253,11 @@ void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=
      float cl=1.-smoothstep(28.,110.,r);if(cl>0.){vec2 ua=ro(.6,.8)*p*.1315+W*.034;z+=(texture(rip,ua).xy-texture(rip,ua,BI).xy)*cl*.42*hrap;}
      dF=dot(z,V)*fr*smoothstep(.10,.22,fr);}}
     // odsevi sledijo drobnim valckom, zato rob med svetlo in temno vodo ni zamegljen
-    q.y+=dot(v,V)*1.7*smoothstep(6.,30.,r);
+    v*=1.-rb;dF*=1.-rb;q.y+=dot(v,V)*1.7*smoothstep(6.,30.,r);
     v*=min(.50,.12+hrap*.30)*(1.-smoothstep(.16,.62,-e.y)*.86);gl=dot(v,S)*.26*min(1.,sSonce.g*.5)-dot(v,V)*(.55+.55*(1.-abs(e.y)));}}}
  vec2 c=floor(q-.5)+.5,f=q-c,f2=f*f,f3=f2*f;const float K=-.60;
  vec2 w0=K*(f3-2.*f2+f),w1=(K+2.)*f3-(K+3.)*f2+1.,w2=-(K+2.)*f3+(2.*K+3.)*f2-K*f,w3=K*(f2-f3),w=w1+w2,m=(c+w2/w)/n,a=(c-1.)/n,b=(c+2.)/n;
- float v0=w.x*w0.y,v1=w0.x*w.y,v2=w.x*w.y,v3=w3.x*w.y,v4=w.x*w3.y;vec4 s=(texture(nzT,vec2(m.x,a.y))*v0+texture(nzT,vec2(a.x,m.y))*v1+texture(nzT,m)*v2+texture(nzT,vec2(b.x,m.y))*v3+texture(nzT,vec2(m.x,b.y))*v4)/(v0+v1+v2+v3+v4);vec3 k=clamp(s.rgb,0.,1.);float pe=clamp(s.a,0.,1.)/.66;
+ float v0=w.x*w0.y,v1=w0.x*w.y,v2=w.x*w.y,v3=w3.x*w.y,v4=w.x*w3.y;vec4 s=(texture(nzT,vec2(m.x,a.y))*v0+texture(nzT,vec2(a.x,m.y))*v1+texture(nzT,m)*v2+texture(nzT,vec2(b.x,m.y))*v3+texture(nzT,vec2(m.x,b.y))*v4)/(v0+v1+v2+v3+v4);if(rb>.02){vec4 t=(texture(nzT,(q+vec2(-3.4,-.8))/n)+texture(nzT,(q+vec2(3.4,.8))/n)+texture(nzT,(q+vec2(-3.4,.8))/n)+texture(nzT,(q+vec2(3.4,-.8))/n))*.6+(texture(nzT,(q+vec2(-1.2,-.4))/n)+texture(nzT,(q+vec2(1.2,.4))/n))*.8;s=mix(s,t*.25,rb);}vec3 k=clamp(s.rgb,0.,1.);float pe=clamp(s.a,0.,1.)/.66;
  {float w=1.-clamp(pe*1.3,0.,1.);gl*=w;dF*=w;}k*=1.+gl/(1.+abs(gl)*2.2);k=max(k+vO*(dF/(1.+abs(dF)*1.6)),k*.45);
  // pena: gostota je iz manjse slike, cipkast vzorec, rob in barva pa v polni ostrini
  if(pe>.01){vec3 b=vec3(.80,.84,.86)*(sSonce*max(sonce.y,.10)*.40+sAmb*1.02);float A=min(pe,.92);if(r<900.){float bp=exp(-r/240.),ob=exp(-r/160.);vec4 q1=texture(rip,ro(.6,.8)*p*.155);vec2 pw=p+(q1.xy-.502)*.42;/* zvit po prvem vzorcu: ni vec enakomerna mreza */vec4 q2=texture(rip,pw*.37),q3=texture(rip,ro(.8,-.6)*pw*.62);float la=q1.a*.34+q2.a*.40+q3.b*.22+q3.a*.20,x=min(pe,.8);if(r<26.)la+=((texture(rip,ro(.6,.8)*p*.71).a-.5)*.34+(texture(rip,p*1.7).b-.5)*.36)*(1.-smoothstep(7.,26.,r));/* tik pred kamero so mehurcki drobnejsi */

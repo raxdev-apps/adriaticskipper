@@ -26,17 +26,18 @@ export class Ostrina{
  get morje(){return this.S[this.i].z}
  pocisti(){this.n=this.v=this.poz=0;this.poc=this.hit=0}
  mir(t){this.cak=Math.max(this.cak||0,t);this.pocisti()}
- nazaj(){this.cak=0;for(const q of this.S)q.do=q.kaz=0;this.gor=-1;this.pre=null;this.zap=0;this.pocisti()}
+ nazaj(){this.cak=0;for(const q of this.S)q.do=q.kaz=0;this.gor=-1;this.pre=this.vr=null;this.zap=this.brez=0;this.pocisti()}
  pojdi(i,p){this.dn.push([Math.round(this.t),this.S[i].m,this.S[i].z,+p.toFixed(1)]);if(this.dn.length>40)this.dn.shift();this.i=i;this.pocisti();return true}
  /* vrne true, ko se stopnica zamenja */
  korak(dms,nalaga){const dt=dms/1000;if(!(dms>0&&dms<250))return false;this.t+=dt;if(this.cak>0){this.cak-=dt;return false}
   this.zz=dms<50?0:(this.zz||0)+1;if(!this.zz||this.zz>4){this.n++;this.v+=dms;if(dms>22)this.poz++}/* posamezni zatiki se ne stejejo: nizja ostrina jih ne odpravi */if(this.v<1000||this.n<10)return false;
   const p=this.v/this.n,d=this.poz/this.n,S=this.S,i=this.i,pocasi=p>18.3||d>.12,hitro=p<17.3&&d<.04,z=S[i];this.n=this.v=this.poz=0;
+  /* po vrnitvi ostrine: ce je zdaj pocasneje kot prej spodaj, je nizja ostrina vendarle pomagala */{const w=this.vr;if(w){w.s+=p;if(++w.n>=4){this.vr=null;if(w.s/w.n>w.p*1.05){this.zap=0;this.brez=this.t+120;return this.pojdi(w.od,w.s/w.n)}}}}
   if(pocasi){this.poc+=p>21?1.5:1;this.hit=0;z.drz=0}else if(hitro){this.poc=0;this.hit++;z.drz=(z.drz||0)+1;if(this.hit>=4)this.pre=null}else this.poc=Math.max(0,this.poc-1);
   /* med nalaganjem zemljevida nizja ostrina ne pomaga (izpis 23.78), zato takrat ne gre pod 1,5 */if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)&&!(nalaga&&z.m<=1.51)){
    if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.5));z.do=this.t+[20,30,60,110,180][Math.floor(z.kaz)];this.gor=-1;return this.pojdi(Math.max(0,i-(p>26?3:p>21?2:1)),p)}
    /* tudi najnizja stopnica ni pomagala: krivo je kaj drugega (procesor, varcevanje), zato se ostrina vrne */
-   const q=this.pre;this.pre=null;if(q&&p>q.p*.94){this.zap=this.t+90;return this.pojdi(q.i,p)}this.tezko=true}
+   const q=this.pre;this.pre=null;if(q&&p>q.p*.94&&!(this.brez>this.t)){this.zap=this.t+90;let k=q.i;while(k>0&&S[k].m>1.51)k--;/* vroc telefon: ne nazaj cisto na vrh */this.vr={p,od:i,s:0,n:0};return this.pojdi(k,p)}this.tezko=true}
   if(z.drz===60)z.kaz=Math.max(0,z.kaz-1);
   if(i<S.length-1&&S[i+1].do<=this.t&&this.hit>=((S[i+1].drz0||0)>25?4:8)){this.gor=i+1;return this.pojdi(i+1,p)}
   if(this.hit>25)z.drz0=this.hit;
