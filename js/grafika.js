@@ -33,7 +33,7 @@ export class Ostrina{
   this.zz=dms<50?0:(this.zz||0)+1;if(!this.zz||this.zz>4){this.n++;this.v+=dms;if(dms>22)this.poz++}/* posamezni zatiki se ne stejejo: nizja ostrina jih ne odpravi */if(this.v<1000||this.n<10)return false;
   const p=this.v/this.n,d=this.poz/this.n,S=this.S,i=this.i,pocasi=p>18.3||d>.12,hitro=p<17.3&&d<.04,z=S[i];this.n=this.v=this.poz=0;
   if(pocasi){this.poc+=p>21?1.5:1;this.hit=0;z.drz=0}else if(hitro){this.poc=0;this.hit++;z.drz=(z.drz||0)+1;if(this.hit>=4)this.pre=null}else this.poc=Math.max(0,this.poc-1);
-  if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)){
+  /* med nalaganjem zemljevida nizja ostrina ne pomaga (izpis 23.78), zato takrat ne gre pod 1,5 */if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)&&!(nalaga&&z.m<=1.51)){
    if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.5));z.do=this.t+[20,30,60,110,180][Math.floor(z.kaz)];this.gor=-1;return this.pojdi(Math.max(0,i-(p>26?3:p>21?2:1)),p)}
    /* tudi najnizja stopnica ni pomagala: krivo je kaj drugega (procesor, varcevanje), zato se ostrina vrne */
    const q=this.pre;this.pre=null;if(q&&p>q.p*.94){this.zap=this.t+90;return this.pojdi(q.i,p)}this.tezko=true}
