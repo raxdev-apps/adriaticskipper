@@ -90,19 +90,20 @@ export class Karta{
   // izbere najblizje bloke, nalaga najvec 2 hkrati, daljne odstrani
   // fotografski materiali: po prvi sliki, plast za plastjo
   async nalozTeksture(U,rend){const d=await(async b=>{const id=++this.st;return new Promise((a,c)=>{this.caka.set(id,[a,c]);this.del.postMessage({mat:1,id,buf:b},[b])})})(await this.beri('mat4.webp')),S=512,NP=d.o.length/(S*S*4);
-    const t=new THREE.DataArrayTexture(d.o,S,S,NP);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<NP;n++){await this.naslednja();t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
-    const f=()=>{U.mF.value=Math.min(1,U.mF.value+.03);if(U.mF.value<1)this.naslednja().then(f)};f()}
+    const t=new THREE.DataArrayTexture(d.o,S,S,NP);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;for(let n=0;n<NP;n++){await this.naslednja();t.generateMipmaps=n===0||n===NP-1;/* pomanjsave le prvic (rezervira prostor) in na koncu */t.addLayerUpdate(n);t.needsUpdate=true;rend.initTexture(t)}U.mt.value=t;await this.naslednja();
+    const f=()=>{U.mF.value=this.hitro?1:Math.min(1,U.mF.value+.03);if(U.mF.value<1)this.naslednja().then(f)};f()}
   // stiri na menjavo: vpis v teksturo, iz katere graficna se prepisuje, ustavi celo sliko
   pomozna(visine,S=this.S){this.pomI=((this.pomI||0)+1)%4;const k=(visine?'pR':S!==this.S?'pS':'pA')+(S!==this.S?this.pomI&1:this.pomI);if(!this[k]){const gl=this.rend.getContext(),T=this[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texStorage2D(gl.TEXTURE_2D,visine?1:Math.floor(Math.log2(S))+1,visine?gl.R16F:gl.RGBA8,S,S)}return this[k]}
   // pravi satelitski posnetki (Sentinel-2): pregled obmocja in svet po prvi sliki, bloki 25,6 km po potrebi
   satDek(buf,sat){const id=++this.st;return new Promise((a,b)=>{this.caka.set(id,[a,b]);this.del.postMessage({id,buf,sat:sat||0,jeSat:1},[buf])})}
   async nalozSatelit(U,rend){const n=async(ime,k)=>{const d=await this.satDek(await this.beri(ime)),t=new THREE.DataTexture(d.o,d.w,d.h,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;await this.naslednja('satelit');rend.initTexture(t);U[k].value=t};
-    await n('satp.webp','satP');await n('satsvet.webp','satS');const f=()=>{U.satF.value=Math.min(1,U.satF.value+.04);if(U.satF.value<1)this.naslednja().then(f)};f();this.satOn=true}
+    await n('satp.webp','satP');await n('satsvet.webp','satS');const f=()=>{U.satF.value=this.hitro?1:Math.min(1,U.satF.value+.04);if(U.satF.value<1)this.naslednja().then(f)};f();this.satOn=true}
   async nalozSat(k,b,p){b.nalaga=true;this.satT=(this.satT||0)+1;try{const d=await this.satDek(await this.beri(`a${b.i}_${b.j}.webp`),this.satV);await this.plastNa(this.satD,p,d.o,'satelit',this.satV);b.plast=p;this.blokA[k].set(p,0)}catch(e){console.warn('satelit',k,e);this.satPr0.push(p);await new Promise(r=>setTimeout(r,4000))}b.nalaga=false;this.satT--}
-  satKorak(x,z,y,dt){const L=[];for(const[k,b]of this.satL){const dx=Math.max(b.i*BLOK-x,0,x-(b.i+1)*BLOK),dz=Math.max(b.j*BLOK-z,0,z-(b.j+1)*BLOK);b.d=Math.hypot(dx,dz,y*.5);if(b.d<26000&&y<34000)L.push(k);if(b.plast>=0&&this.blokA[k].y<1)this.blokA[k].y=Math.min(1,this.blokA[k].y+dt*1.2)}
+  satKorak(x,z,y,dt){const L=[];for(const[k,b]of this.satL){const dx=Math.max(b.i*BLOK-x,0,x-(b.i+1)*BLOK),dz=Math.max(b.j*BLOK-z,0,z-(b.j+1)*BLOK);b.d=Math.hypot(dx,dz,y*.5);if(b.d<26000&&y<34000)L.push(k);if(b.plast>=0&&this.blokA[k].y<1)this.blokA[k].y=this.hitro?1:Math.min(1,this.blokA[k].y+dt*1.2)}
     L.sort((a,b)=>this.satL.get(a).d-this.satL.get(b).d);L.length=Math.min(L.length,this.satN);const M=new Set(L);
     for(const k of L){const b=this.satL.get(k);if(b.plast>=0||b.nalaga||this.satT>0||this.vTeku>0)continue;if(!this.satPr0.length){let q=-1,dm=-1;for(const[n,c]of this.satL)if(c.plast>=0&&!M.has(n)&&c.d>dm){dm=c.d;q=n}if(q<0)break;const c=this.satL.get(q);this.satPr0.push(c.plast);c.plast=-1;this.blokA[q].set(-1,0)}this.nalozSat(k,b,this.satPr0.pop())}
     this.satC=L.some(k=>this.satL.get(k).plast<0)}
+  get mirna(){return!this.vTeku&&!this.opr.length&&!this.satT&&!(this.satOn&&this.satC)}
   // en prazen prenos v vsako polje med nalaganjem, da se pomnilnik ne pripravlja med plovbo
   async ogrej(){const n=this.S*this.S,v=new Uint16Array(n),b=new Uint8Array(n*4),L=[[this.hD,v],[this.nD,b],[this.cD,b],[this.hK,v],[this.nK,b],[this.cK,b]].map(([t,q])=>()=>this.plastNa(t,0,q,'ogrevanje'));for(const f of L){let k=false;const o=f().then(()=>k=true);while(!k){this.opr.length&&this.opr.shift()();await new Promise(r=>setTimeout(r,0))}await o}this.rend.getContext().finish()}
   // majhne teksture v krogu: vsak trak podatkov gre v svojo, ki je graficna ze dolgo ne uporablja. Vpis v teksturo, ki je se v delu, je ustavil sliko (zatiki 'prenos')
@@ -141,16 +142,16 @@ export class Karta{
   naslednja(ime='mesto'){return new Promise(r=>{const f=()=>{this.zadnjeOpr=ime;r()};f.s=ime==='mesto'||ime==='stavbe'?1:0;this.opr.push(f)})}
   // stavbe imajo prednost, ker se med plovbo vidijo prve; po 10 delih stavb pride na vrsto najvec 6 delov terena
   izvedi(){const O=this.opr;let i=O.findIndex(f=>f.s===1);if(i>=0&&(this.stS=(this.stS||0)+1)>10){const j=O.findIndex(f=>f.s===0);if(j<0||this.stS>16)this.stS=0;else i=j}if(i<0)i=0;O.splice(i,1)[0]()}
-  posodobi(x,z,y,dt){if(this.satOn)this.satKorak(x,z,y,dt);this.zadnjeOpr='';if(this.odmor>0){this.odmor--;if(dt>.021&&(this.podalj||0)<3){this.podalj=(this.podalj||0)+1;this.odmor=dt>.030?3:2}}else if(this.opr.length){this.podalj=0;this.izvedi()}const zel=[];const doseg=y<20000?34000:0;
+  posodobi(x,z,y,dt){if(this.satOn)this.satKorak(x,z,y,dt);this.zadnjeOpr='';if(this.hitro)this.odmor=0;/* kose poganja app.js */else if(this.odmor>0){this.odmor--;if(dt>.021&&(this.podalj||0)<3){this.podalj=(this.podalj||0)+1;this.odmor=dt>.030?3:2}}else if(this.opr.length){this.podalj=0;this.izvedi()}const zel=[];const doseg=y<20000?34000:0;
     for(const[k,b]of this.stanje){const dx=Math.max(b.i*BLOK-x,0,x-(b.i+1)*BLOK),dz=Math.max(b.j*BLOK-z,0,z-(b.j+1)*BLOK);b.d=Math.hypot(dx,dz,y*.5);if(b.d<doseg)zel.push(k);
-      if(b.plast>=0&&this.blok[k].y<1)this.blok[k].y=Math.min(1,this.blok[k].y+dt*1.6)}
+      if(b.plast>=0&&this.blok[k].y<1)this.blok[k].y=this.hitro?1:Math.min(1,this.blok[k].y+dt*1.6)}
     zel.sort((a,b)=>this.stanje.get(a).d-this.stanje.get(b).d);zel.length=Math.min(zel.length,this.plasti);const M=new Set(zel);
     for(const k of zel){const b=this.stanje.get(k);if(b.plast>=0||b.nalaga||this.vTeku>=2)continue;
       if(!this.prosto.length){let q=-1,dm=-1;for(const[n,c]of this.stanje)if(c.plast>=0&&!M.has(n)&&c.d>dm){dm=c.d;q=n}
         if(q<0)break;const c=this.stanje.get(q);this.prosto.push(c.plast);c.plast=-1;c.V=null;this.blok[q].set(-1,0)}
       this.nalozi(k,b,this.prosto.pop())}
     // znani kraji (5 m): najblizji trije
-    const kz=[];for(const b of this.krS){b.d=Math.hypot(Math.max(b.x-x,0,x-b.x-5120),Math.max(b.z-z,0,z-b.z-5120),y*.8);if(b.d<9000)kz.push(b);if(b.plast>=0){const v=this.kraj[b.plast];if(v.w<1)v.w=Math.min(1,v.w+dt*1.6)}}
+    const kz=[];for(const b of this.krS){b.d=Math.hypot(Math.max(b.x-x,0,x-b.x-5120),Math.max(b.z-z,0,z-b.z-5120),y*.8);if(b.d<9000)kz.push(b);if(b.plast>=0){const v=this.kraj[b.plast];if(v.w<1)v.w=this.hitro?1:Math.min(1,v.w+dt*1.6)}}
     kz.sort((a,b)=>a.d-b.d);kz.length=Math.min(3,kz.length);
     for(const b of kz)if(b.plast<0&&!b.nalaga&&this.vTeku<2){if(!this.krP.length){const q=this.krS.filter(c=>c.plast>=0&&!kz.includes(c)).sort((a,b)=>b.d-a.d)[0];if(!q)break;this.krP.push(q.plast);this.kraj[q.plast].set(-1e6,-1e6,0,0);q.plast=-1;q.V=null}this.naloziKraj(b,this.krP.pop())}
     this.caka2=kz.some(b=>b.plast<0)||zel.some(k=>this.stanje.get(k).plast<0)}
