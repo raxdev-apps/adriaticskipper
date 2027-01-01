@@ -31,15 +31,15 @@ export class Ostrina{
  /* vrne true, ko se stopnica zamenja */
  korak(dms,nalaga){const dt=dms/1000;if(!(dms>0&&dms<250))return false;this.t+=dt;if(this.cak>0){this.cak-=dt;return false}
   this.zz=dms<50?0:(this.zz||0)+1;if(!this.zz||this.zz>4){this.n++;this.v+=dms;if(dms>22)this.poz++}/* posamezni zatiki se ne stejejo: nizja ostrina jih ne odpravi */if(this.v<1000||this.n<10)return false;
-  const p=this.v/this.n,d=this.poz/this.n,S=this.S,i=this.i,pocasi=p>18.3||d>.12,hitro=p<17.3&&d<.04,z=S[i];this.n=this.v=this.poz=0;
+  const p=this.v/this.n,d=this.poz/this.n,S=this.S,i=this.i,pocasi=p>18.3||d>.12&&p>17.4/* drobno tresenje pri polni hitrosti ni znak sibkega telefona */,hitro=p<17.3&&d<.04,z=S[i];this.n=this.v=this.poz=0;
   /* po vrnitvi ostrine: ce je zdaj pocasneje kot prej spodaj, je nizja ostrina vendarle pomagala */{const w=this.vr;if(w){w.s+=p;if(++w.n>=4){this.vr=null;if(w.s/w.n>w.p*1.05){this.zap=0;this.brez=this.t+120;return this.pojdi(w.od,w.s/w.n)}}}}
   if(pocasi){this.poc+=p>21?1.5:1;this.hit=0;z.drz=0}else if(hitro){this.poc=0;this.hit++;z.drz=(z.drz||0)+1;if(this.hit>=4)this.pre=null}else this.poc=Math.max(0,this.poc-1);
   /* med nalaganjem zemljevida nizja ostrina ne pomaga (izpis 23.78), zato takrat ne gre pod 1,5 */if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)&&!(nalaga&&z.m<=Math.min(1.51,S[S.length-1].m*.755))){/* na zaslonu z gostoto 1 je ze vrh pod 1,5 */
-   if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.5));z.do=this.t+[20,30,60,110,180][Math.floor(z.kaz)];this.gor=-1;return this.pojdi(Math.max(0,i-(p>26?3:p>21?2:1)),p)}
+   if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.75));const n=Math.max(0,i-(p>26?3:p>21?2:1)),c=this.t+[60,120,200,300,300][Math.floor(z.kaz)];for(let k=n+1;k<=i;k++)S[k].do=Math.max(S[k].do,c);/* vsaka menjava se vidi in zatakne, zato po padcu dolgo miruje */this.gor=-1;return this.pojdi(n,p)}
    /* tudi najnizja stopnica ni pomagala: krivo je kaj drugega (procesor, varcevanje), zato se ostrina vrne */
    const q=this.pre;this.pre=null;if(q&&p>q.p*.94&&!(this.brez>this.t)){this.zap=this.t+90;let k=q.i;while(k>0&&S[k].m>1.51)k--;/* vroc telefon: ne nazaj cisto na vrh */this.vr={p,od:i,s:0,n:0};return this.pojdi(k,p)}this.tezko=true}
   if(z.drz===60)z.kaz=Math.max(0,z.kaz-1);
-  if(i<S.length-1&&S[i+1].do<=this.t&&this.hit>=((S[i+1].drz0||0)>25?4:8)){this.gor=i+1;return this.pojdi(i+1,p)}
+  if(i<S.length-1&&S[i+1].do<=this.t&&this.hit>=(i+2===S.length&&S.length>4&&S[i+1].z>z.z?40:(S[i+1].drz0||0)>25?6:10)){/* navzgor redko in z vecjim korakom; najdrazja stopnica sele po 40 mirnih sekundah */const n=i+2<S.length-1&&S[i+2].do<=this.t&&!S[i+1].kaz&&!S[i+2].kaz?i+2:i+1;this.gor=n;return this.pojdi(n,p)}
   if(this.hit>25)z.drz0=this.hit;
   return false}
 }

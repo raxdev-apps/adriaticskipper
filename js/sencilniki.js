@@ -235,7 +235,7 @@ void main(){vec4 p=obr*vec4(vP,1.,1.);vec3 d=normalize(p.xyz/p.w);if(d.y<-.03&&k
 
 // raztegne manjso sliko morja in neba: bikubicno (5 branj), da ostane mehko, brez kvadratkov in brez meglenosti
 export const nizkoS={v:SKUPNO+`in vec2 position;out vec2 u;flat out vec3 vO,vO1,vO2,vO3;uniform mat4 obr;void main(){u=position*.5+.5;gl_Position=vec4(position,.99999,1.);vec4 h=obr*vec4(0.,0.,1.,1.);vec3 e=normalize(h.xyz/h.w),luc=sSonce*max(sonce.y,.10)*.42+sAmb*.72;/* barva neba minus barva vode: toliko se pika spremeni, ko jo valcek nagne */vO=film(nebo(normalize(vec3(e.x,.22,e.z)),0.)*.9)-film(vec3(.0024,.036,.078)*luc*1.3);/* nebo nad pogledom na treh visinah: tja kazejo valcki ob colnu */vec2 z=normalize(e.xz+1e-5);vO1=nebo(normalize(vec3(z.x,.06,z.y)),0.);vO2=nebo(normalize(vec3(z.x,.45,z.y)),0.);vO3=nebo(normalize(vec3(z.x*.3,1.,z.y*.3)),0.);}`,
-f:SKUPNO+`in vec2 u;flat in vec3 vO,vO1,vO2,vO3;out vec4 o;uniform sampler2D nzT,nzD,rip,fB;uniform vec4 val[8];uniform vec2 zrR;uniform float ostr,hrap,dez;uniform vec2 kP,oblP;uniform mat4 obr,projectionMatrix,viewMatrix;
+f:SKUPNO+`in vec2 u;flat in vec3 vO,vO1,vO2,vO3;out vec4 o;uniform sampler2D nzT,nzD,rip,fB;uniform vec4 val[8];uniform vec2 zrR;uniform float ostr,hrap,dez,drob;uniform vec2 kP,oblP;uniform mat4 obr,projectionMatrix,viewMatrix;
 mat2 ro(float c,float s){return mat2(c,s,-s,c);}
 void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=1e5,gl=0.,dF=0.,rb=0.;vec3 e=vec3(0.,0.,-1.);
  // drobni valcki v polni ostrini: tocko na valu dobimo iz globine manjse slike
@@ -243,10 +243,10 @@ void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=
   if(max(max(d0,d1),max(d2,d3))<1.){float z=abs(projectionMatrix[3][2]/(D*2.-1.+projectionMatrix[2][2]));
    // rob grebena: globina skoci bolj kot na ravni vodi; tam ni drobnih valckov, slika pa se zgladi vzdolz grebena
    {vec4 zz=abs(projectionMatrix[3][2]/(vec4(d0,d1,d2,d3)*2.-1.+projectionMatrix[2][2]));float z0=min(min(zz.x,zz.y),min(zz.z,zz.w)),z1=max(max(zz.x,zz.y),max(zz.z,zz.w)),ra=2./(n.y*projectionMatrix[1][1])*z0/max(kam.y,1.5);rb=smoothstep(3.,6.,(z1/z0-1.)/ra);int X=f.x<.5?0:1;vec2 zy=abs(projectionMatrix[3][2]/(vec2(texelFetch(nzD,clamp(g+ivec2(X,-1),ivec2(0),M),0).r,texelFetch(nzD,clamp(g+ivec2(X,2),ivec2(0),M),0).r)*2.-1.+projectionMatrix[2][2]));/* se vrstica nad in pod: rob se zgladi z obeh strani */z0=min(z0,min(zy.x,zy.y));z1=max(z1,max(zy.x,zy.y));rb=max(rb,smoothstep(2.6,5.,(z1/z0-1.)/(ra*3.)))*smoothstep(6.,14.,z0);}vec4 h=obr*vec4(u*2.-1.,1.,1.);e=normalize(h.xyz/h.w);vec3 nap=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);r=z/max(dot(e,nap),.05);p=(e*r).xz+kP;
-   if(r<900.&&ostr>.01){vec2 W=oblP,V=normalize(-e.xz+1e-5),S=normalize(sonce.xz+1e-5);float bl=1.-smoothstep(45.,95.,r);
+   if(r<900.&&ostr>.01){vec2 W=oblP,V=normalize(-e.xz+1e-5),S=normalize(sonce.xz+1e-5);float str=smoothstep(.20,.50,-e.y)/* pogled navzdol: tam valcke vidimo po svetlobi v vodi in odsevu neba, zato dobijo pravi naklon za ta veter (Cox in Munk) in segajo dlje */,bl=1.-smoothstep(45.,mix(95.,150.,str),r);
     // blizu kamere: sirok, mehak valcek; drugi vzorec je zvit po prvem, zato se ne poravnata v brazde
     // isti izracunani valovi kot v velikem morju, le v manjsem merilu in zasukani: prave podolgovate oblike namesto zrnatega suma
-    if(bl>0.){mat2 A=ro(.974,.225),B=ro(.930,-.367);v=texture(fB,A*p*.0672+W*.0030).xy*A*.80;float b2=1.-smoothstep(10.,34.,r);if(b2>0.)v+=texture(fB,B*p*.214+W*.0105+v*.02).xy*B*.66*b2;float b3=1.-smoothstep(6.,20.,r);if(b3>0.){mat2 C=ro(.59,.807);v+=texture(fB,C*p*.61+W*.034+v*.03).xy*C*.50*b3;}v*=ostr*bl;}
+    if(bl>0.){mat2 A=ro(.974,.225),B=ro(.930,-.367);v=texture(fB,A*p*.0672+W*.0030,str*.9).xy*A*mix(.80,1.05,str);if(str>.02){/* od zgoraj nosijo sliko meter dolgi valcki; brez njih je voda le modra barva */mat2 D=ro(.829,.559);v+=texture(fB,D*p*.0371+W*.0019,.6).xy*D*.85*str;}float b2=(1.-smoothstep(10.,34.,r))*mix(1.,.55,str);if(b2>0.)v+=texture(fB,B*p*.214+W*.0105+v*.02).xy*B*.66*b2;float b3=(1.-smoothstep(6.,20.,r))*(1.-str);if(b3>0.){mat2 C=ro(.59,.807);v+=texture(fB,C*p*.61+W*.034+v*.03).xy*C*.50*b3;}v*=ostr*bl*mix(1.,drob,str);}
     // pravi drobni valovi (isti vzorci kot v morju): razlika med ostrim in mehkim branjem je prav tisto, kar je manjsa slika izgubila
     // pri strmem pogledu v vodo se odsev skoraj ne spremeni, zato se tam ne bere
     {float fr=1.-max(-e.y,.05);fr*=fr;fr*=fr*3.565;if(fr>.10&&r<700.){vec2 uA=p/64.+.5/256.;float BI=clamp(.45-log2(n.y*zrR.y),.4,2.2);vec2 z=(texture(fB,uA).xy-texture(fB,uA,BI).xy)*(1.-smoothstep(220.,700.,r))*1.02;
@@ -254,7 +254,7 @@ void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=
      dF=dot(z,V)*fr*smoothstep(.10,.22,fr);}}
     // odsevi sledijo drobnim valckom, zato rob med svetlo in temno vodo ni zamegljen
     v*=1.-rb;dF*=1.-rb;q.y+=dot(v,V)*1.7*smoothstep(6.,30.,r);
-    gl=dot(v,S)*mix(.30,1.05,smoothstep(.18,.60,-e.y))*min(1.,sSonce.g*.5);/* od zgoraj: pobocja proti soncu prepustijo vec svetlobe v vodo */}}}
+    gl=dot(v,S)*mix(.30,1.45,smoothstep(.18,.60,-e.y))*min(1.,sSonce.g*.5);/* od zgoraj: pobocja proti soncu prepustijo vec svetlobe v vodo */}}}
  vec2 c=floor(q-.5)+.5,f=q-c,f2=f*f,f3=f2*f;const float K=-.60;
  vec2 w0=K*(f3-2.*f2+f),w1=(K+2.)*f3-(K+3.)*f2+1.,w2=-(K+2.)*f3+(2.*K+3.)*f2-K*f,w3=K*(f2-f3),w=w1+w2,m=(c+w2/w)/n,a=(c-1.)/n,b=(c+2.)/n;
  float v0=w.x*w0.y,v1=w0.x*w.y,v2=w.x*w.y,v3=w3.x*w.y,v4=w.x*w3.y;vec4 s=(texture(nzT,vec2(m.x,a.y))*v0+texture(nzT,vec2(a.x,m.y))*v1+texture(nzT,m)*v2+texture(nzT,vec2(b.x,m.y))*v3+texture(nzT,vec2(m.x,b.y))*v4)/(v0+v1+v2+v3+v4);if(rb>.02){vec4 t=(texture(nzT,(q+vec2(-3.4,-.8))/n)+texture(nzT,(q+vec2(3.4,.8))/n)+texture(nzT,(q+vec2(-3.4,.8))/n)+texture(nzT,(q+vec2(3.4,-.8))/n))*.6+(texture(nzT,(q+vec2(-1.2,-.4))/n)+texture(nzT,(q+vec2(1.2,.4))/n))*.8;s=mix(s,t*.25,rb);}vec3 k=clamp(s.rgb,0.,1.);float pe=clamp(s.a,0.,1.)/.66;
