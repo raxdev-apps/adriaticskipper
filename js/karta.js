@@ -53,13 +53,15 @@ onmessage=async({data})=>{const{id,buf,rob,cel,pregled}=data;try{if(data.vek)ret
   const B=Bp[i];if(B===230){pk[o*4+1]=pk[o*4+2]=255}else if(B===220)pk[o*4+3]=255;else{pk[o*4]=(B/36|0)*51;pk[o*4+1]=((B/6|0)%6)*51;pk[o*4+2]=B%6*51}}
  postMessage({id,w,h,hf,n,pk,V,W},[hf.buffer,n.buffer,pk.buffer,V.buffer])}catch(e){postMessage({id,napaka:String(e)})}}`;
 
+// prenos velikih datotek se zacne takoj, se pred graficnim cipom (med nalaganjem)
+const PRED=new Map();export const prednalozi=()=>{for(const f of['karta.json','pregled.webp','svet.webp']){const p=fetch(new URL((f==='svet.webp'?'':O.mapa)+f,osnova)).then(r=>{if(!r.ok)throw new Error(f);return r.arrayBuffer()});p.catch(()=>{});PRED.set(f,p)}};
 export class Karta{
   constructor(steviloPlasti=6,rend,G={}){this.satV=G.sat||1024;this.satN=G.satN||3;this.rend=rend;rend.getContext().getExtension('EXT_color_buffer_half_float');rend.getContext().getExtension('EXT_color_buffer_float');this.plasti=steviloPlasti;this.caka=new Map();this.st=0;this.bajti=0;this.opr=[];
     this.del=new Worker(URL.createObjectURL(new Blob([delavecKoda],{type:'text/javascript'})));
     this.del.onmessage=({data})=>{const c=this.caka.get(data.id);this.caka.delete(data.id);data.napaka?c[1](new Error(data.napaka)):c[0](data)}}
   // vec sosednjih datotek karte je v enem paketu zN.webp (tools/zdruzi.py); zadnjih nekaj paketov ostane v pomnilniku
   async izPaketa([n,o,d]){const Q=this.pak||=new Map();let p=Q.get(n);if(p)Q.delete(n);else{p=this.beri('z'+n+'.webp');p.catch(()=>Q.delete(n))}Q.set(n,p);while(Q.size>8)Q.delete(Q.keys().next().value);return(await p).slice(o,o+d)}
-  async beri(ime,napredek){const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat4\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
+  async beri(ime,napredek){const g=PRED.get(ime);if(g){PRED.delete(ime);try{const b=await g;this.bajti+=b.byteLength;napredek?.(b.byteLength);return b}catch{}}const pk=this.meta?.paket?.[ime.replace('.webp','')];if(pk)return this.izPaketa(pk);const r=await fetch(new URL((/^(svet\.|mat4\.|satsvet\.|zk|ljudje)/.test(ime)?'':O.mapa)+ime,osnova));if(!r.ok)throw new Error(ime+' '+r.status);
     if(!napredek||!r.body){const b=await r.arrayBuffer();this.bajti+=b.byteLength;return b}
     const k=[],br=r.body.getReader();let n=0;for(;;){const{done,value}=await br.read();if(done)break;k.push(value);n+=value.length;napredek(n)}
     this.bajti+=n;const o=new Uint8Array(n);let q=0;for(const x of k){o.set(x,q);q+=x.length}return o.buffer}
