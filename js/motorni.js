@@ -22,7 +22,7 @@ export const bitev=({cev},x,y,z,l=.10)=>{cev([[x,y+.042,z-l],[x,y+.046,z-l*.5],[
 // gumijast odbojnik pod robom palube v enem kosu (dve cevi na istem mestu sta delali pikcast rob)
 const odbojnik=({cev},{bok,rob,zz},r,n=36)=>{for(const s of[-1,1]){const L=[];for(let i=0;i<=n;i++){const t=i/n;L.push([s*(bok(t)+.010),rob(t)-r*.92,zz(t)])}cev(L,r,21,0,9)}};
 // kljun iz inoksa z valjem in plugastim sidrom; k = velikost
-const kljun=({cev,sk,kv},{rob,zz},k=1)=>{const y=rob(0)+.03,z=zz(0);for(const s of[-1,1])sk(Math.min(s*.045*k,s*.060*k),Math.max(s*.045*k,s*.060*k),y-.03,y+.055*k,z-.17*k,z+.28*k,4,0,.01);cev([[-.05*k,y+.005,z-.13*k],[.05*k,y+.005,z-.13*k]],.028*k,21,0,10);cev([[0,y+.045*k,z+.32*k],[0,y+.045*k,z-.06*k],[0,y+.02*k,z-.17*k],[0,y-.10*k,z-.20*k]],.0135*k,4,0,7);
+export const kljun=({cev,sk,kv},{rob,zz},k=1)=>{const y=rob(0)+.03,z=zz(0);for(const s of[-1,1])sk(Math.min(s*.045*k,s*.060*k),Math.max(s*.045*k,s*.060*k),y-.03,y+.055*k,z-.17*k,z+.28*k,4,0,.01);cev([[-.05*k,y+.005,z-.13*k],[.05*k,y+.005,z-.13*k]],.028*k,21,0,10);cev([[0,y+.045*k,z+.32*k],[0,y+.045*k,z-.06*k],[0,y+.02*k,z-.17*k],[0,y-.10*k,z-.20*k]],.0135*k,4,0,7);
  for(const s of[-1,1]){const P=[[0,y-.06*k,z-.30*k],[s*.10*k,y-.13*k,z-.06*k],[s*.02*k,y-.20*k,z-.04*k],[0,y-.13*k,z-.18*k]];kv(...P,4);kv(P[3],P[2],P[1],P[0],4)}};
 // kopalna ploscad, pritrjena na krmo, z oblogo iz tika
 const ploscad=(G,x0,x1,y,z0,z1,h=.15)=>{zobla(G,x0,x1,y-h,y,z0,z1,1,{t:.035,e:.22});G.kv([x0+.05,y+.009,z0+.10],[x0+.05,y+.009,z1-.045],[x1-.05,y+.009,z1-.045],[x1-.05,y+.009,z0+.10],2)};
