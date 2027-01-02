@@ -2,12 +2,13 @@
 // Jadra in krizi so v merah: x = vzdolz krila, z = trebuh; sencnik (LEGA, d 30 do 38) jih zavrti okoli jambora. JAM = [z jamborov]
 import {clovek} from './ribici.js';
 import {radar} from './barke.js';
+import {zaobli} from './motorni.js';
 import {lupina,krogla,mizaS,kavc,stoli,luci,palubaY,nagni,mx,om,gl} from './jahte.js';
 import {tloris,streha,stena,zadaj,letve,tla,ogr,cezKrmo,lezalnik,bazen,sencnik,krmilnica} from './superjahte.js';
 const PI=Math.PI;
 export const JAM={albatros:[-24,1.5,27],severnica:[-37,-3,31]};
 
-export function modelAlbatros(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),hL=44,dy=palubaY(H,-44,-34,.20),D=r(0)+.12,F2=D+2.95,Z=JAM.albatros;
+export function modelAlbatros(G,H){const{mreza,cev,kv,konec}=G,sk=zaobli(G),{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),hL=44,dy=palubaY(H,-44,-34,.20),D=r(0)+.12,F2=D+2.95,Z=JAM.albatros;
  lupina(G,H,hL,77,77,.12);mreza((u,v)=>{const z=mx(-44,43,v),x=(u*2-1)*(b(z)-.01);return[x,dy(x,z),z]},22,60,63);
  for(const s of[-1,1])mreza((u,v)=>{const z=mx(-43.8,43,v),B=b(z);return[s*mx(B-.34,B-.005,u),r(z)+.012+.62*gl(-43.8,-41,z)*gl(43,40,z)*Math.pow(Math.sin(u*PI),.22),z]},6,60,63);
  // premec: vitla, sidro, jambor z radarji
@@ -28,9 +29,9 @@ export function modelAlbatros(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H
   VY.forEach((y,k)=>{const w=VX[k];cev(Array.from({length:17},(_,j)=>{const c=j/8-1;return[c*w,y,1.55*(1-c*c)-1.05]}),v=>.20-.09*Math.abs(v*2-1),21,36+i,8);cev([[0,y,-.9],[0,y,.45]],.16,4,30+i,8)});
   for(let k=0;k<5;k++){const y0=VY[k]+.16,y1=VY[k+1]-.16,w0=VX[k],w1=VX[k+1];mreza((u,v)=>{const c=u*2-1,w=mx(w0,w1,v)+.35*Math.sin(v*PI);return[c*w*.985,mx(y0,y1,v),1.55*(1-c*c)-1.05+1.05*Math.sin(v*PI)*(1-c*c*.8)+.05]},16,8,i===1&&k===2?80:76,33+i)}
   sk(-.10,.10,52.5,52.7,z-.1,z+.1,17,0,.02);kv([0,50.9,z+.25],[0,50.9,z+2.3],[0,52.1,z+2.3],[0,52.1,z+.25],i===1?78:1)});
- luci(G,3.9,F2+.8,-4);nagni(G,H,5.5,-20,1.7);return konec()}
+ luci(G,4.0,F2+.68,-4,2,.7);nagni(G,H,5.5,-20,1.7);return konec()}
 
-export function modelSevernica(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),hL=64,Z=JAM.severnica,sir=z=>b(z)*(1-.10*gl(-20,30,z));
+export function modelSevernica(G,H){const{mreza,cev,kv,konec}=G,sk=zaobli(G),{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),hL=64,Z=JAM.severnica,sir=z=>b(z)*(1-.10*gl(-20,30,z));
  lupina(G,H,hL,78,78,.05);
  // zgornja ploskev sledi crti trupa; spredaj paluba, zadaj terasa v tiku
  mreza((u,v)=>{const z=mx(-64,64,v),x=(u*2-1)*(b(z)-.01);return[x,r(z)+.22*(1-(u*2-1)**2),z]},16,110,81);
@@ -50,10 +51,10 @@ export function modelSevernica(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=
   cev([[.2,BY[i],0],[BL[i]*.5,BY[i]+.45,0],[BL[i],BY[i]+1.2,0]],v=>mx(.72,.34,v),82,30+i,12);
   mreza((u,v)=>{const c=mx(BL[i]-1.2,3.2,Math.pow(v,1.18))+2.6*Math.sin(v*PI),y=mx(BY[i]+.95,T-2.2,v);return[.5+c*u,y+(1-v)*u*.9,3.6*6.75/4*u*(1-u)*(1.25-u*.5)*(.35+.65*Math.sin(Math.min(v*1.5+.25,1.57)))*mx(1,.35,v)]},18,28,83,33+i);
   sk(-.14,.14,T,T+.3,z+.05,z+.35,17,0,.02)});
- luci(G,9.0,Y+1.2,8);nagni(G,H,-7.5,-34,1.35);return konec()}
+ luci(G,8.75,Y+4.0,8,2.6,.6);nagni(G,H,-7.5,-34,1.35);return konec()}
 
 // Trimaran Trizob (96 m): osrednji trup s stekleno kupolo, stranska trupa z ovalnimi okni, med njimi mostova
-export function modelTrizob(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),hL=48,dy=palubaY(H,-48,-40,.14),D=r(0)+.12,K=15.4;
+export function modelTrizob(G,H){const{mreza,cev,kv,konec}=G,sk=zaobli(G),{bok,rob,tz}=H,b=z=>bok(tz(z)),r=z=>rob(tz(z)),hL=48,dy=palubaY(H,-48,-40,.14),D=r(0)+.12,K=15.4;
  // obroc z vlozkom: steklo, tik ali voda v srebrnem robu
  const oval=(x,z,a,c,y,m,rob_=.14)=>{const E=(q,s=1)=>[x+a*s*Math.sign(Math.cos(q))*Math.pow(Math.abs(Math.cos(q)),.85),0,z+c*s*Math.sin(q)];mreza((u,v)=>{const p=E(u*2*PI,v);const Y=typeof y==='function'?y(p[0],p[2]):y;return[p[0],Y+.05,p[2]]},36,4,m);cev(Array.from({length:37},(_,i)=>{const p=E(i/36*2*PI);return[p[0],(typeof y==='function'?y(p[0],p[2]):y)+.04,p[2]]}),rob_,84,0,6)};
  lupina(G,H,hL,84,84,.10);mreza((u,v)=>{const z=mx(-48,47,v),x=(u*2-1)*(b(z)-.01);return[x,dy(x,z),z]},22,60,84);mreza((u,v)=>{const z=mx(-39,-13,v),x=(u*2-1)*(b(z)-1.15)*Math.min(1,.55+v*3);return[x,dy(x,z)+.03,z]},14,26,63);
@@ -80,5 +81,5 @@ export function modelTrizob(G,H){const{mreza,cev,kv,sk,konec}=G,{bok,rob,tz}=H,b
  // zadnje terase
  {tla(G,tloris(5.2,17.2,.01,31,5.0),F2+.04,0);ogr(G,R1,F2+.02,.15,0,.17,9);ogr(G,R1,F2+.02,.15,.83,1,9);cezKrmo(G,R1,F2+.02,.15,8);mizaS(G,0,21.4,F2+.05,1.3,2.0);stoli(G,[[-1.9,20],[-1.9,21.4],[-1.9,22.8],[1.9,20],[1.9,21.4],[1.9,22.8]],F2+.05);for(const s of[-1,1])for(const q of[1.2,3.2])lezalnik(G,s*q,27.6,F2+.05,-1);const T=tloris(4.6,27.4,.01,44,4.4);mreza((u,v)=>{const z=mx(27.4,44.6,v),x=(u*2-1)*(b(z)-1.05);return[x,dy(x,z)+.03,z]},12,14,63);bazen(G,0,36,D,2.3,1.7);for(const s of[-1,1]){lezalnik(G,s*3.6,35.4,D,-1);kavc(G,Math.min(s*1.2,s*4.0),Math.max(s*1.2,s*4.0),D,29.4,30.3,'-z')}clovek(G,2.6,D+.55,29.85,{tla:D,druzba:2});cezKrmo(G,T,D,0,8);sk(-4.6,4.6,.7,1.15,46.6,50.6,84,0,.14,63);for(let i=0;i<10;i++)sk(-2.0,2.0,.9,mx(D,1.2,(i+1)/10),44.4+i*.36,44.4+(i+1.2)*.36,84,0,.03,63)}
  // jeklen stolp z veliki kupolami
- {const y=F2+3.3,z=11.5;mreza((u,v)=>{const a=u*2*PI,k=mx(1,.42,Math.pow(v,.8)),c=Math.cos(a),q=Math.sin(a);return[1.9*k*Math.sign(c)*Math.pow(Math.abs(c),.6),y-.15+6.2*v,z+1.2*v+2.6*k*Math.sign(q)*Math.pow(Math.abs(q),.6)]},28,10,84);sk(-3.4,3.4,y+2.3,y+2.55,z-1.0,z+1.6,84,0,.1);sk(-2.5,2.5,y+4.6,y+4.8,z+.2,z+1.9,84,0,.08);for(const s of[-1,1]){krogla(G,s*2.7,y+2.55,z+.3,1.05,4,1.2);cev([[s*2.7,y+2.5,z+.3],[s*2.7,y+2.9,z+.3]],.5,4,0,10);krogla(G,s*2.1,y+4.8,z+1.0,.48,4,1.4);cev([[s*.9,y+6,z+1.4],[s*.95,y+8.6,z+1.6]],.035,4,0,5)}radar(G,0,y+2.6,z-1.0,1.8);radar(G,0,y+4.85,z+.6,1.4);cev([[0,y+6,z+1.3],[0,y+10.4,z+1.7]],v=>mx(.13,.035,v),4,0,7);sk(-.1,.1,y+10.3,y+10.5,z+1.6,z+1.8,17,0,.02);for(const q of[1.6,2.9,4.2])sk(-.75,.75,y+q-.35,y+q,z-2.6+q*.42,z-1.9+q*.42,5,0,.05)}
- luci(G,4.6,F2+.7,1);nagni(G,H,4.6,-26,1.6);return konec()}
+ {const y=F2+3.3,z=11.5;mreza((u,v)=>{const a=u*2*PI,k=mx(1,.42,Math.pow(v,.8)),c=Math.cos(a),q=Math.sin(a);return[1.9*k*Math.sign(c)*Math.pow(Math.abs(c),.6),y-.15+6.2*v,z+1.2*v+2.6*k*Math.sign(q)*Math.pow(Math.abs(q),.6)]},28,10,84);mreza((u,v)=>{const a=u*2*PI,c=Math.cos(a),q=Math.sin(a),w=Math.cos(v*PI/2)+.004,e=t=>Math.sign(t)*Math.pow(Math.abs(t),.6);return[1.9*.42*w*e(c),y+6.05+.35*Math.sin(v*PI/2),z+1.2+2.6*.42*w*e(q)]},28,5,84);sk(-3.4,3.4,y+2.3,y+2.55,z-1.0,z+1.6,84,0,.1);sk(-2.5,2.5,y+4.6,y+4.8,z+.2,z+1.9,84,0,.08);for(const s of[-1,1]){krogla(G,s*2.7,y+2.55,z+.3,1.05,4,1.2);cev([[s*2.7,y+2.5,z+.3],[s*2.7,y+2.9,z+.3]],.5,4,0,10);krogla(G,s*2.1,y+4.8,z+1.0,.48,4,1.4);cev([[s*.9,y+6,z+1.4],[s*.95,y+8.6,z+1.6]],.035,4,0,5)}radar(G,0,y+2.6,z-1.0,1.8);radar(G,0,y+4.85,z+.6,1.4);cev([[0,y+6,z+1.3],[0,y+10.4,z+1.7]],v=>mx(.13,.035,v),4,0,7);sk(-.1,.1,y+10.3,y+10.5,z+1.6,z+1.8,17,0,.02);for(const q of[1.6,2.9,4.2])sk(-.75,.75,y+q-.35,y+q,z-2.6+q*.42,z-1.9+q*.42,5,0,.05)}
+ luci(G,4.6,F2+.68,1,2,.7);nagni(G,H,4.6,-26,1.6);return konec()}
