@@ -87,7 +87,7 @@ void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);float vH=vH0;if(dot(vR,vR)>9e8)vH=visin
   float sz=l==6.?14.:l==5.?6.:l==7.?2.5:l==14.?5.:3.;vec2 w=vR.xz+kM,u=w/sz;vec2 ux=dx/sz,uy=dy/sz;vec4 m=mat(u,l,ux,uy);float dl=mF*exp(-r/1500.);
   vec2 u2=vec2(u.y,-u.x)*.25;vec4 m2=mat(u2+.37,l,vec2(ux.y,-ux.x)*.25,vec2(uy.y,-uy.x)*.25);vec3 t=mix(vec3(1),m.rgb,exp(-r/160.)*.95+.05)*mix(vec3(1),m2.rgb,.55);c*=mix(vec3(1),t,dl);
   hh=m.a*sz*.035*exp(-r/110.)+m2.a*sz*.09;}
- {float ha=dFdx(hh),hb=dFdy(hh);if(mw>.02&&abs(ha)+abs(hb)<.5)n=relief(n,vR,pa,pb,ha,hb,1.6*mF*exp(-r/400.));}
+ {float ha=dFdx(hh),hb=dFdy(hh);/* na stiku dveh materialov visina skoci: tam reliefa ni, sicer nastanejo crne pike */float gr=max(abs(ha)/max(length(pa),1e-4),abs(hb)/max(length(pb),1e-4));if(mw>.02&&gr<1.)n=relief(n,vR,pa,pb,ha,hb,1.6*mF*exp(-r/400.)*(1.-smoothstep(.45,1.,gr)));}
  float ao=clamp(n4.z*1.7,.45,1.15);
  float nl=max(dot(n,sonce),0.);vec3 l=sSonce*nl+sAmb*(.55+.45*n.y)*ao+sObzor*.10*max(-dot(n,sonce),0.);
  c*=l*ao;if(noc>.05)c+=vec3(1.,.58,.24)*noc*smoothstep(.15,.9,pk.a)*(.03+.55*smoothstep(2500.,30000.,length(vR)))*(.35+1.3*smoothstep(.40,.72,mix(s2.r,s3.g,exp(-r/20000.))));vec3 d=normalize(vR);o=vec4(film(zrak(c,d,length(vR))),1.);}`};
@@ -273,7 +273,7 @@ void main(){vec2 n=vec2(textureSize(nzT,0)),q=u*n,v=vec2(0.),p=vec2(0.);float r=
    if(w<1.){float x=smoothstep(gm-.04,gm+.52,textureLod(rip,g+t1,lo).b+textureLod(rip,R1*g*1.31+t2,lo).b);s2+=(1.-w)*x*x*x;}if(w>0.){float x=smoothstep(gm-.04,gm+.52,textureLod(rip,g*.5+t1,max(lo-1.,.5)).b+textureLod(rip,R1*g*.655+t2,max(lo-1.,.5)).b);s2+=w*x*x*x;}
    k=mix(k,film(sSonce*(noc>.6?2.6:1.5)+k*.2),min(.92,1.-exp(-s2*kb*5.5))*(1.-.75*obl)*(1.-min(pe,1.)));}}}
  o=vec4(clamp(k,0.,1.),1.);}`};
-const SVET=`float dif(vec3 n){return max(dot(n,sonce),0.);}vec3 luc(vec3 c,vec3 n,float ao){return c*(sSonce*dif(n)+sAmb*(.6+.4*n.y)*ao+sObzor*.10*max(-dot(n,sonce),0.));}
+const SVET=`float dif(vec3 n){return max(dot(n,sonce),0.);}vec3 luc(vec3 c,vec3 n,float ao){return c*(sSonce*dif(n)+sAmb*(.6+.4*n.y)*ao+sObzor*.10*max(-dot(n,sonce),0.)+sSonce*vec3(1.08,1.,.82)*(.05*ao*max(sonce.y,.15)*(1.-max(n.y,0.))));}
 float hs(float x){return fract(sin(x*12.9898)*43758.547);}`;
 // stene: na severu ometi (oker, breskev, krem, siva, beneska rdeca), v Dalmaciji kamen in svetel omet
 const OMET=OBM==='sever'?`vec3 omet(float h){return h<.24?vec3(.37,.325,.235):h<.42?vec3(.385,.285,.155):h<.56?vec3(.375,.255,.175):h<.72?vec3(.355,.34,.30):h<.84?vec3(.30,.29,.265):h<.93?vec3(.34,.175,.125):vec3(.27,.30,.265);}
@@ -281,11 +281,26 @@ const OMET=OBM==='sever'?`vec3 omet(float h){return h<.24?vec3(.37,.325,.235):h<
 `:`vec3 omet(float h){return h<.42?vec3(.40,.365,.295):h<.68?vec3(.50,.48,.435):h<.86?vec3(.44,.355,.23):vec3(.41,.28,.20);}
 #define OMETP mix(vec3(.39,.355,.29),vec3(.48,.455,.40),t2)
 `;
-const FAS=OMET+`vec3 sij=vec3(0);vec3 fasada(vec2 u,float L,float H,float id,float r,vec3 z){if(noc>.05)sij=vec3(1.,.60,.27)*noc*.085*step(hs(id+2.),.6)*smoothstep(350.,1000.,r)*step(2.6,H)*(1.+2.5*smoothstep(1500.,6000.,r));float bl=1.-smoothstep(350.,900.,r);if(bl<=0.||H<2.6||L<2.5)return z*mix(1.,.86,step(2.6,H));
- float nx=max(1.,floor(L/3.1)),px=L/nx,fx=fract(u.x/px)*px-px*.5,fl=floor(u.y/2.95),fy=u.y-fl*2.95-1.65;float ok=step(0.,u.y)*step(fl*2.95+2.7,H);
- float ro=smoothstep(.03,-.03,abs(fx)-.48)*smoothstep(.03,-.03,abs(fy)-.68)*ok,sk=smoothstep(.03,-.03,abs(abs(fx)-.80)-.30)*smoothstep(.03,-.03,abs(fy)-.70)*ok;
- vec3 sc=hs(id+3.)<.55?vec3(.045,.125,.075):hs(id+3.)<.8?vec3(.16,.085,.045):vec3(.11,.17,.22);
- vec3 c=mix(z,sc,sk*bl*step(1.9,px)*step(hs(id+5.),.72));c=mix(c,vec3(.035,.045,.055),ro*bl);if(noc>.05){float pr=hs(id*7.3+fl*13.1+floor(u.x/px)*3.7);sij+=mix(vec3(1.,.56,.22),vec3(1.,.80,.52),fract(pr*17.))*step(pr,.36)*noc*ro*bl*.95;}return c*mix(.88,1.,bl);}`;
+const FAS=OMET+`vec3 sij=vec3(0);float sip=0.,sipP=.5,kri=0.;float PA(float x,float h,float e){return smoothstep(e,-e,abs(x)-h);}
+// okno s kamnitim okvirjem, polico, sipo in polkni, vrata v pritlicju, kamniti vogali; drobno samo od blizu, robovi se sirijo s slikovno tocko, zato ne miglja
+vec3 fasada(vec2 u,float L,float H,float id,float r,vec3 z,vec2 fw){if(noc>.05)sij=vec3(1.,.60,.27)*noc*.085*step(hs(id+2.),.6)*smoothstep(350.,1000.,r)*step(2.6,H)*(1.+2.5*smoothstep(1500.,6000.,r));float bl=1.-smoothstep(350.,900.,r);if(bl<=0.||H<2.6||L<2.5)return z*mix(1.,.86,step(2.6,H));
+ float nx=max(1.,floor(L/3.1)),px=L/nx,ce=floor(u.x/px),fx=u.x-ce*px-px*.5,fl=floor(u.y/2.95),fy=u.y-fl*2.95-1.65,ok=step(0.,u.y)*step(fl*2.95+2.7,H),pr=hs(id*7.3+fl*13.1+ce*3.7),bd=1.-smoothstep(70.,210.,r);vec2 e=max(vec2(.012),fw*.6);
+ float vr=step(fl,.5)*step(fract(pr*31.),.22),pk=step(2.45,px)*step(hs(id+5.),.72)*(1.-vr),za=pk*step(fract(pr*53.),.17);
+ vec3 ka=mix(vec3(.50,.47,.40),vec3(.43,.395,.325),hs(id+6.))*(.9+.2*fract(pr*11.)),sc=hs(id+3.)<.55?vec3(.045,.125,.075):hs(id+3.)<.8?vec3(.16,.085,.045):vec3(.11,.17,.22),c=z;
+ if(bd>0.&&L<900.){float q=min(u.x,L-u.x),v=floor(u.y/.34);c=mix(c,ka*(.86+.2*hs(v+id)),step(hs(id+11.),.55)*smoothstep(e.x,-e.x,q-.24-.15*mod(v,2.))*bd*(.72+.28*smoothstep(0.,.03+e.y,abs(fract(u.y/.34)-.5)*-.34+.17)));}
+ if(u.y<0.&&bd>0.&&step(fract(hs(id*7.3+ce*3.7)*31.),.22)>.5){float q=-floor(u.y/.17),t=fract(u.y/.17);c=mix(c,ka*(.62+.38*t),PA(fx,.62+.10*min(q,9.),e.x)*bd);}// stopnice pod vrati na pobocju
+ float dy=mix(fy,u.y-1.02,vr),ho=mix(.68,1.04,vr),ro=PA(fx,.47,e.x)*PA(dy,ho,e.y)*ok;
+ c=mix(c,ka,PA(fx,.59,e.x)*PA(dy,ho+.12,e.y)*ok*(.15+.85*bd)*bl);
+ if(bd>0.){float p=PA(fx,.66,e.x)*ok*(1.-vr);c*=1.-.34*bd*p*smoothstep(-1.22,-.86,fy)*step(fy,-.85);c=mix(c,ka*1.12,p*PA(fy+.81,.045,e.y)*bd);}
+ float sk=(PA(abs(fx)-.88,.27,e.x)*(1.-za)+PA(fx,.49,e.x)*za)*PA(fy,.70,e.y)*ok*pk*bl;
+ vec3 g=mix(vec3(.035,.045,.055),vec3(.12,.155,.19),fract(pr*7.)*smoothstep(-.5,.7,fy)*(1.-vr));
+ if(vr>.5)g=sc*(.75+.25*smoothstep(0.,.05,abs(fx))*bd)*(1.-.35*bd*PA(abs(fx)-.24,.15,.03)*PA(abs(dy+.05)-.5,.36,.03));
+ else if(bd>0.){vec3 kr=hs(id+8.)<.6?vec3(.40,.39,.355):sc;kri=bd*max(1.-PA(fx,.41,e.x)*PA(fy,.62,e.y),max(PA(fx,.032,e.x),PA(fy-.22,.026,e.y)));g=mix(g,kr,kri);}
+ g*=1.-.55*bd*smoothstep(ho-.24,ho,dy);c=mix(c,g,ro*bl);
+ if(sk>0.)c=mix(c,sc*(1.-.30*bd*(1.-smoothstep(20.,70.,r))*smoothstep(-.3,.6,sin(u.y*78.))),sk);
+ sip=ro*bl*(1.-vr)*(1.-za);sipP=pr;if(noc>.05)sij+=mix(vec3(1.,.56,.22),vec3(1.,.80,.52),fract(pr*17.))*step(pr,.36)*noc*sip*.95*(1.-.85*kri)*mix(1.,.45+.5*smoothstep(-.7,.5,fy)+.25*PA(fx,.3,.3),bd);return c*mix(.88,1.,bl);}
+// odsev v sipah: nebo pod ostrim kotom in blisk nizkega sonca; vsaka sipa je malo drugace nagnjena
+vec3 sipe(vec3 n,vec3 V){if(sip<.02)return vec3(0);n=normalize(n+vec3(sipP-.5,(fract(sipP*19.)-.5)*.6,fract(sipP*5.)-.5)*.07);vec3 R=reflect(-V,n);float f=1.-abs(dot(n,V));f*=f;return sip*(1.-.8*noc)*(mix(sObzor,sAmb,clamp(R.y*1.6,0.,1.))*(.045+.55*f*f)*mix(.5,1.,smoothstep(.0,.35,1.-f))+sSonce*smoothstep(.975,.999,dot(R,sonce))*1.3);}`;
 export const skatle={v:SKUPNO+`in vec3 position;in vec2 vrst;in vec2 iP;in vec4 iD;in float iO;in vec2 iV;
 uniform mat4 projectionMatrix,viewMatrix;uniform vec3 plos;out vec3 vR,vN;out vec2 vU;flat out vec4 vI;flat out vec2 vL;
 void main(){float l=iD.x*.5,w=iD.y*.5,a=iD.z/256.*3.14159265,h=iD.w*.2,c=cos(a),s=sin(a);float ra=iV.x>.5&&iV.x<1.5?1.:0.;float sl=ra>.5?0.:min(w*.5*.42,3.6);
@@ -296,10 +311,10 @@ void main(){float l=iD.x*.5,w=iD.y*.5,a=iD.z/256.*3.14159265,h=iD.w*.2,c=cos(a),
 f:SKUPNO+MATER+SVET+FAS+`in vec3 vR,vN;in vec2 vU;flat in vec4 vI;flat in vec2 vL;out vec4 o;
 void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);vec2 ux=dFdx(vU),uy=dFdy(vU);float r=length(vR),mw=mF*(1.-smoothstep(350.,800.,r)),hh=0.;vec3 mm=vec3(1);vec3 n=normalize(vN);float k=vI.x,h1=hs(k+1.),h2=hs(k+9.);vec3 c;
  if(mw>.02){float l,z;vec2 u=vU+vec2(h2*7.,0.);if(vI.w>.5){l=vI.y>.5?14.:0.;z=vI.y>.5?4.:2.2;}else if(vI.z>1.5||h1<.30){l=h2<.6?3.:4.;z=2.4;}else{l=h2<.22?2.:1.;z=3.4;}vec2 q=vec2(u.x,vI.w>.5?u.y*1.08:-u.y)/z;vec4 m=mat(q,l,ux/z,uy/z*vec2(1.,vI.w>.5?1.08:-1.));mm=mix(vec3(1),l==2.?mix(vec3(1),m.rgb,.55):m.rgb,mw);hh=m.a*(l==0.?.10:l>2.5&&l<4.5?.05:.012);}
- if(vI.w>.5){if(vI.y>.5)c=mix(vec3(.25,.24,.215),vec3(.25,.095,.05),step(.60,h1));else{c=mix(vec3(.255,.078,.032),vec3(.33,.128,.060),h1);c=mix(c,vec3(.19,.115,.075),h2*.35);c*=mix(1.,.80+.4*smoothstep(-.6,.9,sin(vU.x*18.)),exp(-r/70.)*(1.-mF));c*=.85+.3*texture(sum,vU/23.+h1).r;}}
- else{c=omet(h1);if(vI.z>1.5)c=vec3(.37,.335,.27);c*=.86+.22*texture(sum,vU/9.+h2).g;c*=mm;mm=vec3(1);if(vI.z<1.5)c=fasada(vU,vL.x,vL.y,k,r,c);c*=mix(.72,1.,smoothstep(-.5,3.,vU.y));}
- c*=mm;{float ha=dFdx(hh),hb=dFdy(hh);if(mw>.02&&abs(ha)+abs(hb)<.06)n=relief(n,vR,pa,pb,ha,hb,1.3*mw*exp(-r/260.));}
- o=vec4(film(zrak(luc(c,n,1.)+sij,vR/r,r)),1.);}`};
+ if(vI.w>.5){if(vI.y>.5)c=mix(vec3(.25,.24,.215),vec3(.25,.095,.05),step(.60,h1));else{c=mix(vec3(.255,.078,.032),vec3(.33,.128,.060),h1);c=mix(c,vec3(.19,.115,.075),h2*.35);c*=mix(1.,.80+.4*smoothstep(-.6,.9,sin(vU.x*18.)),exp(-r/70.)*(1.-mF));c*=.85+.3*texture(sum,vU/23.+h1).r;float ro=1.-smoothstep(120.,320.,r);if(ro>0.){float fy=max(abs(ux.y),abs(uy.y)),a=abs(vU.y);c*=1.+ro*(.22*smoothstep(.17+fy,.13-fy,a)-.30*smoothstep(.06,0.,abs(a-.21)-fy*.3)*smoothstep(.1,.02,fy)-.38*smoothstep(vL.x*.5+.18-fy,vL.x*.5+.30,a));}}}
+ else{c=omet(h1);if(vI.z>1.5)c=vec3(.37,.335,.27);c*=.86+.22*texture(sum,vU/9.+h2).g;c*=mm;mm=vec3(1);if(vI.z<1.5){c=fasada(vU,vL.x,vL.y,k,r,c,max(abs(ux),abs(uy)));if(vI.z<.5)c*=mix(.56,1.,smoothstep(.05,.85,vL.y-vU.y));}c*=mix(.72,1.,smoothstep(-.5,3.,vU.y));}
+ c*=mm;{float ha=dFdx(hh),hb=dFdy(hh);if(mw>.02&&abs(ha)+abs(hb)<.06)n=relief(n,vR,pa,pb,ha,hb,1.3*mw*(1.-sip)*exp(-r/260.));}
+ o=vec4(film(zrak(luc(c,n,1.)+sij+sipe(dot(n,vR)>0.?-n:n,-vR/r),vR/r,r)),1.);}`};
 // tlak pomolov: na severu pristaniski beton, v Dalmaciji velike kamnite plosce (Poly Haven)
 const PLO=OBM==='sever'?'16.':'17.',PLB=OBM==='sever'?'.30,.29,.265':'.345,.325,.275';
 export const poligoni={v:SKUPNO+`in vec3 position;in vec4 aA;in vec2 aU;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 plos;out vec3 vR,vN;out vec2 vU;flat out float vK,vH;
@@ -310,9 +325,9 @@ void main(){vec3 pa=dFdx(vR),pb=dFdy(vR);vec2 ux=dFdx(vU),uy=dFdy(vU);float r=le
  if(vK>16.5)c=vec3(.40,.365,.29)*(.8+.35*t);else if(vK>15.5){c=vec3(.42,.385,.31)*(.8+.35*t);if(!st){float f=fract(vU.y/6.2)*6.2,x=abs(fract(vU.x/2.1)-.5)*2.1;float v=smoothstep(.04,-.04,x-.62)*step(1.6,f)*smoothstep(.04,-.04,length(vec2(x,max(f-3.9,0.)))-.62);c=mix(c,vec3(.03,.035,.04),v*(1.-smoothstep(500.,1500.,r))*.9);}}
  else if(vK>14.5)c=vec3(.27,.10,.05)*(.8+.4*t);else if(vK>12.5&&vK<13.5)c=vec3(.74,.73,.70);else if(vK>13.5)c=st?vec3(.10,.26,.16):vec3(.55,.62,.60);
  else if(vK>11.5)c=vec3(.33,.295,.23)*(.75+.5*t);else if(vK>10.5)c=vec3(.32,.305,.27)*(.55+.9*t);else if(vK>9.5){/* pomol: madezi v vec velikostih, da se vzorec ne ponavlja; ob vodi moker in porasel */float y=vR.y+kam.y,t3=texture(sum,vU.yx/2.3+.37).g;c=vec3(${PLB})*(.60+.34*t+.30*t2+.22*(t3-.5));if(!st){c*=1.25;c=mix(vec3(.060,.068,.034)*(.6+.8*t),c,smoothstep(.10,.85,y+(t-.5)*.5));}else c*=mix(1.,.80,smoothstep(.55,.75,t2)*(1.-smoothstep(60.,220.,r)));}
- else if(st)c=vK>.5&&vK<1.5?vec3(.26,.25,.225)*(.8+.35*t2):vec3(.29,.10,.046)*(.8+.4*t2);else{c=OMETP;c=fasada(vU,1e3,40.,floor(t2*4.),r,c*mm);mm=vec3(1);}
- c*=mm;{float ha=dFdx(hh),hb=dFdy(hh);if(mw>.02&&abs(ha)+abs(hb)<.12)n=relief(n,vR,pa,pb,ha,hb,1.3*mw*exp(-r/260.));}
- o=vec4(film(zrak(luc(c,n,1.)+sij,vR/r,r)),1.);}`};
+ else if(st)c=vK>.5&&vK<1.5?vec3(.26,.25,.225)*(.8+.35*t2):vec3(.29,.10,.046)*(.8+.4*t2);else{c=OMETP;c=fasada(vU,1e3,40.,floor(t2*4.),r,c*mm,max(abs(ux),abs(uy)));mm=vec3(1);}
+ c*=mm;{float ha=dFdx(hh),hb=dFdy(hh);if(mw>.02&&abs(ha)+abs(hb)<.12)n=relief(n,vR,pa,pb,ha,hb,1.3*mw*(1.-sip)*exp(-r/260.));}
+ o=vec4(film(zrak(luc(c,n,1.)+sij+sipe(dot(n,vR)>0.?-n:n,-vR/r),vR/r,r)),1.);}`};
 export const ceste={v:SKUPNO+`in vec2 position;in vec3 aN;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 plos;uniform float pik;out vec3 vR;out vec2 vA;out float vS;out float vP;flat out float vK;
 void main(){float k=floor(aN.z*.5);vK=k;vS=(aN.z-k*2.)*2.-1.;vec2 r=position+plos.xz;float d=length(vec3(r.x,kam.y,r.y)),w=length(aN.xy),m=d*pik*.7;vP=w/max(w,m);r+=aN.xy*max(1.,m/w);
  vA=r+kam.xz;float h=max(visina(vA),.6);vR=vec3(r.x,h+.25-dot(r,r)/R2-kam.y,r.y)*(1.-min(.012,.0015+3./(d+200.)));gl_Position=projectionMatrix*viewMatrix*vec4(vR,1.);}`,
