@@ -1,7 +1,8 @@
 // Leseni ribiski coln na vesla, 4 m. Veslac sedi s hrbtom naprej. Deli: d=11/12 vesli, 13 trup veslaca, 14/15 roki (lega v sencilniku).
 const PI=Math.PI,mx=(a,b,t)=>a+(b-a)*t;
 export const PIN=[.70,.60,.08];// ležišče vesla: x, y, z
-import {clovek} from './ribici.js';
+import {clovek,gladko} from './ribici.js';
+import {zobla,zaobli} from './motorni.js';
 // mot: isti trup z majhnim izvenkrmnim motorjem, krmar sedi na krmi in drzi rocaj, vesli lezita ob boku
 export const RAME2=[.175,.88,1.28],ROCAJ2=[-.05,.655,1.60];
 export function modelVesla(GR,H,mot=0){const{mreza,cev,kv,sk,vrt,konec}=GR;const{bok,rob,zz,tz,pre}=H,ZK=2.0,TL=.05,HL=25,NO=26,KL=27;
@@ -18,11 +19,11 @@ export function modelVesla(GR,H,mot=0){const{mreza,cev,kv,sk,vrt,konec}=GR;const
  mreza((u,v)=>{const t=mx(.10,.985,v);return[(u*2-1)*Math.max(.02,pre(t,.54)[0]-.05),TL,zz(t)]},2,16,NO);
  for(const x of[-.30,-.18,-.06,.06,.18,.30])sk(x-.045,x+.045,TL+.005,TL+.028,-1.0+Math.abs(x)*.7,1.25,28,0,.006);
  // klopi: spredaj, veslac, zadaj; ob krmi bel zaboj, stranski klopi
- const klop=(z,g,y=.32)=>{const b=bok(tz(z))-.045;sk(-b,b,y,y+.028,z-g,z+g,KL,0,.007)};klop(-1.18,.12,.36);klop(-.36,.14);klop(.72,.12);
- {const b=bok(tz(1.7))-.06;for(const s of[-1,1])sk(Math.min(s*.36,s*b),Math.max(s*.36,s*b),.30,.326,.84,1.95,KL,0,.006);sk(-.36,.36,.31,.335,1.50,1.95,NO,0,.01)}
+ const klop=(z,g,y=.32)=>{const b=bok(tz(z))-.045;zobla(GR,-b,b,y-.006,y+.030,z-g,z+g,KL,{t:.012,e:.07,nu:16});for(const s of[-1,1])cev(gladko([[s*(b-.005),y+.13,z],[s*(b-.03),y+.06,z],[s*(b-.11),y+.036,z]],3),.014,KL,0,7)};klop(-1.18,.12,.36);klop(-.36,.14);klop(.72,.12);
+ {const b=bok(tz(1.7))-.06;for(const s of[-1,1])sk(Math.min(s*.36,s*b),Math.max(s*.36,s*b),.30,.326,.84,1.95,KL,0,.006);for(const q of[-1,0,1])zobla(GR,q*.24-.117,q*.24+.117,.303,.338,1.50,1.95,NO,{t:.012,e:.07,nu:12})}
  // vrv na premcu in krmi, zaboj, vedro, plutovinast motek z laksom, mreza za ulov
- for(let k=0;k<4;k++){const L=[],r=.13-.012*k;for(let i=0;i<=18;i++){const a=i/18*2*PI;L.push([r*Math.cos(a)-.02,TL+.045+k*.024,-.92+r*Math.sin(a)])}cev(L,.012,23,0,5)}cev([[.09,.13,-.95],[.06,.40,-1.42],[0,rob(.02)+.05,-1.93],[.03,rob(0)+.06,-2.02]],.011,23,0,5);
- cev([[-.38,rob(1)+.03,1.93],[-.30,.34,1.72],[-.10,.345,1.64],[.08,.345,1.74],[-.05,.345,1.84],[-.20,.345,1.76]],.011,23,0,5);
+ for(let k=0;k<4;k++){const L=[],r=.13-.012*k;for(let i=0;i<=18;i++){const a=i/18*2*PI;L.push([r*Math.cos(a)-.02,TL+.045+k*.024,-.92+r*Math.sin(a)])}cev(L,.012,23,0,5)}cev(gladko([[.09,.13,-.95],[.06,.395,-1.30],[.05,.41,-1.44],[.02,rob(.02)+.02,-1.88],[.03,rob(0)+.06,-2.02]],5),.011,23,0,6);{/* stirikrako sidro */const y=TL+.06,z=-1.50;cev([[.05,y,z],[.13,y+.03,z+.34]],.011,21,0,7);for(const[q,w]of[[-.09,.02],[.10,.02],[0,.11],[.02,-.02]])cev(gladko([[.05,y,z],[.05+q*.7,y+w*.5,z-.03],[.05+q,y+w,z+.05]],3),v=>mx(.011,.005,v),21,0,6)}
+ cev(gladko([[-.38,rob(1)+.03,1.96],[-.36,.40,1.90],[-.30,.352,1.72],[-.12,.352,1.60],[.08,.352,1.66],[.08,.352,1.82],[-.08,.352,1.88],[-.18,.352,1.78],[-.08,.352,1.69],[.01,.352,1.75],[-.05,.352,1.81]],4),.011,23,0,6);
  for(const s of[-1,1]){sk(Math.min(s*.02,s*.24),Math.max(s*.02,s*.24),TL+.03,TL+.20,1.20,1.21,28,0,.003);}{const x0=-.24,x1=.24,z0=.88,z1=1.21,y=TL+.03;for(const h of[0,.07,.14]){sk(x0,x1,y+h,y+h+.052,z0-.012,z0,28,0,.003);sk(x0,x1,y+h,y+h+.052,z1,z1+.012,28,0,.003);sk(x0-.012,x0,y+h,y+h+.052,z0,z1,28,0,.003);sk(x1,x1+.012,y+h,y+h+.052,z0,z1,28,0,.003)}mreza((u,v)=>[mx(x0,x1,u),y+.10+.025*Math.sin(u*9+v*4)*Math.sin(v*11),mx(z0,z1,v)],10,8,33)}
  vrt([[.075,0],[.105,.20],[.108,.205],[.092,.205],[.068,.02]],.40,TL+.03,.42,22,12);cev(Array.from({length:9},(_,i)=>{const a=i/8*PI;return[.40+.10*Math.cos(a),TL+.235+.06*Math.sin(a),.42]}),.005,4,0,4);
  cev([[-.44,.350,.70],[-.36,.350,.74]],.030,29,0,8);cev([[-.42,.350,.71],[-.38,.350,.73]],.034,30,0,8);
@@ -43,7 +44,7 @@ export function modelVesla(GR,H,mot=0){const{mreza,cev,kv,sk,vrt,konec}=GR;const
  clovek(GR,hx,hy+.06,hz,{s:-1,tla:TL+.03,vesla:1});
  }else{
  for(const q of[-1,1]){cev([[q*.44,.385,1.30],[q*.40,.40,-1.05]],.020,28,0,7);cev([[q*.44,.385,1.48],[q*.44,.385,1.30]],.017,29,0,7);mreza((u,v)=>[q*(.40-.05*v)+(u-.5)*.13*(.55+.45*Math.sin(v*PI*.5)),.405+.006*Math.cos(u*PI),-1.02-.46*v],2,5,28)}
- sk(.06,.40,TL+.02,TL+.24,.98,1.22,22,0,.045);cev([[.23,.28,1.14],[.30,.33,1.5],[.12,.50,1.86],[.03,.60,1.98]],.009,23,0,5);
+ zobla(GR,.06,.40,TL+.02,TL+.24,.98,1.22,22,{t:.05,e:.28,nu:20});cev([[.23,.28,1.14],[.30,.33,1.5],[.12,.50,1.86],[.03,.60,1.98]],.009,23,0,5);
  {const o=GR.P.length,M=10,p=GR.P;sk(-.10,.10,.20,.50,2.36,2.46,21,0,.02);sk(-.045,.045,-.34,.66,2.50,2.62,21,M,.02);sk(-.12,.12,.56,.66,2.41,2.74,21,M,.03);
   mreza((u,v)=>{const a=u*2*PI,q=v*PI*.5,r=Math.pow(Math.cos(q),.45),c=Math.cos(a),e=(x,k)=>Math.sign(x)*Math.pow(Math.abs(x),k);return[.140*r*e(c,.55),.66+.30*Math.sin(q),2.575+.190*r*e(Math.sin(a),.55)]},22,9,24,M);
   mreza((u,v)=>{const a=u*2*PI,q=v*PI,r=.050*Math.pow(Math.sin(q),.6);return[r*Math.cos(a),-.38+r*Math.sin(a),2.60-.18*Math.cos(q)]},10,10,21,M);sk(-.008,.008,-.55,-.40,2.50,2.66,21,M,.003);sk(-.11,.11,-.245,-.23,2.46,2.78,21,M,.004);
