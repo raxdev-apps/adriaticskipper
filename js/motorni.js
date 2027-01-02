@@ -14,8 +14,12 @@ const zaslon=({kv},x0,x1,y0,y1,z,n=.12)=>kv([x0,y0,z],[x1,y0,z],[x1,y1,z-n],[x0,
 
 /* zaobljen kos: tloris z okroglimi vogali, mehak zgornji rob. o.t polmer zgornjega roba, o.e oglatost (manj = bolj oglato), o.n nagib nazaj na meter visine */
 const OBR=[[0,0],[1,0],[1.38,.076],[1.71,.293],[1.92,.617],[2,1]];
+const nic=v=>Math.abs(v)<1e-9?0:v;// brez tega ostane ob sivu drobna reza
 export const zobla=({mreza},x0,x1,y0,y1,z0,z1,m,{t=.05,e=.30,n=0,nu=24,d=0}={})=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,hx=(x1-x0)/2,hz=(z1-z0)/2,T=[[y0,0],[y1-t,0],...OBR.slice(2).map(([a,b])=>[y1-t+t*(a-1),t*b]),[y1+t*.10,Math.min(hx,hz)*.55],[y1+t*.14,9]],N=T.length-1;
- mreza((u,v)=>{const a=u*2*PI,q=v*N,i=Math.min(N-1,Math.floor(q+1e-9)),f=q-i,y=mx(T[i][0],T[i+1][0],f),w=k=>mx(Math.max(0,k-T[i][1]),Math.max(0,k-T[i+1][1]),f),c=Math.cos(a),s=Math.sin(a);return[cx-w(hx)*Math.sign(c)*Math.pow(Math.abs(c),e),y,cz+w(hz)*Math.sign(s)*Math.pow(Math.abs(s),e)+n*(y-y0)]},nu,N,m,d)};
+ mreza((u,v)=>{const a=u*2*PI,q=v*N,i=Math.min(N-1,Math.floor(q+1e-9)),f=q-i,y=mx(T[i][0],T[i+1][0],f),w=k=>mx(Math.max(0,k-T[i][1]),Math.max(0,k-T[i+1][1]),f),c=nic(Math.cos(a)),s=nic(Math.sin(a));return[cx-w(hx)*Math.sign(c)*Math.pow(Math.abs(c),e),y,cz+w(hz)*Math.sign(s)*Math.pow(Math.abs(s),e)+n*(y-y0)]},nu,N,m,d)};
+// zaobljeni deli: pohistvo brez ostrih robov in blazine, razdeljene na kose
+export const mehko=(G,x0,x1,y,z0,z1,d=.10,m=53)=>{const a=x1-x0,b=z1-z0,os=a>b,L=Math.max(a,b),n=Math.max(1,Math.round(L/.95)),t=Math.min(.055,d*.42,Math.min(a,b)*.42);for(let i=0;i<n;i++){const u=mx(os?x0:z0,os?x1:z1,i/n)+(i?.006:0),v=mx(os?x0:z0,os?x1:z1,(i+1)/n)-(i<n-1?.006:0);zobla(G,os?u:x0,os?v:x1,y-.01,y+d,os?z0:u,os?z1:v,m,{t,e:.26,nu:Math.min(a,b)>.7?24:12})}};
+export const zaobli=G=>(x0,x1,y0,y1,z0,z1,m,d=0,r=.03,mt=m)=>{const h=y1-y0,w=Math.min(x1-x0,z1-z0);if(d||h<.03||w<.05)return G.sk(x0,x1,y0,y1,z0,z1,m,d,r,mt);zobla(G,x0,x1,y0,y1,z0,z1,m,{t:Math.min(Math.max(.02,r),h*.45,w*.3),e:m===63?.22:.13,nu:16});if(mt!==m)G.kv([x0+.05,y1+.010,z0+.05],[x0+.05,y1+.010,z1-.05],[x1-.05,y1+.010,z1-.05],[x1-.05,y1+.010,z0+.05],mt)};
 // bitev iz inoksa: precka na dveh nogah
 export const bitev=({cev},x,y,z,l=.10)=>{cev([[x,y+.042,z-l],[x,y+.046,z-l*.5],[x,y+.046,z+l*.5],[x,y+.042,z+l]],v=>.007+.006*Math.sin(v*PI),4,0,7);for(const q of[-.4,.4])cev([[x,y,z+q*l],[x,y+.045,z+q*l]],.011,4,0,6)};
 

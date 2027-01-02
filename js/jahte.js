@@ -2,7 +2,7 @@
 import {clovek,krog,bokobran,krogla as kroglaC} from './ribici.js';
 import {ograja,radar} from './barke.js';
 import {se,obroc,pokrov,plosca,blaz} from './jadra.js';
-import {zobla,kljun} from './motorni.js';
+import {zobla,kljun,mehko,zaobli} from './motorni.js';
 const PI=Math.PI,mx=(a,b,t)=>a+(b-a)*t,om=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),gl=(a,b,x)=>{const t=om((x-a)/(b-a));return t*t*(3-2*t)};
 const volan=({cev},x,y,z,r)=>{cev(krog(28,a=>[x+r*Math.cos(a),y+r*Math.sin(a)*.9,z-r*Math.sin(a)*.43]),r*.075,21,0,6);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;cev([[x,y-.01,z-.03],[x+r*Math.cos(a),y+r*Math.sin(a)*.9,z-r*Math.sin(a)*.43]],r*.045,4,0,5)}cev([[x,y-.02,z-.16],[x,y,z-.02]],r*.14,21,0,8)};
 const krogla=({mreza},x,y,z,r,m,h=.75)=>mreza((u,v)=>{const a=u*2*PI,b=v*PI*.5;const c=.004+.996*Math.cos(b);return[x+r*c*Math.cos(a),y+r*h*Math.sin(b),z+r*c*Math.sin(a)]},18,8,m);
@@ -19,9 +19,6 @@ const precna=(G,S,z,u0,u1,n,r,m)=>G.cev(Array.from({length:n+1},(_,i)=>S(mx(u0,u
 // gumenjak na krmni ploscadi, obrnjen povprek
 function pomozni(G,y,z,k=1){const{cev,sk}=G,q=(x,h,d)=>[x*k,y+h*k,z+d*k];cev([q(1.45,.30,-.52),q(-.55,.30,-.55),q(-1.35,.36,-.30),q(-1.55,.40,0),q(-1.35,.36,.30),q(-.55,.30,.55),q(1.45,.30,.52)],v=>(v<.01||v>.99?.03:.20)*k,48,0,12);sk(...[-1.15,1.25].map(v=>v*k),y+.06*k,y+.20*k,z-.42*k,z+.42*k,21,0,.03);sk(.05*k,.50*k,y+.20*k,y+.62*k,z-.26*k,z+.26*k,1,0,.05);sk(-.42*k,-.18*k,y+.20*k,y+.78*k,z-.22*k,z+.22*k,21,0,.04);sk(1.30*k,1.62*k,y+.18*k,y+.80*k,z-.17*k,z+.17*k,3,0,.05);for(const x of[-.9,.8])sk((x-.05)*k,(x+.05)*k,y-.02,y+.10*k,z-.5*k,z+.5*k,4,0,.02)}
 const luci=(G,x,y,z)=>{for(const s of[-1,1]){zobla(G,s*x-.045,s*x+.045,y-.01,y+.075,z-.10,z+.10,21,{t:.02,e:.4,nu:12});zobla(G,s*(x+.018)-.034,s*(x+.018)+.034,y+.008,y+.062,z-.072,z+.072,s>0?13:45,{t:.018,e:.5,nu:12})}};
-// zaobljeni deli: pohistvo brez ostrih robov in blazine, razdeljene na kose
-const mehko=(G,x0,x1,y,z0,z1,d=.10,m=53)=>{const a=x1-x0,b=z1-z0,os=a>b,L=Math.max(a,b),n=Math.max(1,Math.round(L/.95)),t=Math.min(.055,d*.42,Math.min(a,b)*.42);for(let i=0;i<n;i++){const u=mx(os?x0:z0,os?x1:z1,i/n)+(i?.006:0),v=mx(os?x0:z0,os?x1:z1,(i+1)/n)-(i<n-1?.006:0);zobla(G,os?u:x0,os?v:x1,y-.01,y+d,os?z0:u,os?z1:v,m,{t,e:.26,nu:12})}};
-const zaobli=G=>(x0,x1,y0,y1,z0,z1,m,d=0,r=.03,mt=m)=>{const h=y1-y0,w=Math.min(x1-x0,z1-z0);if(d||h<.03||w<.05)return G.sk(x0,x1,y0,y1,z0,z1,m,d,r,mt);zobla(G,x0,x1,y0,y1,z0,z1,m,{t:Math.min(Math.max(.02,r),h*.45,w*.3),e:m===63?.22:.13,nu:16});if(mt!==m)G.kv([x0+.05,y1+.010,z0+.05],[x0+.05,y1+.010,z1-.05],[x1-.05,y1+.010,z1-.05],[x1-.05,y1+.010,z0+.05],mt)};
 // letev, ki lezi na ukrivljeni kupoli (ravna palica bi sla skozi steklo)
 const pas=(G,S,u0,z0,u1,z1,r,m,n=14)=>G.cev(Array.from({length:n+1},(_,i)=>S(mx(u0,u1,i/n),mx(z0,z1,i/n))),r,m,0,7);
 // oblazinjen valj s polkrozno zaprtima koncema; f(0..1) pot, d dolzina
