@@ -26,7 +26,7 @@ export class Ostrina{
  get morje(){return this.S[this.i].z}
  pocisti(){this.n=this.v=this.poz=0;this.poc=this.hit=0}
  mir(t){this.cak=Math.max(this.cak||0,t);this.pocisti()}
- nazaj(){this.cak=0;for(const q of this.S)q.do=q.kaz=0;this.gor=-1;this.pre=this.vr=null;this.zap=this.brez=0;this.pocisti()}
+ nazaj(){this.cak=0;for(const q of this.S)q.do=q.kaz=0;this.zp=undefined;this.gor=-1;this.pre=this.vr=null;this.zap=this.brez=0;this.pocisti()}
  pojdi(i,p){this.dn.push([Math.round(this.t),this.S[i].m,this.S[i].z,+p.toFixed(1)]);if(this.dn.length>40)this.dn.shift();this.i=i;this.pocisti();return true}
  /* vrne true, ko se stopnica zamenja */
  korak(dms,nalaga){const dt=dms/1000;if(!(dms>0&&dms<250))return false;this.t+=dt;if(this.cak>0){this.cak-=dt;return false}
@@ -35,7 +35,7 @@ export class Ostrina{
   /* po vrnitvi ostrine: ce je zdaj pocasneje kot prej spodaj, je nizja ostrina vendarle pomagala */{const w=this.vr;if(w){w.s+=p;if(++w.n>=4){this.vr=null;if(w.s/w.n>w.p*1.05){this.zap=0;this.brez=this.t+120;return this.pojdi(w.od,w.s/w.n)}}}}
   if(pocasi){this.poc+=p>21?1.5:1;this.hit=0;z.drz=0}else if(hitro){this.poc=0;this.hit++;z.drz=(z.drz||0)+1;if(this.hit>=4)this.pre=null}else this.poc=Math.max(0,this.poc-1);
   /* med nalaganjem zemljevida nizja ostrina ne pomaga (izpis 23.78), zato takrat ne gre pod 1,5 */if(this.poc>=(nalaga?6:3)&&!(this.zap>this.t)&&!(nalaga&&this.poc<11&&z.m<=Math.min(1.51,S[S.length-1].m*.755))/* razen ce je pocasi ze okoli deset sekund (izpis 23.94: od 5. do 49. sekunde pri 48 slicicah) */){/* na zaslonu z gostoto 1 je ze vrh pod 1,5 */
-   if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.75));const n=Math.max(0,i-(p>26?3:p>21?2:1)),c=this.t+[60,120,200,300,300][Math.floor(z.kaz)];for(let k=n+1;k<=i;k++)S[k].do=Math.max(S[k].do,c);/* vsaka menjava se vidi in zatakne, zato po padcu dolgo miruje */this.gor=-1;return this.pojdi(n,p)}
+   if(i>0){if(!this.pre)this.pre={i,p};/* stopnica, ki ne zdrzi, pocaka vedno dlje */z.kaz=Math.min(4,z.kaz+(this.gor===i?1:.75));const /* telefon se greje (nov padec v manj kot minuti): korak je vsakic vecji, ker se vsaka menjava vidi in zatakne (izpis 23.95: osem padcev v 70 sekundah) */ve=this.ver=this.t-(this.zp??-999)<50?Math.min(2,(this.ver||0)+1):0,n=Math.max(0,i-Math.max(p>26?3:p>21?2:1,1+ve)),c=this.t+[60,120,200,300,300][Math.floor(z.kaz)];for(let k=n+1;k<=i;k++)S[k].do=Math.max(S[k].do,c);/* vsaka menjava se vidi in zatakne, zato po padcu dolgo miruje */this.gor=-1;this.zp=this.t;return this.pojdi(n,p)}
    /* tudi najnizja stopnica ni pomagala: krivo je kaj drugega (procesor, varcevanje), zato se ostrina vrne */
    const q=this.pre;this.pre=null;if(q&&p>q.p*.94&&!(this.brez>this.t)){this.zap=this.t+90;let k=q.i;while(k>0&&S[k].m>1.51)k--;/* vroc telefon: ne nazaj cisto na vrh */this.vr={p,od:i,s:0,n:0};return this.pojdi(k,p)}this.tezko=true}
   if(z.drz===60)z.kaz=Math.max(0,z.kaz-1);
